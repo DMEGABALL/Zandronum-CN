@@ -1,5 +1,10 @@
 # Zandronum 简体中文版（非官方）
 
+> [!IMPORTANT]
+> **AI 生成声明**  
+> 本项目的**全部译文均由 AI（大语言模型）生成**，人工仅负责制定术语表、提供上下文、校验格式与少量修正。  
+> 译文可能存在不准确、生硬或词不达意之处，欢迎通过 Issue / PR 指正。
+
 基于 **Zandronum 3.3-alpha-260925-2352**（上游 hg `0bf8926534b3`）的简体中文本地化分支，
 目标是让 Doom 系游戏（Doom / Doom II / Freedoom / Heretic / Hexen / Strife / Chex 等）的
 界面、菜单、提示和联机文本都能正常显示中文。
