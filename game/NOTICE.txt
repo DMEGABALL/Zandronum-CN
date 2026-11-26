@@ -1,0 +1,8 @@
+Zandronum 简体中文版（非官方）—— 可运行文件
+
+- 引擎许可：LICENSE.txt
+- 第三方组件许可：licenses/
+- 项目说明、构建方法与源码：见发布包根目录的 README.md / THIRD_PARTY.md / source/
+
+本项目为非官方分支，与 Zandronum Development Team 无关。
+本目录不包含任何游戏 IWAD，请自行准备合法来源的游戏数据。

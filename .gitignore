@@ -1,0 +1,11 @@
+# 构建中间产物
+build/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# 系统/编辑器
+Thumbs.db
+.DS_Store

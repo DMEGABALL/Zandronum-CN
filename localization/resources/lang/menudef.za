@@ -1,0 +1,844 @@
+// =================================================================================================
+//
+// MULTIPLAYER OPTIONS
+//
+// =================================================================================================
+
+OptionValue ZA_AllowSkins
+{
+	0.0, "关"
+	1.0, "开"
+	2.0, "禁用作弊皮肤"
+}
+
+OptionValue ZA_ShowIcons
+{
+	0.0, "从不"
+	1.0, "仅队伍"
+	2.0, "总是"
+}
+
+OptionValue ZA_OverridePlayerColors
+{
+	0.0, "从不"
+	1.0, "仅混战"
+	2.0, "最多两队"
+	3.0, "总是"
+}
+
+OptionValue ZA_IdentifyTargetLevels
+{
+	0.0, "关"
+	1.0, "名称"
+	2.0, "生命与护甲"
+	3.0, "武器与弹药"
+	4.0, "职业与皮肤"
+}
+
+OptionValue ZA_IdentifyMonsterLevels
+{
+	0.0, "关"
+	1.0, "名称"
+	2.0, "掉落物"
+	3.0, "幽灵"
+}
+
+OptionValue ZA_SpectatorMode
+{
+	0.0, "有物理限制"
+	1.0, "无物理限制"
+}
+
+OptionMenu ZA_MultiplayerOptions
+{
+	Title "多人游戏选项"
+
+	SubMenu		"离线遭遇战",		"ZA_SkirmishMenu"
+	SubMenu		"浏览服务器",		"ZA_Browser"
+	StaticText	" "
+	SubMenu		"登录",			"ZA_LoginMenu"
+	StaticText	" "
+	SubMenu		"玩家列表",			"ZA_PlayerListMenu"
+	SubMenu		"发起投票",			"ZA_CallVote"
+	StaticText	" "
+	Command		"观战",			"menu_spectate"
+	Command		"切换队伍",			"menu_changeteam"
+	Command		"断开连接",			"menu_disconnect"
+	StaticText	" "
+	SubMenu		"网络选项",		"ZA_NetworkOptions"
+	Submenu		"服务器设置",		"ZA_ServerSetupMenu"
+	StaticText	" "
+
+	// [AK] cl_autologin only exists where credential storage is available.
+	IfOption( ZaAuthStorage )
+	{
+		Option	"自动登录",			"cl_autologin",			"YesNo"
+	}
+
+	Option		"以观战者开始",		"cl_startasspectator",		"YesNo"
+	TextField	"服务器密码",		"cl_password"
+	TextField	"服务器加入密码",		"cl_joinpassword"
+	Option		"加入时重置击杀",		"cl_dontrestorefrags",		"YesNo"
+	Option		"隐藏国家",			"cl_hidecountry",		"YesNo"
+	Option		"攻击键重生",	"cl_respawnonfire",		"YesNo"
+	Option		"中场自动就绪",	"cl_autoready",			"YesNo"
+	StaticText	" "
+	Option		"皮肤",			"cl_skins",			"ZA_AllowSkins"
+	Option		"嘲讽",			"cl_taunts",			"OnOff"
+	Option		"图标",			"cl_icons",			"OnOff"
+	Option		"显示盟友图标",		"cl_showallyicon",		"ZA_ShowIcons",			"cl_icons"
+	Option		"显示敌人图标",		"cl_showenemyicon",		"ZA_ShowIcons",			"cl_icons"
+	Option		"识别玩家信息",	"cl_identifytarget",		"ZA_IdentifyTargetLevels"
+	Option		"识别怪物信息",	"cl_identifymonsters",		"ZA_IdentifyMonsterLevels"
+	Option		"显示出生点",		"cl_showspawns",		"YesNo"
+	Option		"自由跟随视角",		"cl_freechase",			"YesNo"
+	Option		"传送至观战对象",	"cl_telespy",			"YesNo"
+	Option		"观战模式",		"cl_spectatormode",		"ZA_SpectatorMode"
+	Slider		"观战移动速度",		"cl_spectatormove",		0.1, 5.0, 0.1
+	StaticText	" "
+	Option		"覆盖玩家颜色",	"cl_overrideplayercolors",	"ZA_OverridePlayerColors"
+	ColorPicker	"盟友颜色",			"cl_allycolor"
+	ColorPicker	"敌人颜色",			"cl_enemycolor"
+}
+
+// =================================================================================================
+//
+// NETWORK OPTIONS
+//
+// =================================================================================================
+
+OptionValue ZA_UpdateRate
+{
+	1.0, "最快（每帧）"
+	2.0, "中等（每两帧）"
+	3.0, "慢速（每三帧）"
+}
+
+OptionValue ZA_ConnectionType
+{
+	0.0, "56k / ISDN"
+	1.0, "DSL"
+}
+
+OptionValue ZA_BackupRate
+{
+	0.0, "无"
+	1.0, "每帧一次"
+	2.0, "每帧两次"
+	3.0, "每帧三次"
+}
+
+OptionMenu ZA_NetworkOptions
+{
+	Title "网络选项"
+
+	Option		"连接类型",		"cl_connectiontype",		"ZA_ConnectionType"
+	Option		"无延迟",			"cl_unlagged",			"OnOff"
+	Option		"更新频率",			"cl_ticsperupdate",		"ZA_UpdateRate"
+	Option		"即时命中贴花",		"cl_hitscandecalhack",		"OnOff"
+	Option		"客户端弹着特效",		"cl_clientsidepuffs",		"OnOff"
+	Option		"显示丢包",		"cl_showpacketloss",		"YesNo"
+	Option		"启用网络图",		"cl_netgraph",			"YesNo"
+
+	// [AK] Sending backup commands increases outbound net traffic. If the client decides
+	// to enable this, they should be made aware of this too.
+	StaticText	" "
+	StaticText	"--- 警告 ---"
+	StaticText	"发送备份指令有助于减轻", 1
+	StaticText	"丢包，但会增加网络流量！", 1
+	StaticText	" "
+	StaticText	"仅在确实遭受严重丢包时", 1
+	StaticText	"才使用此功能！", 1
+	StaticText	" "
+
+	Option		"发送备份指令",		"cl_backupcommands",		"ZA_BackupRate"
+}
+
+// =================================================================================================
+//
+// VOICE CHAT OPTIONS
+//
+// =================================================================================================
+
+// [AK] This gets filled in by the engine.
+OptionValue ZA_RecordDrivers { }
+
+OptionValue ZA_VoiceMode
+{
+	0, "关"
+	1, "按键通话"
+	2, "语音激活"
+}
+
+OptionValue ZA_VoiceChatFilter
+{
+	0, "所有人"
+	1, "仅队友"
+	2, "仅玩家或观战者"
+}
+
+OptionValue ZA_ShowVoicePanel
+{
+	0, "否"
+	1, "左上"
+	2, "左下"
+	3, "右上"
+	4, "右下"
+}
+
+OptionValue ZA_VoicePanelShowTeams
+{
+	0, "否"
+	1, "名称"
+	2, "编号"
+	3, "星号"
+}
+
+OptionMenu "ZA_VoiceChatOptions"
+{
+	Title "语音聊天选项"
+	Class "VoiceChatMenu"
+
+	Option		"启用语音聊天",		"voice_enable",			"ZA_VoiceMode"
+	Option		"自我静音",		"voice_muteself",		"YesNo",			"voice_enable"
+	Option		"收听过滤",		"voice_listenfilter",		"ZA_VoiceChatFilter",		"voice_enable"
+	Option		"发送过滤",		"voice_transmitfilter",		"ZA_VoiceChatFilter",		"voice_enable"
+	StaticText	" "
+
+	// [AK] Tip message for Linux users if no input devices are listed.
+	IfOption( Unix )
+	{
+	StaticText	"如果未列出你的输入设备，", 1
+	StaticText	"请尝试将输出切换为 PulseAudio。", 1
+	StaticText	" "
+	}
+
+	Option		"输入设备",			"voice_recorddriver",		"ZA_RecordDrivers"
+	Slider		"输入音量",			"voice_recordvolume",		0.0, 2.0, 0.05, 2
+	Slider		"输出音量",		"voice_outputvolume",		0.0, 1.0, 0.05, 2
+	Slider		"语音灵敏度 (dB)",	"voice_recordsensitivity",	-100, 0, 5
+	Option		"启用降噪",	"voice_suppressnoise",		"YesNo"
+	TextField	"RNNoise 模型文件",		"voice_noisemodelfile",		"voice_suppressnoise"
+	StaticText	" "
+	Option		"显示语音面板",		"voice_showpanel",		"ZA_ShowVoicePanel"
+	TextField	"面板 X 坐标",			"voice_panelx",			"voice_showpanel"
+	TextField	"面板 Y 坐标",			"voice_panely",			"voice_showpanel"
+	NumberField	"面板最大行数",		"voice_panelrows",		1, 64, 1,			"voice_showpanel"
+	Option		"显示队伍",			"voice_panelshowteams",		"ZA_VoicePanelShowTeams",	"voice_showpanel"
+
+	// [AK] Tip message for testing the microphone.
+	StaticText	" "
+	StaticText	"如果麦克风有问题，", 1
+	StaticText	"可开始测试回放你的声音。", 1
+	StaticText	" "
+	StaticText	"使用语音激活时，音量必须", 1
+	StaticText	"超过深绿色条才会被发送。", 1
+	StaticText	" "
+
+	MicTestBar	"测试麦克风"
+}
+
+// =================================================================================================
+//
+// OFFLINE SKIRMISH
+//
+// =================================================================================================
+
+OptionValue ZA_Gamemode
+{
+	0, "合作"
+	1, "生存合作"
+	2, "入侵"
+	3, "死亡竞赛"
+	4, "团队死亡竞赛"
+	5, "决斗"
+	6, "终结者"
+	7, "最后生存者"
+	8, "团队最后生存者"
+	9, "占领"
+	10, "团队占领"
+	11, "团队模式 (ACS)"
+	12, "夺旗"
+	13, "单旗夺旗"
+	14, "Skulltag"
+	15, "支配"
+}
+
+OptionValue ZA_Modifier
+{
+	0, "无"
+	1, "一击必杀"
+	2, "霰弹"
+}
+
+OptionMenu ZA_SkirmishMenu
+{
+	Title		"遭遇战"
+	Option		"关卡",				"menu_skirmishlevel",			"ZA_Levels"
+	Option		"游戏模式",			"menu_skirmishgamemode",		"ZA_Gamemode"
+	Option		"修正模式",				"menu_skirmishmodifier",		"ZA_Modifier"
+	StaticText	" "
+	NumberField	"时间限制",			"menu_skirmishtimelimit"
+	NumberField	"击杀限制",			"menu_skirmishfraglimit"
+	NumberField	"分数限制",			"menu_skirmishpointlimit"
+	NumberField	"决斗限制",			"menu_skirmishduellimit"
+	NumberField	"胜利限制",				"menu_skirmishwinlimit"
+	NumberField	"波次限制",			"menu_skirmishwavelimit", 0, 10
+	StaticText	" "
+	NumberField	"难度",				"menu_skirmishskill", 0, 4
+	NumberField	"机器人难度",				"menu_skirmishbotskill", 0, 4
+	StaticText	" "
+	SubMenu		"机器人设置",			"ZA_BotSetup"
+	StaticText	" "
+	Command		"开始游戏！",			"menu_startskirmish"
+}
+
+// Gets filled in by the engine
+OptionMenu ZA_BotSetup
+{
+	Title "机器人设置"
+	Class "BotSetupMenu"
+	Indent 80
+}
+
+OptionValue ZA_ServerType
+{
+	0.0, "互联网"
+	1.0, "局域网"
+}
+
+OptionValue ZA_ServerSortType
+{
+	0.0, "延迟"
+	1.0, "服务器名称"
+	2.0, "地图名称"
+	3.0, "玩家数"
+}
+
+OptionValue ZA_ServerGamemode
+{
+	0, "任意模式"
+	1, "合作"
+	2, "生存合作"
+	3, "入侵"
+	4, "死亡竞赛"
+	5, "团队死亡竞赛"
+	6, "决斗"
+	7, "终结者"
+	8, "最后生存者"
+	9, "团队最后生存者"
+	10, "占领"
+	11, "团队占领"
+	12, "团队模式 (ACS)"
+	13, "夺旗"
+	14, "单旗夺旗"
+	15, "Skulltag"
+	16, "支配"
+}
+
+OptionMenu ZA_ServerInfo
+{
+	Title "服务器信息"
+	Class "ServerInfoMenu"
+	Indent 80
+}
+
+OptionMenu ZA_Browser
+{
+	Title "服务器浏览器"
+	Class "BrowserMenu"
+	Indent 80
+
+	Option		"服务器",		"menu_browser_servers",		"ZA_ServerType"
+	Option		"游戏类型",		"menu_browser_gametype",		"ZA_ServerGamemode"
+	Option		"排序方式",		"menu_browser_sortby",		"ZA_ServerSortType"
+	Option		"显示空服务器",		"menu_browser_showempty",		"YesNo"
+	Option		"显示满员",		"menu_browser_showfull",		"YesNo"
+	TextField	"名称过滤",		"menu_browser_filtername"
+	StaticText	" "
+	StaticText	" " // Header
+	StaticText	" "
+	ServerBrowserSlot 0
+	ServerBrowserSlot 1
+	ServerBrowserSlot 2
+	ServerBrowserSlot 3
+	ServerBrowserSlot 4
+	ServerBrowserSlot 5
+	ServerBrowserSlot 6
+	ServerBrowserSlot 7
+	StaticText	" "
+	Command		"刷新",			"querymaster"
+	Command		"清除过滤",			"menu_clear_browser_filter"
+	Submenu		"获取服务器信息",			"ZA_ServerInfo"
+	SafeCommand	"加入游戏！",			"menu_join_selected_server"
+}
+
+// =================================================================================================
+//
+// TEXT SCALING
+//
+// =================================================================================================
+
+OptionMenu ZA_TextScaling
+{
+	Title "文本缩放"
+	Class "TextScalingMenu"
+
+	Option		"启用文本缩放",	"con_scaletext",				"ScaleValues"
+	Slider		"文本大小比例",		"menu_textsizescalar",			0, 24, 1
+	TextField	"虚拟宽度",		"con_virtualwidth", "con_scaletext"
+	TextField	"虚拟高度",		"con_virtualheight", "con_scaletext"
+	Option		"使用屏幕比例",		"con_scaletext_usescreenratio",	"YesNo", "con_scaletext"
+
+	StaticText "示例文本", 1
+	// Sample text is filled in by the engine
+}
+
+// =================================================================================================
+//
+// VOTING MENU
+//
+// =================================================================================================
+
+OptionValue ZA_VoteLimitTypes
+{
+	0, "击杀限制"
+	1, "时间限制"
+	2, "胜利限制"
+	3, "决斗限制"
+	4, "分数限制"
+}
+
+OptionMenu ZA_CallVote
+{
+	Title "发起投票"
+	Class "CallVoteMenu"
+	NetGameOnly
+
+	SubMenu		"踢出玩家",			"ZA_CallKickVote"
+	SubMenu		"更换地图",			"ZA_CallMapVote"
+	SubMenu		"前往下一张地图",   	"ZA_CallNextMapVote"
+	SubMenu		"重置当前地图",	"ZA_CallResetMapVote"
+	SubMenu		"更改限制",			"ZA_CallLimitVote"
+	SubMenu		"更改标志",			"ZA_CallFlagVote"
+}
+
+OptionMenu ZA_CallKickVote
+{
+	Title		"踢出玩家"
+
+	PlayerField	"玩家",				"menu_callvoteplayer",			NoBots, NotSelf
+	Option		"封禁 10 分钟",	"menu_callvoteban",				"YesNo"
+	StaticText " "
+	TextField	"踢出理由",		"menu_callvotereason"
+	Command		"投票！",				"menu_callkickvote"
+}
+
+OptionMenu ZA_CallMapVote
+{
+	Title		"更换地图"
+
+	Option		"地图",					"menu_callvotemap",				"ZA_Levels"
+	Option		"中场",			"menu_callvoteintermission",	"YesNo"
+	StaticText	" "
+	TextField	"更改理由",	"menu_callvotereason"
+	Command		"投票！",				"menu_callmapvote"
+}
+
+OptionMenu ZA_CallLimitVote
+{
+	Title		"更改限制"
+
+	Option		"限制",				"menu_callvotelimit",			"ZA_VoteLimitTypes"
+	TextField	"新数值",			"menu_callvotevalue"
+	StaticText	" "
+	TextField	"更改理由",	"menu_callvotereason"
+	Command		"投票！",				"menu_calllimitvote"
+}
+
+OptionMenu ZA_CallFlagVote
+{
+	Title		"更改标志"
+
+	TextField	"标志",					"menu_callvoteflag"
+	Option		"新数值",			"menu_callvotevalue",			"OnOff"
+	StaticText	" "
+	TextField	"更改理由",	"menu_callvotereason"
+	Command		"投票！",				"menu_callflagvote"
+}
+
+OptionMenu ZA_CallNextMapVote
+{
+	Title		"前往下一张地图"
+
+	Option		"前往秘密地图",			"menu_callvotenextsecret",	"YesNo"
+	StaticText	" "
+	StaticText	"注意：如果此地图没有秘密出口，", 1
+	StaticText	"前往秘密地图将只是正常退出。", 1
+	StaticText	" "
+	TextField	"更改理由",		"menu_callvotereason"
+	Command		"投票！",					"menu_callnextmapvote"
+}
+
+OptionMenu ZA_CallResetMapVote
+{
+	Title		"重置地图"
+
+	TextField	"更改理由",		"menu_callvotereason"
+	Command		"投票！",					"menu_callresetmapvote"
+}
+
+// =================================================================================================
+//
+// PLAYER LIST MENU
+//
+// =================================================================================================
+
+OptionValue ZA_IgnoreAction
+{
+	0, "取消忽略"
+	1, "忽略"
+}
+
+OptionValue ZA_IgnoreType
+{
+	0, "聊天消息"
+	1, "语音"
+}
+
+OptionValue ZA_IgnoreDuration
+{
+	0, "永久"
+	10, "10 分钟"
+	20, "20 分钟"
+	30, "30 分钟"
+}
+
+OptionMenu ZA_PlayerListMenu
+{
+	Title "玩家列表"
+	Class "PlayerListMenu"
+	Indent 150
+	NetGameOnly
+
+	PlayerField	"玩家",			"menu_playerindex",		NoBots, NotSelf
+	StaticText	" "
+	StaticText	"忽略或取消忽略", 1
+	StaticText	" "
+	Option		"操作",			"menu_ignoreaction",		"ZA_IgnoreAction"
+	Option		"内容",				"menu_ignoretype",		"ZA_IgnoreType"
+	// [TP] Perhaps this could be a slider? But then we need to somehow make it display
+	// 0 as "indefinitely". Qt solved this (although with spinboxes) with a "special value"
+	// attribute which is displayed instead of the value when the value is at the minimum.
+	// Maybe something similar could be done here? This needs to be coordinated with ZDoom though.
+	Option		"时长",			"menu_ignoreduration",		"ZA_IgnoreDuration",	"menu_ignoreaction"
+	StaticText	" "
+	Command		"执行！",			"menu_ignore"
+	StaticText	" "
+	StaticText	"调整其 VoIP 频道音量", 1
+	StaticText	" "
+	Slider		"音量",			"menu_voicevolume",		0.0, 2.0, 0.1
+}
+
+// =================================================================================================
+//
+// JOIN MENU
+//
+// =================================================================================================
+
+OptionMenu ZA_JoinMenu
+{
+	Title		"加入游戏"
+
+	StaticText	"你正在观战。"
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	Command		"加入游戏",			"menu_joingame"
+	Command		"玩法说明",			"menu_help"
+}
+
+OptionMenu ZA_JoinTeamMenu
+{
+	Title		"加入队伍"
+
+	StaticText	"请选择队伍。"
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	Command		"自动选择",			"menu_autoselect"
+	StaticText	" "
+	JoinMenuTeamOption
+	Command		"加入游戏",			"menu_joingame"
+	StaticText	" "
+	Command		"玩法说明",			"menu_help"
+}
+
+OptionMenu ZA_SelectClassMenu
+{
+	Title		"玩家职业选择"
+
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	StaticText	" "
+	JoinMenuPlayerClassOption
+	StaticText	" "
+	Command		"加入游戏",			"menu_joingamewithclass"
+}
+
+// =================================================================================================
+//
+// WEAPON SETUP
+//
+// =================================================================================================
+
+OptionValue "ZA_RailgunColors"
+{
+	0, "蓝色"
+	1, "红色"
+	2, "黄色"
+	3, "黑色"
+	4, "银色"
+	5, "金色"
+	6, "绿色"
+	7, "白色"
+	8, "紫色"
+	9, "橙色"
+	10, "彩虹"
+}
+
+OptionValue ZA_SwitchOnPickup
+{
+	0, "从不"
+	1, "仅更高级别"
+	2, "总是"
+	3, "使用 PWO"
+}
+
+OptionValue ZA_SwitchWhileFiring
+{
+	0, "是"
+	1, "无主攻击"
+	2, "无副攻击"
+	3, "从不"
+}
+
+OptionValue "ZA_WeaponBobStyle"
+{
+	0, "正常"
+	1, "反向正常"
+	2, "Alpha 风格"
+	3, "反向 Alpha 风格"
+	4, "平滑"
+	5, "反向平滑"
+	6, "Quake 风格"
+}
+
+OptionValue "ZA_WeaponSwayStyle"
+{
+	0, "正常"
+	1, "仅向下"
+	2, "仅向上"
+	3, "仅水平"
+}
+
+OptionValue "ZA_WeaponPitchStyle"
+{
+	0, "完整范围"
+	1, "仅向上看时抬起"
+	2, "仅向下看时抬起"
+	3, "上下看时抬起"
+	4, "居中"
+}
+
+OptionMenu ZA_WeaponSetup
+{
+	Title		"武器设置"
+	Indent 170
+
+	Option		"拾取时切换",		"switchonpickup",		"ZA_SwitchOnPickup"
+	Option		"开火时切换",		"cl_noswitchonfire",		"ZA_SwitchWhileFiring", 	"switchonpickup"
+	Option		"无弹药时切换",		"cl_noammoswitch",		"YesNo"
+	Option		"轨道炮颜色",		"railcolor",			"ZA_RailgunColors"
+	Option		"武器插值",		"cl_interpolateweapons",	"YesNo"
+	StaticText	" "
+	Option		"武器始终摆动",		"cl_alwaysbob",			"YesNo"
+	Option		"允许屏幕摆动",		"cl_viewbob",			"YesNo"
+	Option		"使用自定义摆动",		"cl_usecustombob",		"YesNo"
+	Option		"摆动样式",			"cl_bobstyle",			"ZA_WeaponBobStyle"
+	Slider		"摆动速度",			"cl_bobspeed",			0.0, 2.0, 0.1
+	Slider		"摆动 X 范围",			"cl_bobrangex",			0.0, 2.0, 0.1
+	Slider		"摆动 Y 范围",			"cl_bobrangey",			0.0, 2.0, 0.1
+	Slider		"静止摆动速度",		"cl_stillbobspeed",		0.0, 2.0, 0.1
+	Slider		"静止摆动范围",		"cl_stillbobrange",		0.0, 2.0, 0.1
+	StaticText	" "
+	Option		"使用自定义摇摆",		"cl_usecustomsway",		"YesNo"
+	Option		"武器摇摆",			"cl_swaystyle",			"ZA_WeaponSwayStyle"
+	Slider		"视角摇摆速度",		"cl_viewswayspeed",		-5.0, 5.0, 0.5
+	Slider		"移动摇摆速度",		"cl_motionswayspeed",		-5.0, 5.0, 0.5
+	Slider		"跳跃摇摆速度",		"cl_jumpswayspeed",		-5.0, 5.0, 0.5
+	StaticText	" "
+	Option		"使用自定义俯仰",		"cl_usecustompitch",		"YesNo"
+	Option		"偏移武器俯仰",		"cl_viewpitchstyle",		"ZA_WeaponPitchStyle"
+	Slider		"偏移倍数",		"cl_viewpitchoffset",		-16.0, 16.0, 1.0
+
+	Class WeaponSetupMenu
+}
+
+// =================================================================================================
+//
+// LOGIN MENU
+//
+// =================================================================================================
+
+OptionMenu ZA_LoginMenu
+{
+	NetGameOnly
+	Title "登录"
+	Indent 150
+
+	StaticText	"创建账户请访问：", 1
+	StaticText	"https://auth.zandronum.com/register"
+	StaticText	" "
+	StaticText	"--- 注意 ---"
+	StaticText	"如果服务器使用自己的认证主机，", 1
+	StaticText	"你必须在那里注册。", 1
+	StaticText	" "
+	StaticText	"更多信息请联系服务器管理员。", 1
+	StaticText	" "
+	TextField	"用户名",				"menu_authusername"
+	TextField	"密码",				"menu_authpassword"
+	StaticText	" "
+	Command		"登录",				"menu_login"
+}
+
+// =================================================================================================
+//
+// Bot skill menu
+//
+// =================================================================================================
+
+ListMenu "BotSkillMenu"
+{
+	StaticPatch 48, 24, "M_BSKILL"
+	Position 38, 54
+	TextItem "我还年轻", "m", "ChooseBotSkill", 0
+	TextItem "别太粗暴", "a", "ChooseBotSkill", 1
+	TextItem "让我痛苦吧","b", "ChooseBotSkill", 2
+	TextItem "极端暴力","t", "ChooseBotSkill", 3
+	TextItem "噩梦！","n", "ChooseBotSkill", 4
+}
+
+// =================================================================================================
+//
+// SERVER MENU
+//
+// =================================================================================================
+
+OptionValue ZA_AllowPrivateChat
+{
+	0, "从不"
+	1, "所有人"
+	2, "仅队友"
+}
+
+OptionValue ZA_AllowVoiceChat
+{
+	0, "从不"
+	1, "所有人"
+	2, "仅队友"
+	3, "仅玩家或观战者"
+}
+
+OptionMenu ZA_ServerSetupMenu
+{
+	RequiresRconAccess
+	Title		"服务器设置"
+	Indent 150
+
+	Submenu		"投票设置",			"ZA_VotingSetupMenu"
+	Submenu		"游戏选项",		"GameplayOptions"
+	Submenu		"兼容性选项",	"CompatibilityOptions"
+	Command		"退出 RCON",		"rcon_logout"
+	StaticText	" "
+	TextField	"服务器名称",			"sv_hostname"
+	TextField	"网站",			"sv_website"
+	TextField	"联系邮箱",		"sv_hostemail"
+	StaticText	" "
+	Option		"使用连接密码",		"sv_forcepassword",		"YesNo"
+	TextField	"连接密码",		"sv_password",			"sv_forcepassword"
+	Option		"使用加入密码",		"sv_forcejoinpassword",		"YesNo"
+	TextField	"加入密码",		"sv_joinpassword",		"sv_forcejoinpassword"
+	Option		"加入需登录",	"sv_forcelogintojoin",		"YesNo"
+	StaticText	" "
+	Option		"允许私聊",		"sv_allowprivatechat",		"ZA_AllowPrivateChat"
+	Option		"允许语音聊天",		"sv_allowvoicechat",		"ZA_AllowVoiceChat"
+	Option		"启用邻近语音",		"sv_proximityvoicechat",	"YesNo"
+	Slider		"最小衰减距离",		"sv_minproximityrolloffdist",	0, 2400, 50
+	Slider		"最大衰减距离",		"sv_maxproximityrolloffdist",	0, 2400, 50
+	StaticText	" "
+	Slider		"最小视野",			"sv_minfov",			5, 179, 1
+	Slider		"最大视野",			"sv_maxfov",			5, 179, 1
+	StaticText	" "
+	NumberField	"最大连接客户端",	"sv_maxclients",		0, 64
+	NumberField	"最大玩家数",			"sv_maxplayers",		0, 64
+	NumberField	"最大闲置时间 (分钟)",	"sv_afk2spec",			0, 30
+}
+
+OptionValue ZA_AllowVoting
+{
+	0, "开"
+	1, "关"
+	2, "仅玩家"
+}
+
+OptionMenu ZA_VotingSetupMenu
+{
+	RequiresRconAccess
+	Title	"投票设置"
+
+	Command	"取消当前投票",			"rcon cancelvote"
+	StaticText	" "
+	Option	"启用投票",				"sv_nocallvote",			"ZA_AllowVoting"
+	Option	"允许无限投票",		"sv_limitnumvotes",			"NoYes"
+	NumberField "最少有效投票人数",		"sv_minvoters",				1, 64
+	NumberField "冷却时间 (分钟)",		"sv_votecooldown",			0, 15
+	NumberField "连接等待时间 (秒)",	"sv_voteconnectwait",			0, 120
+	StaticText	" "
+	StaticText "具体投票类型", 1
+	Option	"踢人投票",					"sv_nokickvote",			"NoYes"
+	Option	"强制观战投票",			"sv_noforcespecvote",		"NoYes"
+	Option	"换图投票",					"sv_nomapvote",				"NoYes"
+	Option	"更换地图投票",				"sv_nochangemapvote",		"NoYes"
+	Option	"下一图投票",				"sv_nonextmapvote",			"NoYes"
+	Option	"秘密地图投票",				"sv_nonextsecretvote",		"NoYes"
+	Option	"击杀限制投票",				"sv_nofraglimitvote",		"NoYes"
+	Option	"时间限制投票",				"sv_notimelimitvote",		"NoYes"
+	Option	"胜利限制投票",				"sv_nowinlimitvote",		"NoYes"
+	Option	"决斗限制投票",				"sv_noduellimitvote",		"NoYes"
+	Option	"分数限制投票",			"sv_nopointlimitvote",		"NoYes"
+	Option	"标志投票",					"sv_noflagvote",			"NoYes"
+
+	Class VotingSetupMenu
+}
+
+OptionMenu ZA_RconLoginMenu
+{
+	NetGameOnly
+	Title "登录 RCON"
+	Indent 150
+
+	StaticText	"你必须提供 RCON 密码", 1
+	StaticText	"才能管理此服务器。", 1
+	StaticText	" "
+	TextField	"RCON 密码",		"menu_rconpassword"
+	StaticText	" "
+	Command		"登录",				"menu_rconlogin"
+}

@@ -1,0 +1,1997 @@
+/* U.S. English. (Sorry, it's not English English.) */
+
+[enu default]
+
+D_DEVSTR = "无用模式已开启。\n";
+D_CDROM = "CD-ROM 版本：zdoom.ini 来自 c:\\zdoomdat\n";
+PRESSKEY = "按任意键。";
+PRESSYN = "按 Y 或 N。";
+
+QUITMSG = "你确定要退出\n这款伟大的游戏吗？";
+TXT_YES = "是";
+TXT_NO = "否";
+
+// Quit Doom 1 messages
+QUITMSG1 = "别走啊，还有更多\n恶魔等着被烤！";
+QUITMSG2 = "快撤吧——这里快变成\n血海了！";
+QUITMSG3 = "换我可不会走。\nDOS 可糟糕多了。";
+QUITMSG4 = "你是想说比起我\n你更喜欢 DOS，对吧？";
+QUITMSG5 = "先别走——那个转角\n有只恶魔！";
+QUITMSG6 = "知道吗，下次你再进来\n我就把你烤了。";
+QUITMSG7 = "走吧走吧，我才不在乎。";
+
+// Quit Doom II messages
+QUITMSG8 = "你想退出？\n那你就失掉八分之一了！";
+QUITMSG9 = "现在别走，DOS 提示符前\n还有一只次元蹒跚者\n在等着你呢！";
+QUITMSG10 = "滚出去，回去玩你\n那些无聊的程序吧。";
+QUITMSG11 = "我要是你老板，马上\n就跟你死亡竞赛一场！";
+QUITMSG12 = "听着，伙计。你现在走\n就放弃你的击杀数了！";
+QUITMSG13 = "走吧。等你回来，\n我会拿着球棒等着。";
+QUITMSG14 = "你该庆幸我没因为你\n想走就揍你一顿。";
+
+// Quit Strife messages
+QUITMSG15 = "你要去哪儿？！\n起义怎么办？";
+QUITMSG16 = "杀戮中断……\n真会吊人胃口！";
+QUITMSG17 = "可你是希望\n——我唯一的机会！！";
+QUITMSG18 = "没人能抛下黑鸟。";
+QUITMSG19 = "我以为你与众不同……";
+QUITMSG20 = "行啊！杀完就跑吧！";
+QUITMSG21 = "你可以退出……\n但你无处可藏……";
+QUITMSG22 = "哇啊，怎么了？\n妈妈喊你吃晚饭了？";
+
+// Quit Chex messages
+QUITMSG23 = "别现在退出，还有\nFlemoid 在外面乱窜！";
+QUITMSG24 = "别放弃——Flemoid 会\n占上风的！";
+QUITMSG25 = "现在别离开。\n我们需要你！";
+QUITMSG26 = "希望你只是去吃点\nChex(R) 派对混合零食。";
+QUITMSG27 = "别退出！\n我们需要你！";
+QUITMSG28 = "别抛弃\n星际谷物联邦！";
+QUITMSG29 = "真正的 Chex(R) 战士\n可不会这么快放弃！";
+
+LOADNET = "联机游戏中不能读取存档！\n\n按任意键。";
+QLOADNET = "联机游戏中不能快速读取！\n\n按任意键。";
+QSAVESPOT = "你还没选择快速存档栏位！\n\n按任意键。";
+SAVEDEAD = "没在游戏中就不能存档！\n\n按任意键。";
+QSPROMPT = "要快速存档覆盖名为\n\n“%s”的游戏吗？\n\n按 Y 或 N。";
+QLPROMPT = "要快速读取名为\n\n“%s”的游戏吗？\n\n按 Y 或 N。";
+NEWGAME = "联机游戏中不能\n开始新游戏。\n\n按任意键。";
+NIGHTMARE = "确定吗？这个难度\n可一点都不公平。\n\n按 Y 或 N。";
+SWSTRING = "这是 Doom 的共享版。\n\n你需要订购完整三部曲。\n\n按任意键。";
+MSGOFF = "消息关闭";
+MSGON = "消息开启";
+NETEND = "你不能结束联机游戏！\n\n按任意键。";
+ENDGAME = "你确定要结束游戏吗？\n\n按 Y 或 N。";
+DOSY = "（按 Y 退出）";
+EMPTYSTRING = "空栏位";
+GOTARMOR = "拾取了护甲。";
+GOTMEGA = "拾取了超级护甲！";
+GOTHTHBONUS = "拾取了生命加成。";
+GOTARMBONUS = "拾取了护甲加成。";
+GOTSTIM = "拾取了兴奋剂。";
+GOTMEDINEED = "拾取了你急需的医疗包！";
+GOTMEDIKIT = "拾取了医疗包。";
+GOTSUPER = "超级充能！";
+GOTBLUECARD = "拾取了蓝色钥匙卡。";
+GOTYELWCARD = "拾取了黄色钥匙卡。";
+GOTREDCARD = "拾取了红色钥匙卡。";
+GOTBLUESKUL = "拾取了蓝色骷髅钥匙。";
+GOTYELWSKUL = "拾取了黄色骷髅钥匙。";
+GOTREDSKUL = "拾取了红色骷髅钥匙。";
+GOTINVUL = "无敌！";
+GOTBERSERK = "狂暴！";
+GOTINVIS = "部分隐身";
+GOTSUIT = "防辐射服";
+GOTMAP = "电脑区域地图";
+GOTVISOR = "光增强护目镜";
+GOTMSPHERE = "巨型能量球！";
+GOTCLIP = "拾取了弹夹。";
+GOTCLIPBOX = "拾取了一盒子弹。";
+GOTROCKET = "拾取了一枚火箭弹。";
+GOTROCKBOX = "拾取了一箱火箭弹。";
+GOTCELL = "拾取了能量电池。";
+GOTCELLBOX = "拾取了一组能量电池。";
+GOTSHELLS = "拾取了 4 发霰弹。";
+GOTSHELLBOX = "拾取了一盒霰弹。";
+GOTBACKPACK = "拾取了装满弹药的背包！";
+GOTBFG9000 = "你拿到了 BFG9000！太好了。";
+GOTCHAINGUN = "你拿到了链枪！";
+GOTCHAINSAW = "电锯！去找点肉来！";
+GOTLAUNCHER = "你拿到了火箭发射器！";
+GOTPLASMA = "你拿到了等离子枪！";
+GOTSHOTGUN = "你拿到了霰弹枪！";
+GOTSHOTGUN2 = "你拿到了超级霰弹枪！";
+PD_BLUEO = "需要蓝色钥匙才能启动此物体";
+PD_REDO = "需要红色钥匙才能启动此物体";
+PD_YELLOWO = "需要黄色钥匙才能启动此物体";
+PD_BLUEK = "需要蓝色钥匙才能打开这扇门";
+PD_REDK = "需要红色钥匙才能打开这扇门";
+PD_YELLOWK = "需要黄色钥匙才能打开这扇门";
+PD_BLUECO = "需要蓝色卡片才能启动此物体";
+PD_REDCO = "需要红色卡片才能启动此物体";
+PD_YELLOWCO = "需要黄色卡片才能启动此物体";
+PD_BLUESO = "需要蓝色骷髅才能启动此物体";
+PD_REDSO = "需要红色骷髅才能启动此物体";
+PD_YELLOWSO = "需要黄色骷髅才能启动此物体";
+NEWSAVE = "<新存档>";
+GGSAVED = "游戏已保存。";
+HUSTR_MSGU = "[消息未发送]";
+PICKUP_PISTOL_DROPPED = "拾取了手枪。";
+BETA_BONUS1 = "你拾取了恶魔匕首。";
+BETA_BONUS2 = "你拾取了骷髅匣。";
+BETA_BONUS3 = "你拾取了邪恶权杖。";
+BETA_BONUS4 = "你拾取了亵渎圣经。";
+
+// Level names
+HUSTR_E1M1 = "E1M1: 机库";
+HUSTR_E1M2 = "E1M2: 核电站";
+HUSTR_E1M3 = "E1M3: 毒物精炼厂";
+HUSTR_E1M4 = "E1M4: 指挥控制中心";
+HUSTR_E1M5 = "E1M5: 火卫一实验室";
+HUSTR_E1M6 = "E1M6: 中央处理区";
+HUSTR_E1M7 = "E1M7: 计算机站";
+HUSTR_E1M8 = "E1M8: 火卫一异常区";
+HUSTR_E1M9 = "E1M9: 军事基地";
+HUSTR_E2M1 = "E2M1: 火卫二异常区";
+HUSTR_E2M2 = "E2M2: 隔离区";
+HUSTR_E2M3 = "E2M3: 精炼厂";
+HUSTR_E2M4 = "E2M4: 火卫二实验室";
+HUSTR_E2M5 = "E2M5: 指挥中心";
+HUSTR_E2M6 = "E2M6: 亡者之殿";
+HUSTR_E2M7 = "E2M7: 孵化槽";
+HUSTR_E2M8 = "E2M8: 巴别塔";
+HUSTR_E2M9 = "E2M9: 神秘堡垒";
+HUSTR_E3M1 = "E3M1: 地狱要塞";
+HUSTR_E3M2 = "E3M2: 绝望泥沼";
+HUSTR_E3M3 = "E3M3: 群魔乱舞";
+HUSTR_E3M4 = "E3M4: 痛苦之屋";
+HUSTR_E3M5 = "E3M5: 亵渎大教堂";
+HUSTR_E3M6 = "E3M6: 厄瑞玻斯山";
+HUSTR_E3M7 = "E3M7: 灵薄狱";
+HUSTR_E3M8 = "E3M8: 迪斯";
+HUSTR_E3M9 = "E3M9: 兔窟";
+HUSTR_E4M1 = "E4M1: 地狱之下";
+HUSTR_E4M2 = "E4M2: 纯粹仇恨";
+HUSTR_E4M3 = "E4M3: 斩断邪恶";
+HUSTR_E4M4 = "E4M4: 狂暴之恶";
+HUSTR_E4M5 = "E4M5: 悔悟之时";
+HUSTR_E4M6 = "E4M6: 忤逆汝之恶";
+HUSTR_E4M7 = "E4M7: 地狱相随";
+HUSTR_E4M8 = "E4M8: 走向残酷";
+HUSTR_E4M9 = "E4M9: 恐惧";
+
+HUSTR_1 = "关卡 1：入口";
+HUSTR_2 = "关卡 2：地下厅堂";
+HUSTR_3 = "关卡 3：夹道";
+HUSTR_4 = "关卡 4：焦点";
+HUSTR_5 = "关卡 5：废料隧道";
+HUSTR_6 = "关卡 6：粉碎机";
+HUSTR_7 = "关卡 7：简单至死";
+HUSTR_8 = "关卡 8：诡计与陷阱";
+HUSTR_9 = "关卡 9：深坑";
+HUSTR_10 = "关卡 10：补给基地";
+HUSTR_11 = "关卡 11：毁灭之环！";
+HUSTR_12 = "关卡 12：工厂";
+HUSTR_13 = "关卡 13：市中心";
+HUSTR_14 = "关卡 14：最深巢穴";
+HUSTR_15 = "关卡 15：工业区";
+HUSTR_16 = "关卡 16：郊区";
+HUSTR_17 = "关卡 17：公寓楼";
+HUSTR_18 = "关卡 18：庭院";
+HUSTR_19 = "关卡 19：要塞";
+HUSTR_20 = "关卡 20：抓到你了！";
+HUSTR_21 = "关卡 21：涅槃";
+HUSTR_22 = "关卡 22：地下墓穴";
+HUSTR_23 = "关卡 23：油桶之乐";
+HUSTR_24 = "关卡 24：深渊";
+HUSTR_25 = "关卡 25：血瀑";
+HUSTR_26 = "关卡 26：废弃矿坑";
+HUSTR_27 = "关卡 27：怪物公寓";
+HUSTR_28 = "关卡 28：灵魂世界";
+HUSTR_29 = "关卡 29：生者之终";
+HUSTR_30 = "关卡 30：罪恶圣像";
+HUSTR_31 = "关卡 31：wolfenstein";
+HUSTR_32 = "关卡 32：grosse";
+HUSTR_31B = "关卡 31：idkfa";
+HUSTR_32B = "关卡 32：keen";
+HUSTR_33 = "关卡 33：背叛";
+
+NHUSTR_1 = "关卡 1：地球基地";
+NHUSTR_2 = "关卡 2：痛苦实验室";
+NHUSTR_3 = "关卡 3：亡者峡谷";
+NHUSTR_4 = "关卡 4：地狱山";
+NHUSTR_5 = "关卡 5：活体解剖";
+NHUSTR_6 = "关卡 6：血之地狱";
+NHUSTR_7 = "关卡 7：男爵的盛宴";
+NHUSTR_8 = "关卡 8：恶意之墓";
+NHUSTR_9 = "关卡 9：恶魔行军";
+
+PHUSTR_1 = "关卡 1：刚果";
+PHUSTR_2 = "关卡 2：灵魂之井";
+PHUSTR_3 = "关卡 3：阿兹特克";
+PHUSTR_4 = "关卡 4：囚笼";
+PHUSTR_5 = "关卡 5：鬼镇";
+PHUSTR_6 = "关卡 6：男爵巢穴";
+PHUSTR_7 = "关卡 7：陷阱庭院";
+PHUSTR_8 = "关卡 8：领域";
+PHUSTR_9 = "关卡 9：屠宰场";
+PHUSTR_10 = "关卡 10：猛攻";
+PHUSTR_11 = "关卡 11：被猎杀";
+PHUSTR_12 = "关卡 12：极速";
+PHUSTR_13 = "关卡 13：地窖";
+PHUSTR_14 = "关卡 14：创世";
+PHUSTR_15 = "关卡 15：暮光";
+PHUSTR_16 = "关卡 16：凶兆";
+PHUSTR_17 = "关卡 17：大院";
+PHUSTR_18 = "关卡 18：神经球";
+PHUSTR_19 = "关卡 19：nme";
+PHUSTR_20 = "关卡 20：死亡领域";
+PHUSTR_21 = "关卡 21：杀手";
+PHUSTR_22 = "关卡 22：不可能的任务";
+PHUSTR_23 = "关卡 23：墓碑";
+PHUSTR_24 = "关卡 24：最终边疆";
+PHUSTR_25 = "关卡 25：黑暗神殿";
+PHUSTR_26 = "关卡 26：地堡";
+PHUSTR_27 = "关卡 27：敌基督";
+PHUSTR_28 = "关卡 28：下水道";
+PHUSTR_29 = "关卡 29：噪音奥德赛";
+PHUSTR_30 = "关卡 30：地狱之门";
+PHUSTR_31 = "关卡 31：赛博巢穴";
+PHUSTR_32 = "关卡 32：go 2 it";
+
+THUSTR_1 = "关卡 1：系统控制";
+THUSTR_2 = "关卡 2：人肉烧烤";
+THUSTR_3 = "关卡 3：电力控制";
+THUSTR_4 = "关卡 4：虫洞";
+THUSTR_5 = "关卡 5：机库";
+THUSTR_6 = "关卡 6：开放猎季";
+THUSTR_7 = "关卡 7：监狱";
+THUSTR_8 = "关卡 8：金属";
+THUSTR_9 = "关卡 9：要塞";
+THUSTR_10 = "关卡 10：救赎";
+THUSTR_11 = "关卡 11：仓储设施";
+THUSTR_12 = "关卡 12：火山口";
+THUSTR_13 = "关卡 13：核废料处理";
+THUSTR_14 = "关卡 14：炼钢厂";
+THUSTR_15 = "关卡 15：死亡地带";
+THUSTR_16 = "关卡 16：最深处";
+THUSTR_17 = "关卡 17：处理区";
+THUSTR_18 = "关卡 18：磨坊";
+THUSTR_19 = "关卡 19：货运/重生";
+THUSTR_20 = "关卡 20：中央处理";
+THUSTR_21 = "关卡 21：行政中心";
+THUSTR_22 = "关卡 22：栖息地";
+THUSTR_23 = "关卡 23：月球采矿计划";
+THUSTR_24 = "关卡 24：采石场";
+THUSTR_25 = "关卡 25：男爵巢穴";
+THUSTR_26 = "关卡 26：ballistyx";
+THUSTR_27 = "关卡 27：痛苦山";
+THUSTR_28 = "关卡 28：heck";
+THUSTR_29 = "关卡 29：冥河";
+THUSTR_30 = "关卡 30：最后召唤";
+THUSTR_31 = "关卡 31：法老";
+THUSTR_32 = "关卡 32：加勒比";
+
+HUSTR_TALKTOSELF1 = "你自言自语";
+HUSTR_TALKTOSELF2 = "谁在那儿？";
+HUSTR_TALKTOSELF3 = "你吓到了自己";
+HUSTR_TALKTOSELF4 = "你开始胡言乱语";
+HUSTR_TALKTOSELF5 = "你失去理智了……";
+HUSTR_MESSAGESENT = "[消息已发送]";
+
+AMSTR_FOLLOWON = "跟随模式开启";
+AMSTR_FOLLOWOFF = "跟随模式关闭";
+AMSTR_GRIDON = "网格开启";
+AMSTR_GRIDOFF = "网格关闭";
+AMSTR_TEXON = "纹理模式开启";
+AMSTR_TEXOFF = "纹理模式关闭";
+AMSTR_MARKEDSPOT = "已标记位置";
+AMSTR_MARKSCLEARED = "已清除所有标记";
+STSTR_MUS = "切换音乐";
+STSTR_NOMUS = "无法选择";
+STSTR_DQDON = "无敌模式开启";
+STSTR_DQDOFF = "无敌模式关闭";
+STSTR_KFAADDED = "超级弹药已添加";
+STSTR_FAADDED = "已添加弹药（不含钥匙）";
+STSTR_NCON = "穿墙模式开启";
+STSTR_NCOFF = "穿墙模式关闭";
+STSTR_NC2ON = "穿墙模式 2 开启";
+STSTR_BEHOLD = "无敌、力量、隐身、抗辐射、全图或夜视";
+STSTR_BEHOLDX = "强化道具已切换";
+STSTR_CHOPPERS = "……还不赖 - GM";
+STSTR_CLEV = "正在切换关卡……\n";
+TXT_BUDDHAON = "佛陀模式开启";
+TXT_BUDDHAOFF = "佛陀模式关闭";
+TXT_DEFAULTPICKUPMSG = "你拾取了一件物品";
+
+E1TEXT =
+	"你打败了那些大块头，\n"
+	"清空了月球基地，本该\n"
+	"就此获胜，不是吗？不是吗？\n"
+	"丰厚的奖励和回家的船票呢？\n"
+	"这到底是怎么回事？不该\n"
+	"就这样结束啊！\n"
+	"\n"
+	"这里臭得像腐肉，可看起来\n"
+	"像失落的火卫二基地。看来\n"
+	"你被困在「地狱之滨」了。\n"
+	"唯一的出路就是穿过去。\n"
+	"\n"
+	"想继续 DOOM 之旅，请玩\n"
+	"「地狱之滨」及其精彩续作\n"
+	"「炼狱」！\n";
+E2TEXT =
+	"你做到了！统治失落火卫二的\n"
+	"丑恶赛博恶魔领主已被斩杀，\n"
+	"你胜利了！可是……你现在\n"
+	"在哪里？你攀到月球边缘，\n"
+	"向下望去，看到了那\n"
+	"令人恐惧的\n"
+	"真相。\n"
+	"\n"
+	"火卫二竟漂浮在地狱之上！\n"
+	"你从未听说有人能逃出地狱，\n"
+	"但你要让那些混蛋后悔\n"
+	"曾经听说过你！你迅速\n"
+	"索降到地狱的\n"
+	"表面。\n"
+	"\n"
+	"现在，进入 DOOM 的最终章\n"
+	"——「炼狱」。";
+E3TEXT =
+	"那只令人作呕的蜘蛛恶魔，\n"
+	"它策划了对月球基地的入侵，\n"
+	"造成了无数死亡，如今\n"
+	"终于被彻底打爆了。\n"
+	"\n"
+	"一道暗门开启，你走了进去。\n"
+	"你已证明地狱容不下你，\n"
+	"如今地狱终于讲起了\n"
+	"公平——因为你走出门，\n"
+	"看到了地球的绿色田野！\n"
+	"终于回家了。\n"
+	"\n"
+	"你想知道，当你与被\n"
+	"释放的邪恶作战时，\n"
+	"地球上都发生了什么。\n"
+	"还好没有地狱孽种\n"
+	"能跟着你穿过那道门……";
+E4TEXT =
+	"蜘蛛主脑一定是在最终对决前\n"
+	"就派出了它的地狱孽种大军。\n"
+	"但你挺身而出，像真正的英雄\n"
+	"面对如此邪恶之物，给那支\n"
+	"大军带来永恒的诅咒与痛苦。\n"
+	"\n"
+	"再说，总得有人为你的宠物兔\n"
+	"黛西的遭遇付出代价。\n"
+	"\n"
+	"可现在你看到眼前展开\n"
+	"更多潜在的痛苦，\n"
+	"还有满地碎肉，\n"
+	"因为一群恶魔正在\n"
+	"我们的城市里肆虐。\n"
+	"\n"
+	"下一站，人间地狱！";
+C1TEXT =
+	"你已深入被感染的\n"
+	"星际港。但情况不对。\n"
+	"怪物们带来了它们自己的\n"
+	"现实，星际港的技术\n"
+	"正被它们的存在侵蚀。\n"
+	"\n"
+	"前方，你看到地狱的前哨，\n"
+	"一片设防的禁区。若能\n"
+	"通过，你就能深入\n"
+	"星际基地的鬼魅核心，\n"
+	"找到那个把地球居民\n"
+	"当作人质的控制开关。";
+C2TEXT =
+	"你赢了！你的胜利让人类\n"
+	"得以撤离地球、逃离\n"
+	"这场噩梦。如今你是\n"
+	"这星球上仅剩的人类。\n"
+	"食人变异体、食肉外星人\n"
+	"和邪恶幽灵成了你唯一的邻居。\n"
+	"你坐下来等待死亡，\n"
+	"满足于自己拯救了物种。\n"
+	"\n"
+	"可这时，地球指挥部从太空\n"
+	"传来一条消息：“传感器已\n"
+	"定位外星入侵的源头。若你\n"
+	"前往那里，或许能阻断\n"
+	"它们的入口。外星基地就在\n"
+	"你家乡城市的中心，离\n"
+	"星际港不远。”你缓慢而\n"
+	"痛苦地起身，重返战场。";
+C3TEXT =
+	"你正处在城市的腐败核心，\n"
+	"四周是敌人的尸体。\n"
+	"这一侧找不到摧毁那些\n"
+	"生物入口的办法，于是你\n"
+	"咬紧牙关，径直冲了进去。\n"
+	"\n"
+	"另一侧一定有办法关闭它。\n"
+	"就算得穿过地狱才能到达，\n"
+	"那又怎样？";
+C4TEXT =
+	"你见过的最巨大的恶魔，\n"
+	"它那骇人的面孔在你面前崩塌——\n"
+	"你把火箭弹灌进了它裸露的大脑。\n"
+	"怪物蜷缩着死去，\n"
+	"它抽打的四肢\n"
+	"毁掉了地狱表面\n"
+	"无数里的土地。\n"
+	"\n"
+	"你做到了。入侵结束了。\n"
+	"地球得救了。地狱成了废墟。\n"
+	"你想知道坏人死后\n"
+	"如今会去哪儿。擦去\n"
+	"额头的汗水，你踏上\n"
+	"漫长的归途。重建地球\n"
+	"总该比毁掉它有趣得多。\n";
+C5TEXT =
+	"恭喜，你找到了秘密\n"
+	"关卡！看来它是人类\n"
+	"建造的，而非恶魔。\n"
+	"你很好奇地狱这个角落\n"
+	"的居民会是谁。";
+C6TEXT =
+	"恭喜，你找到了\n"
+	"超级秘密关卡！\n"
+	"最好一口气冲过去！\n";
+P1TEXT =
+	"你得意地看着守护者冒烟的尸体。\n"
+	"它一死，你就从地狱恶臭的\n"
+	"爪子里夺回了加速器。\n"
+	"你放松下来，环顾房间。\n"
+	"该死！本该至少有一台\n"
+	"能用的原型机，可你看不到。\n"
+	"一定是恶魔把它拿走了。\n"
+	"\n"
+	"你必须找到原型机，否则\n"
+	"一切挣扎都将白费。继续\n"
+	"前进，继续战斗，继续杀戮。\n"
+	"对了，也要继续活下去。";
+P2TEXT =
+	"连致命的执政官迷窟都\n"
+	"没能拦住你，你已取得\n"
+	"原型加速器，它很快就被\n"
+	"高效而永久地关停了。\n"
+	"\n"
+	"这种事你很在行。";
+P3TEXT =
+	"你一路砸杀，闯进了\n"
+	"恶魔蜂巢的核心。该执行\n"
+	"搜索歼灭任务了，目标是\n"
+	"守门者——它那邪恶的\n"
+	"后代正源源不断涌向地球。\n"
+	"是啊，它很坏。可你知道谁更坏！\n"
+	"\n"
+	"你邪恶地咧嘴一笑，检查装备，\n"
+	"准备让那混蛋尝尝你亲手\n"
+	"打造的地狱滋味！";
+P4TEXT =
+	"守门者邪恶的脸被炸得\n"
+	"到处都是。它破烂的尸体\n"
+	"倒下时，一道倒转的门成形，\n"
+	"吸走了最后那台原型加速器\n"
+	"的碎片，还有残余的\n"
+	"几只恶魔。你干完了。地狱\n"
+	"又回去折磨死去的坏人，\n"
+	"而不是活着的善人。记得\n"
+	"告诉你的孙辈，往你棺材里\n"
+	"放一支火箭发射器。若你死后\n"
+	"下地狱，收尾清理时\n"
+	"会用得上……";
+P5TEXT =
+	"你找到了我们这里第二难的\n"
+	"关卡。希望你有一两个关卡前\n"
+	"的存档。如果没有，就准备\n"
+	"死上很多次吧。仅限高手陆战队员。";
+P6TEXT =
+	"你肯定想知道我们为你准备的\n"
+	"最难关卡到底是什么？现在你\n"
+	"知道了。没人能活着出去。";
+T1TEXT =
+	"你一路杀出了被感染的\n"
+	"实验实验室。看来 UAC 又\n"
+	"一次自食其果。人员流动\n"
+	"这么大，可怜的老 UAC\n"
+	"如今想买公司医疗保险\n"
+	"一定很难吧……\n"
+	"\n"
+	"前方是军事综合体，\n"
+	"如今挤满了急欲咬你的\n"
+	"病态怪物。\n"
+	"运气好的话，那里还散落着\n"
+	"一些军用武器。";
+T2TEXT =
+	"你听见前方重型机械的\n"
+	"研磨声。你真心希望它们\n"
+	"不是在冲压新的地狱孽种，\n"
+	"但若有必要，你准备好清空一整群。\n"
+	"它们也许在筹划一场血宴，\n"
+	"可你觉得自己就像两千个疯子挤成\n"
+	"的一个疯狂杀手。\n"
+	"\n"
+	"你不打算轻易倒下。";
+T3TEXT =
+	"前方展开的景色看着真他妈的\n"
+	"眼熟。闻着也熟——像\n"
+	"炸过的排泄物。你以前就\n"
+	"不喜欢这地方，现在也\n"
+	"绝对不打算喜欢。越想\n"
+	"越来气。你举起枪，\n"
+	"脸上慢慢浮起邪恶的笑。\n"
+	"该去记几个名字了。";
+T4TEXT =
+	"突然，从地平线到地平线，\n"
+	"一切寂静无声。地狱痛苦的\n"
+	"回声消散了，噩梦般的天空\n"
+	"转蓝，成堆的怪物尸体\n"
+	"连同弥漫空中的恶臭\n"
+	"开始蒸发。天哪，也许你真\n"
+	"做到了。你真的赢了吗？\n"
+	"\n"
+	"远处有什么在隆隆作响。\n"
+	"恶魔喷吐者破碎的头骨里，\n"
+	"一点蓝光开始亮起。";
+T5TEXT =
+	"现在是什么？看着完全不同。\n"
+	"有点像图坦卡蒙的公寓。好吧，\n"
+	"不管这里有什么，都不会比\n"
+	"平时更糟。会吗？也许最好\n"
+	"还是让沉睡的神明继续睡……";
+T6TEXT =
+	"该休假了。你炸开了\n"
+	"地狱的肚肠，天哪，你准备好\n"
+	"休息一下了。你自言自语：\n"
+	"也许下次换别人去踹地狱的\n"
+	"屁股吧。前方是一座安静的小镇，\n"
+	"有平静流淌的河水、古雅的\n"
+	"建筑，想必也没有地狱孽种。\n"
+	"\n"
+	"你走下运输船，却听见\n"
+	"赛博恶魔铁靴的踏地声。";
+
+NERVETEXT =
+	"你最爱的度假胜地又出事了……\n"
+	"地狱。某个赛博恶魔混混\n"
+	"以为能把地狱变成他的私人游乐园，\n"
+	"把地球变成售票亭。\n"
+	"\n"
+	"可那半机器怪胎秀不知道\n"
+	"来游园的是谁。没有什么比\n"
+	"满是地狱孽种的射击场\n"
+	"更能让血液沸腾了……\n"
+	"\n"
+	"如今恶魔迷宫的墙壁\n"
+	"回荡着它金属四肢\n"
+	"砸地之声。它的死亡哀嚎\n"
+	"从你留在它脸上的那堆\n"
+	"烂泥中咕嘟冒出。\n"
+	"\n"
+	"本次游乐项目已关闭。\n";
+
+
+// Cast list (must appear in this order)
+CC_ZOMBIE = "僵尸兵";
+CC_SHOTGUN = "霰弹兵";
+CC_HEAVY = "重武器兵";
+CC_IMP = "小恶魔";
+CC_DEMON = "恶魔";
+CC_LOST = "失落之魂";
+CC_CACO = "卡可恶魔";
+CC_HELL = "地狱骑士";
+CC_BARON = "地狱男爵";
+CC_ARACH = "蛛形怪";
+CC_PAIN = "痛苦元素";
+CC_REVEN = "亡魂";
+CC_MANCU = "曼库巴斯";
+CC_ARCH = "执政官";
+CC_SPIDER = "蜘蛛主脑";
+CC_CYBER = "赛博恶魔";
+CC_HERO = "我们的英雄";
+
+// New strings from BOOM
+PD_BLUEC = "需要蓝色卡片才能打开这扇门";
+PD_REDC = "需要红色卡片才能打开这扇门";
+PD_YELLOWC = "需要黄色卡片才能打开这扇门";
+PD_BLUES = "需要蓝色骷髅才能打开这扇门";
+PD_REDS = "需要红色骷髅才能打开这扇门";
+PD_YELLOWS = "需要黄色骷髅才能打开这扇门";
+PD_ANY = "任意钥匙都能打开这扇门";
+PD_ANYOBJ = "任意钥匙都能启动此物体";
+PD_ALL3 = "需要三把钥匙才能打开这扇门";
+PD_ALL3O = "需要三把钥匙才能启动此物体";
+PD_ALL6 = "需要六把钥匙才能打开这扇门";
+PD_ALL6O = "需要六把钥匙才能启动此物体";
+PD_ALLKEYS = "你需要所有钥匙";
+
+// MBF (BOOM?) narration backgrounds
+bgflatE1 = "FLOOR4_8";
+bgflatE2 = "SFLR6_1";
+bgflatE3 = "MFLR8_4";
+bgflatE4 = "MFLR8_3";
+bgflat06 = "SLIME16";
+bgflat11 = "RROCK14";
+bgflat20 = "RROCK07";
+bgflat30 = "RROCK17";
+bgflat15 = "RROCK13";
+bgflat31 = "RROCK19";
+bgcastcall = "BOSSBACK";
+
+// Gameflow messages
+TXT_FRAGLIMIT = "已达击杀上限。";
+TXT_TIMELIMIT = "已达时间上限。";
+
+// Spree messages
+SPREEKILLSELF = "%o 本来表现不错，直到 %g 干掉了 %hself！";
+SPREEOVER = "%o 的连杀被 %k 终结了";
+SPREE5 = "%k 正在大杀特杀！";
+SPREE10 = "%k 正在狂暴杀戮！";
+SPREE15 = "%k 正在主宰全场！";
+SPREE20 = "%k 势不可挡！";
+SPREE25 = "%k 如同神明！";
+
+// Mulitkill messages
+MULTI2 = "双杀！";
+MULTI3 = "多杀！";
+MULTI4 = "超杀！";
+MULTI5 = "怪物级击杀！";
+
+// Obituary strings
+// First the self-kills, then the other-kills
+OB_SUICIDE = "%o 自杀了。";
+OB_FALLING = "%o 摔得太深了。";
+OB_CRUSH = "%o 被压扁了。";
+OB_EXIT = "%o 试图离开。";
+OB_WATER = "%o 不会游泳。";
+OB_SLIME = "%o 变异了。";
+OB_LAVA = "%o 熔化了。";
+OB_BARREL = "%o 被炸飞了。";
+OB_SPLASH = "%o 站错了位置。";
+OB_R_SPLASH = "%o 该站远点的。";
+OB_ROCKET = "%o 该站远点的。";
+OB_KILLEDSELF = "%o 杀死了 %hself。";
+
+OB_VOODOO = "%o 被巫毒之力杀死。";
+OB_STEALTHBABY = "%o 以为 %g 看到了蛛形怪。";
+OB_STEALTHVILE = "%o 以为 %g 看到了执政官。";
+OB_STEALTHBARON = "%o 以为 %g 看到了地狱男爵。";
+OB_STEALTHCACO = "%o 以为 %g 看到了卡可恶魔。";
+OB_STEALTHCHAINGUY = "%o 以为 %g 看到了链枪兵。";
+OB_STEALTHDEMON = "%o 以为 %g 看到了恶魔。";
+OB_STEALTHKNIGHT = "%o 以为 %g 看到了地狱骑士。";
+OB_STEALTHIMP = "%o 以为 %g 看到了小恶魔。";
+OB_STEALTHFATSO = "%o 以为 %g 看到了曼库巴斯。";
+OB_STEALTHUNDEAD = "%o 以为 %g 看到了亡魂。";
+OB_STEALTHSHOTGUY = "%o 以为 %g 看到了霰弹兵。";
+OB_STEALTHZOMBIE = "%o 以为 %g 看到了僵尸兵。";
+OB_UNDEADHIT = "%o 被亡魂揍了一拳。";
+OB_IMPHIT = "%o 被小恶魔劈了一爪。";
+OB_CACOHIT = "%o 离卡可恶魔太近了。";
+OB_DEMONHIT = "%o 被恶魔咬了一口。";
+OB_SPECTREHIT = "%o 被幽灵吃掉了。";
+OB_BARONHIT = "%o 被地狱男爵撕开了。";
+OB_KNIGHTHIT = "%o 被地狱骑士剖开了肚子。";
+OB_ZOMBIE = "%o 被僵尸兵杀死。";
+OB_SHOTGUY = "%o 被霰弹兵射杀。";
+OB_VILE = "%o 被执政官烧成了灰。";
+OB_UNDEAD = "%o 没能躲开亡魂的火球。";
+OB_FATSO = "%o 被曼库巴斯压扁了。";
+OB_CHAINGUY = "%o 被链枪兵打成了筛子。";
+OB_SKULL = "%o 被失落之魂吓死了。";
+OB_IMP = "%o 被小恶魔烧死了。";
+OB_CACO = "%o 被卡可恶魔击倒了。";
+OB_BARON = "%o 被地狱男爵撞伤了。";
+OB_KNIGHT = "%o 被地狱骑士撕开了。";
+OB_SPIDER = "%o 对着蜘蛛恶魔看呆了。";
+OB_BABY = "%o 让蛛形怪逮住了 %h。";
+OB_CYBORG = "%o 被赛博恶魔炸成了肉酱。";
+OB_WOLFSS = "%o 遇上了纳粹。";
+OB_DOG = "%o 被狗咬死了。";
+
+OB_CHICKEN = "%o 被啄死了。";
+OB_BEAST = "%o 被龙人烧焦了。";
+OB_CLINK = "%o 被刀爪劈了。";
+OB_DSPARIL1 = "%o 被 D'Sparil 的巨蛇烫死了。";
+OB_DSPARIL1HIT = "%o 被 D'Sparil 的巨蛇嚼碎了。";
+OB_DSPARIL2 = "%o 根本不是 D'Sparil 的对手。";
+OB_DSPARIL2HIT = "%o 被 D'Sparil 一巴掌拍倒。";
+OB_HERETICIMP = "%o 被石像鬼抓伤了。";
+OB_HERETICIMPHIT = "%o 被石像鬼砍了。";
+OB_IRONLICH = "%o 被钢铁巫妖毁灭了。";
+OB_IRONLICHHIT = "%o 跟钢铁巫妖来了个亲密接触。";
+OB_BONEKNIGHT = "%o 被亡灵战士用斧头劈了。";
+OB_BONEKNIGHTHIT = "%o 被亡灵战士杀死。";
+OB_MUMMY = "%o 被魔像砸碎了。";
+OB_MUMMYLEADER = "%o 被硝化魔像的尖啸震死。";
+OB_SNAKE = "%o 被蛇人震死了。";
+OB_WIZARD = "%o 被巫师诅咒了。";
+OB_WIZARDHIT = "%o 被巫师触碰而亡。";
+
+OB_FIREDEMON = "%o 尝到了火魔的火焰。";
+OB_DEMON1 = "%o 被巨蛇烫死了。";
+OB_DEMON2 = "%o 被巨蛇毒死了。";
+OB_ETTIN = "%o 被双头魔捶成了泥。";
+OB_CENTAUR = "%o 被半人马砍碎了。";
+OB_SLAUGHTAURHIT = "%o 被屠戮半人马砍碎了。";
+OB_SLAUGHTAUR = "%o 被屠戮半人马的火球击倒。";
+OB_BISHOP = "%o 屈服于主教的黑暗之力。";
+OB_ICEGUY = "%o 被温迪戈冻成了冰。";
+OB_SERPENTHIT = "%o 被潜行者撕碎了。";
+OB_SERPENT = "%o 被潜行者融化了。";
+OB_WRAITH = "%o 被掠夺者烧焦了。";
+OB_WRAITHHIT = "%o 被掠夺者偷走了 %p 生命值。";
+OB_DRAGON = "%o 被死亡飞龙烧成了灰。";
+OB_KORAX = "%o 被 Korax 扫出了棋盘。";
+OB_FBOSS = "%o 被 Zedek 杀死。";
+OB_MBOSS = "%o 无法吸收 Menelkir 的法力。";
+OB_CBOSS = "%o 被 Traductus 施洗了。";
+OB_HERESIARCH = "%o 被异端主教摇散了 %p 骨头。";
+
+OB_ACOLYTE = "%o 被侍僧狂热地射杀。";
+OB_MACIL = "%o 真不该反抗 Macil。";
+OB_REBEL = "%o 被叛军枪杀。";
+OB_BEGGAR = "%o 被穷人打死。";
+OB_PEASANT = "%o 真不该跟平民动手。";
+OB_ALIENSPECTRE = "%o 被幽灵击倒。";
+OB_ENTITY = "%o 感受到了独一之神的怒火。";
+OB_LOREMASTER = "%o 没能逃出博学者的掌心。";
+OB_PROGRAMMER = "%o 被程序员删除了。";
+OB_STFBISHOP = "%o 被主教轰飞了。";
+OB_SENTINEL = "%o 被哨兵射杀。";
+OB_CRUSADER = "%o 被十字军扫走了。";
+OB_INQUISITOR = "%o 被审判官判了刑。";
+OB_STALKER = "%o 被潜伏者缠上了。";
+OB_TURRET = "%o 触发了自动防御。";
+OB_TEMPLARHIT = "%o 被圣堂武士抓伤了。";
+OB_TEMPLAR = "%o 被圣堂武士蒸发了。";
+OB_REAVERHIT = "%o 被掠夺者剖开了。";
+OB_REAVER = "%o 被掠夺者射杀。";
+
+OB_MPFIST = "%o 啃了 %k 的拳头。";
+OB_MPCHAINSAW = "%o 被 %k 的电锯锯开了。";
+OB_MPPISTOL = "%o 被 %k 的豌豆枪挠了一下。";
+OB_MPSHOTGUN = "%o 啃了 %k 的霰弹枪。";
+OB_MPSSHOTGUN = "%o 被 %k 的超级霰弹枪打成了肉酱。";
+OB_MPCHAINGUN = "%o 被 %k 的链枪扫倒。";
+OB_MPROCKET = "%o 搭上了 %k 的火箭弹。";
+OB_MPR_SPLASH = "%o 差点躲开 %k 的火箭弹。";
+OB_MPPLASMARIFLE = "%o 被 %k 的等离子枪熔化了。";
+OB_MPBFG_BOOM = "%o 被 %k 的 BFG 炸成了碎片。";
+OB_MPBFG_SPLASH = "%o 躲不开 %k 的 BFG。";
+OB_MPTELEFRAG = "%o 被 %k 传送击杀了。";
+OB_RAILGUN = "%o 被 %k 的轨道枪射穿了。";
+OB_MPBFG_MBF = "%o 被 %k 的 BFG 烧死了。";
+
+OB_MPSTAFF = "%o 被 %k 的法杖敲死了。";
+OB_MPGAUNTLETS = "%o 被 %k 的护手电了一下。";
+OB_MPGOLDWAND = "%o 向 %k 的精灵魔杖告别了。";
+OB_MPCROSSBOW = "%o 被 %k 的以太十字弓钉住了。";
+OB_MPBLASTER = "%o 被 %k 的龙爪轰出了新洞。";
+OB_MPSKULLROD = "%o 被 %k 的地狱法杖送下了地狱。";
+OB_MPPHOENIXROD = "%o 被 %k 的凤凰杖烧成了炭。";
+OB_MPMACE = "%o 被 %k 的火焰钉锤弹飞了。";
+
+OB_MPPSTAFF = "%o 被 %k 的充能法杖拍死了。";
+OB_MPPGAUNTLETS = "%o 被 %k 的护手放干了血。";
+OB_MPPGOLDWAND = "%o 被 %k 的精灵魔杖袭击了。";
+OB_MPPCROSSBOW = "%o 被 %k 的以太十字弓射穿了。";
+OB_MPPBLASTER = "%o 被 %k 的龙爪撕碎了。";
+OB_MPPSKULLROD = "%k 把地狱法杖倾泻在 %o 身上。";
+OB_MPPPHOENIXROD = "%o 被 %k 的凤凰杖烧成了灰。";
+OB_MPPMACE = "%o 被 %k 的巨型钉锤球压扁了。";
+
+OB_MPFWEAPFIST = "%o 被 %k 的空拳打成了肉泥。";
+OB_MPFWEAPAXE = "%o 被 %k 一斧劈了。";
+OB_MPFWEAPHAMMERM = "%o 被 %k 的锤子砸开了 %p 脑袋。";
+OB_MPFWEAPHAMMERR = "%o 的灵魂被 %k 的锤子重新锻造了。";
+OB_MPFWEAPQUIETUS = "%o 被 %k 强大的寂灭终结了。";
+OB_MPCWEAPMACE = "%o 被 %k 一钉锤砸在脸上。";
+OB_MPCWEAPSTAFFM = "%o 被 %k 的蛇杖咬死了。";
+OB_MPCWEAPSTAFFR = "%o 被 %k 的蛇杖噎死了。";
+OB_MPCWEAPFLAME = "%o 被 %k 的火焰点燃了。";
+OB_MPCWEAPWRAITHVERGE = "%o 被 %k 的怨灵之怒净化了。";
+OB_MPMWEAPWAND = "%o 挨了 %k 太多蓝宝石光束。";
+OB_MPMWEAPFROST = "%o 被 %k 变成了冰人。";
+OB_MPMWEAPLIGHTNING = "%o 从 %k 那里受到了震撼的启示。";
+OB_MPMWEAPBLOODSCOURGE = "%o 被 %k 的血灾从宇宙中抹去了。";
+
+OB_MPPUNCHDAGGER = "%o 被 %k 悄悄从背后捅了刀。";
+OB_MPELECTRICBOLT = "%o 被 %k 用闪电钉在墙上。";
+OB_MPPOISONBOLT = "%o 承受了 %k 的致命怒火。";
+OB_MPASSAULTGUN = "%o 被 %k 的突击枪打成了蜂窝。";
+OB_MPMINIMISSILELAUNCHER = "%o 吞下了 %k 的导弹。";
+OB_MPSTRIFEGRENADE = "%o 被 %k 的高爆手雷翻了个个儿。";
+OB_MPPHOSPHOROUSGRENADE = "%o 在 %k 的磷火葬堆里洗了个火澡。";
+OB_MPFLAMETHROWER = "%o 被 %k 烧烤了。";
+OB_MPMAULER1 = "%o 被 %k 电了一下。";
+OB_MPMAULER = "%o 被 %k 残忍地蒸发了。";
+OB_MPSIGIL = "%o 拜倒在 %k 的 Sigil 之力下。";
+
+// Same as OB_MPTELEFRAG, but shown when a monster telefrags you
+OB_MONTELEFRAG = "%o 被传送击杀了。";
+
+OB_DEFAULT = "%o 死了。";
+OB_MPDEFAULT = "%o 被 %k 杀死了。";
+OB_FRIENDLY1 = "%k 扫倒了一名队友。";
+OB_FRIENDLY2 = "%k 帮 %p 检查了眼镜。";
+OB_FRIENDLY3 = "%k 给对手送了一个击杀。";
+OB_FRIENDLY4 = "%k 又失去了一位朋友。";
+
+SAVEGAMENAME = "zdoomsv";
+STARTUP1 = "";
+STARTUP2 = "";
+STARTUP3 = "";
+STARTUP4 = "";
+STARTUP5 = "";
+
+// Scoreboard text
+SCORE_ITEMS = "物品";
+SCORE_BONUS = "奖励";
+SCORE_COLOR = "颜色";
+SCORE_SECRET = "秘密";
+SCORE_NAME = "名称";
+SCORE_KILLS = "击杀";
+SCORE_FRAGS = "击杀数";
+SCORE_MISSED = "遗漏";
+SCORE_TOTAL = "总计";
+
+// Item tags: Doom weapons
+TAG_FIST = "黄铜指虎";
+TAG_CHAINSAW = "电锯";
+TAG_PISTOL = "手枪";
+TAG_SHOTGUN = "霰弹枪";
+TAG_SUPERSHOTGUN = "超级霰弹枪";
+TAG_CHAINGUN = "链枪";
+TAG_ROCKETLAUNCHER = "火箭发射器";
+TAG_PLASMARIFLE = "等离子步枪";
+TAG_BFG9000 = "BFG 9000";
+
+// Item tags: Heretic weapons
+TAG_STAFF = "法杖";
+TAG_GAUNTLETS = "死灵法师护手";
+TAG_GOLDWAND = "精灵魔杖";
+TAG_CROSSBOW = "以太十字弓";
+TAG_BLASTER = "龙爪";
+TAG_SKULLROD = "地狱法杖";
+TAG_PHOENIXROD = "凤凰杖";
+TAG_MACE = "火焰钉锤";
+
+// Item tags: Heretic artifacts
+TAG_ARTIEGG = "变形卵";
+TAG_ARTIFIREBOMB = "远古定时炸弹";
+TAG_ARTIFLY = "愤怒之翼";
+TAG_ARTIHEALTH = "石英瓶";
+TAG_ARTIINVISIBILITY = "暗影球";
+TAG_ARTIINVULNERABILITY = "无敌戒指";
+TAG_ARTISUPERHEALTH = "神秘瓮";
+TAG_ARTITELEPORT = "混沌装置";
+TAG_ARTITOMEOFPOWER = "力量之书";
+TAG_ARTITORCH = "火炬";
+
+// Item tags: Hexen weapons
+TAG_CWEAPMACE = "忏悔钉锤";
+TAG_CWEAPSTAFF = "蛇杖";
+TAG_CWEAPFLAME = "火焰风暴";
+TAG_CWEAPWRAITHVERGE = "怨灵之怒";
+TAG_FWEAPFIST = "尖刺护手";
+TAG_FWEAPAXE = "泰蒙之斧";
+TAG_FWEAPHAMMER = "报应之锤";
+TAG_FWEAPQUIETUS = "寂灭";
+TAG_MWEAPWAND = "蓝宝石魔杖";
+TAG_MWEAPFROST = "霜冻碎片";
+TAG_MWEAPLIGHTNING = "死亡之弧";
+TAG_MWEAPBLOODSCOURGE = "血灾";
+
+// Item tags: Hexen artifacts
+TAG_ARTIBLASTRADIUS = "排斥之盘";
+TAG_ARTIBOOSTARMOR = "龙皮护腕";
+TAG_ARTIBOOSTMANA = "力量之杯";
+TAG_ARTIPOISONBAG = "飞镖";
+TAG_ARTIPOISONBAG1 = "毒云飞镖";
+TAG_ARTIPOISONBAG2 = "定时炸弹飞镖";
+TAG_ARTIPOISONBAG3 = "手雷飞镖";
+TAG_ARTIHEALINGRADIUS = "神秘环咒";
+TAG_ARTIDEFENDER = "守护者圣像";
+TAG_ARTIPORK = "变猪器";
+TAG_ARTISPEED = "疾行之靴";
+TAG_ARTISUMMON = "黑暗仆从";
+TAG_ARTITELEPORTOTHER = "放逐装置";
+
+// Item tags: Hexen puzzle items
+TAG_ARTIPUZZSKULL = "约里克头骨";
+TAG_ARTIPUZZGEMBIG = "D'Sparil 之心";
+TAG_ARTIPUZZGEMRED = "红宝石星球";
+TAG_ARTIPUZZGEMGREEN1 = "翡翠星球（1）";
+TAG_ARTIPUZZGEMGREEN2 = "翡翠星球（2）";
+TAG_ARTIPUZZGEMBLUE1 = "蓝宝石星球（1）";
+TAG_ARTIPUZZGEMBLUE2 = "蓝宝石星球（2）";
+TAG_ARTIPUZZBOOK1 = "恶魔法典";
+TAG_ARTIPUZZBOOK2 = "Liber Obscura";
+TAG_ARTIPUZZSKULL2 = "火焰面具";
+TAG_ARTIPUZZFWEAPON = "长刃封印";
+TAG_ARTIPUZZCWEAPON = "圣物";
+TAG_ARTIPUZZMWEAPON = "法师印记";
+TAG_ARTIPUZZGEAR1 = "铁齿轮";
+TAG_ARTIPUZZGEAR2 = "黄铜齿轮";
+TAG_ARTIPUZZGEAR3 = "黄铜与铁齿轮";
+TAG_ARTIPUZZGEAR4 = "银与黄铜齿轮";
+
+// Item tags: Strife weapons
+TAG_PUNCHDAGGER = "匕首";
+TAG_STRIFECROSSBOW1 = "十字弓";
+TAG_STRIFECROSSBOW2 = "十字弓";
+TAG_ASSAULTGUN = "突击枪";
+TAG_MMLAUNCHER = "微型导弹发射器";
+TAG_FLAMER = "火焰喷射器";
+TAG_MAULER1 = "猛击炮";
+TAG_MAULER2 = "猛击炮";
+TAG_GLAUNCHER1 = "榴弹发射器";
+TAG_GLAUNCHER2 = "榴弹发射器";
+TAG_SIGIL = "SIGIL";
+
+// Item tags: Strife artifacts
+TAG_COIN = "硬币";
+TAG_MEDPATCH = "医疗贴";
+TAG_MEDICALKIT = "医疗包";
+TAG_SURGERYKIT = "手术包";	// "full_health" in the Teaser
+TAG_BELDINSRING = "戒指";
+TAG_OFFERINGCHALICE = "祭献圣杯";
+TAG_EAR = "耳朵";
+TAG_BROKENCOUPLING = "损坏的动力耦合器";
+TAG_SHADOWARMOR = "暗影护甲";
+TAG_ENVSUIT = "环境防护服";
+TAG_GUARDUNIFORM = "卫兵制服";
+TAG_OFFICERSUNIFORM = "军官制服";
+TAG_FTHROWERPARTS = "火焰喷射器零件";
+TAG_REPORT = "报告";
+TAG_INFO = "情报";
+TAG_TARGETER = "瞄准器";
+TAG_COMMUNICATOR = "通讯器";
+TAG_DEGNINORE = "德格宁矿石";
+TAG_GUNTRAINING = "精准";
+TAG_HEALTHTRAINING = "坚韧";
+TAG_SCANNER = "扫描仪";
+TAG_PRISONPASS = "监狱通行证";
+TAG_ALARM = "警报";
+TAG_AMMOFILLUP = "弹药";
+TAG_HEALTHFILLUP = "生命值";
+TAG_TELEPORTERBEACON = "传送信标";
+TAG_METALARMOR = "金属护甲";
+TAG_LEATHER = "皮甲";
+TAG_HEGRENADES = "高爆手雷弹";
+TAG_PHGRENADES = "磷光手雷弹";	// "Fire-Grenade_Rounds" in the Teaser
+TAG_CLIPOFBULLETS = "子弹夹";	// "bullets" in the Teaser
+TAG_BOXOFBULLETS = "弹药";
+TAG_MINIMISSILES = "微型导弹";	//"rocket" in the Teaser
+TAG_CRATEOFMISSILES = "导弹箱";	//"box_of_rockets" in the Teaser
+TAG_ENERGYPOD = "能量舱";
+TAG_ENERGYPACK = "能量包";
+TAG_POISONBOLTS = "毒箭";	// "poison_arrows" in the Teaser
+TAG_ELECTRICBOLTS = "电箭";	// "electric_arrows" in the Teaser
+TAG_AMMOSATCHEL = "弹药挎包";	// "Back_pack" in the Teaser
+
+// Item tags: Strife keys
+TAG_BASEKEY = "基地钥匙";
+TAG_GOVSKEY = "政府钥匙";	// "Rebel_Key" in the Teaser
+TAG_PASSCARD = "通行卡";
+TAG_IDBADGE = "身份徽章";
+TAG_PRISONKEY = "监狱钥匙";
+TAG_SEVEREDHAND = "断手";
+TAG_POWER1KEY = "电力 1 钥匙";
+TAG_POWER2KEY = "电力 2 钥匙";
+TAG_POWER3KEY = "电力 3 钥匙";
+TAG_GOLDKEY = "金钥匙";
+TAG_IDCARD = "身份证";
+TAG_SILVERKEY = "银钥匙";
+TAG_ORACLEKEY = "神谕钥匙";
+TAG_MILITARYID = "军人证";
+TAG_ORDERKEY = "教团钥匙";
+TAG_WAREHOUSEKEY = "仓库钥匙";
+TAG_BRASSKEY = "黄铜钥匙";
+TAG_REDCRYSTALKEY = "红水晶钥匙";
+TAG_BLUECRYSTALKEY = "蓝水晶钥匙";
+TAG_CHAPELKEY = "礼拜堂钥匙";
+TAG_CATACOMBKEY = "墓穴钥匙";	// "Tunnel_Key" in the Teaser
+TAG_SECURITYKEY = "安全钥匙";
+TAG_COREKEY = "核心钥匙";	// "New_Key1" in the Teaser
+TAG_MAULERKEY = "猛击炮钥匙";	// "New_Key2" in the Teaser
+TAG_FACTORYKEY = "工厂钥匙";	// "New_Key3" in the Teaser
+TAG_MINEKEY = "矿井钥匙";	// "New_Key4" in the Teaser
+TAG_NEWKEY5 = "新钥匙 5";
+TAG_ORACLEPASS = "神谕通行证";
+
+// Item tags: misc Strife stuff
+TAG_10GOLD = "10 金币";
+TAG_25GOLD = "25 金币";
+TAG_50GOLD = "50 金币";
+TAG_300GOLD = "300 金币";
+TAG_QUEST4 = "quest4";
+TAG_QUEST5 = "quest5";
+TAG_QUEST6 = "quest4";
+
+// Item tags: Strife NPCs
+TAG_ACOLYTE = "侍僧";
+TAG_ARMORER = "军械匠";
+TAG_BARKEEP = "酒保";
+TAG_BEGGAR = "乞丐";
+TAG_MACIL1 = "MACIL";
+TAG_MACIL2 = "MACIL";
+TAG_MEDIC = "医生";
+TAG_ORACLE = "神谕";
+TAG_PRIEST = "祭司";
+TAG_RATBUDDY = "老鼠伙伴";
+TAG_REBEL = "叛军";
+TAG_TEMPLAR = "圣堂武士";
+TAG_WEAPONSMITH = "武器匠";
+
+// Item tags: Chex weapons
+TAG_SPOON = "勺子";
+TAG_SPORK = "超级靴叉";
+TAG_MINIZORCHER = "迷你 Zorcher";
+TAG_LARGEZORCHER = "大型 Zorcher";
+TAG_SUPERLARGEZORCHER = "超大 Zorcher";
+TAG_RAPIDZORCHER = "速射 Zorcher";
+TAG_ZORCHPROPULSOR = "佐奇推进器";
+TAG_PHASINGZORCHER = "相位 Zorcher";
+TAG_LAZDEVICE = "LAZ 装置";
+
+// [BC] Start of Skulltag strings.
+// [BB] Save string.
+SAVENET = "联机游戏中不能存档！\n\n按任意键。";
+// Pickup strings.
+PICKUP_MAXHEALTHBONUS = "拾取了生命上限加成。";
+PICKUP_MAXARMORBONUS = "拾取了护甲上限加成。";
+
+PICKUP_TURBOSPHERE = "涡轮球！";
+PICKUP_ANTIGRAVBELT = "反重力腰带！哇哦！";
+PICKUP_TIMEFREEZER = "时间冻结！";
+PICKUP_INFRAREDGOGGLES = "红外护目镜";
+PICKUP_INFRAREDTRACKER = "红外追踪器";
+PICKUP_INVISIBILITY = "隐身";
+PICKUP_DOOMSPHERE = "毁灭球";
+PICKUP_GUARDSPHERE = "守护球";
+PICKUP_TERMINATOR = "终结者！";
+PICKUP_POSSESSIONSTONE = "地狱石！";
+
+PICKUP_BLUEFLAG = "你拿到了蓝旗！";
+PICKUP_BLUESKULL_ST = "你拿到了蓝色骷髅！";
+PICKUP_REDFLAG = "你拿到了红旗！";
+PICKUP_REDSKULL_ST = "你拿到了红色骷髅！";
+PICKUP_GREENFLAG = "你拿到了绿旗！";
+PICKUP_GREENSKULL_ST = "你拿到了绿色骷髅！";
+PICKUP_GOLDFLAG = "你拿到了金旗！";
+PICKUP_GOLDFLAG_ST = "你拿到了金色骷髅！";
+PICKUP_WHITEFLAG = "你拿到了旗子！";
+
+PICKUP_COOPERATIVEBACKPACK = "拾取了装满武器和弹药的背包！";
+
+PICKUP_STRENGTH = "力量！";
+PICKUP_RAGE = "狂怒！";
+PICKUP_DRAIN = "汲取！";
+PICKUP_SPREAD = "散射！";
+PICKUP_RESISTANCE = "抗性！";
+PICKUP_REGENERATION = "再生！";
+PICKUP_PROSPERITY = "繁荣！";
+PICKUP_REFLECTION = "反射！";
+PICKUP_HIGHJUMP = "高跳！";
+PICKUP_HASTE = "急速！";
+
+PICKUP_PISTOL = "你的手枪回来了！呼！";
+
+// Possession strings.
+POSSESSIONARTIFACT_PICKEDUP = "拾取了地狱石！";
+POSSESSIONARTIFACT_DROPPED = "地狱石掉落了！";
+
+// Obituary strings.
+OB_FIST_2 = "%o 被 %k 一拳撂倒。";
+OB_FIST_RARE = "%o 被 %k 的拳头非礼了。";
+OB_PISTOL_RARE = "%o 被 %k 在 %p 屁股上开了一枪。";
+OB_CHAINSAW_RARE = "%o 被 %k 的电锯黑掉了。";
+OB_ROCKET_GIB = "%o 被 %k 的火箭弹炸成了碎块。";
+OB_ROCKET_GIB_2 = "%o 被 %k 的火箭弹轰成了汤。";
+OB_ROCKET_GIB_3 = "%o 被 %k 的火箭弹炸成了渣。";
+OB_ROCKET_GIB_4 = "%o 被 %k 的火箭弹撕碎了。";
+OB_ROCKET_RARE = "%o 被 %k 的火箭弹从后面轰了。";
+OB_ROCKET_SELF_2 = "%o 发现了溅射伤害。";
+OB_ROCKET_SELF_3 = "%o 把 %hself 炸上了天。";
+OB_ROCKET_SELF_RARE = "%o 把 %p 愚蠢的自己炸上了天。";
+OB_GRENADE = "%o 接住了 %k 的手雷。";
+OB_GRENADE_SPLASH = "%o 被 %k 的弹片撕碎了。";
+OB_GRENADE_SELF = "%o 踩响了 %p 自己的手雷。";
+OB_PLASMARIFLE_RARE = "%o 被 %k 的等离子枪收走了。";
+OB_BFG_GIB_RARE = "%o 被 %k 的超级大枪炸成了碎块。";
+
+OB_IMPALED = "%o 被串在了一根棍子上。";
+OB_SPACE = "%o 想去探索太空。";
+OB_SELF_2 = "%o 心脏病发作了。";
+OB_FALL_2 = "%o 摔成了肉饼。";
+OB_EXIT_2 = "%o 好像在这个关卡玩腻了。";
+OB_REFLECTION = "%o 死于 %k 的反射符文。";
+
+// Medal strings. (THESE ARE NOT USED ATM).
+MEDALSTRING_EXCELLENT = "精彩！";
+MEDALSTRING_INCREDIBLE = "难以置信！";
+MEDALSTRING_IMPRESSIVE = "令人印象深刻！";
+MEDALSTRING_MOSTIMPRESSIVE = "极其震撼！";
+MEDALSTRING_DOMINATION = "统治！";
+MEDALSTRING_TOTALDOMINATION = "完全统治！";
+MEDALSTRING_ACCURACY = "精准！";
+MEDALSTRING_PRECISION = "精确！";
+MEDALSTRING_LLAMA = "Llama！";
+MEDALSTRING_YOUFAILIT = "你失败了！";
+
+// [JS/AK] Game Mode strings.
+GM_NEXTROUNDIN = "下一回合倒计时……";
+GM_YOUFRAGGED = "你击杀了 %s！";
+GM_YOUWEREFRAGGED = "你被 %s 击杀了。";
+
+// Heretic strings
+HE1TEXT =
+		"随着钢铁巫妖及其爪牙\n"
+		"被摧毁，最后一批\n"
+		"亡灵也从这个位面\n"
+		"被清除了。\n\n"
+		"不过那些生物总得有\n"
+		"来处，你隐隐怀疑\n"
+		"地狱之喉那燃烧的\n"
+		"传送门正通向\n"
+		"它们的家乡维度。\n\n"
+		"为确保不再有亡灵\n"
+		"（或更糟的东西）涌来，\n"
+		"你得从另一侧封住\n"
+		"地狱之喉。当然，\n"
+		"这意味着你可能被困在\n"
+		"一个极不友好的世界，\n"
+		"但没人说过当异教徒容易！";
+HE2TEXT =
+		"强大的牛头怪终究\n"
+		"不是你的对手，当它们\n"
+		"冒烟的尸体滑落\n"
+		"地面，你感到一种阴郁的\n"
+		"满足——它们已被\n"
+		"消灭。\n\n"
+		"它们守护的传送门\n"
+		"已经开启，露出你\n"
+		"希望是回家之路的地方。可当你\n"
+		"迈步穿过，讥讽的笑声\n"
+		"在耳边回响。\n\n"
+		"是否有别的力量在操控\n"
+		"牛头怪？这扇门后会不会\n"
+		"还有更可怕的存在？\n"
+		"头顶本该是天空之处\n"
+		"罩着一座水晶穹顶，\n"
+		"这绝不是好兆头……";
+HE3TEXT =
+		"D'Sparil 一死，束缚\n"
+		"他造物于此位面的\n"
+		"魔法锁链随之松开，\n"
+		"它们临死的尖叫\n"
+		"盖过了他自己的痛苦哀嚎。\n\n"
+		"复仇誓言已践，\n"
+		"你走进通往自己\n"
+		"世界的传送门，就在穹顶\n"
+		"碎成千万片之前。\n\n"
+		"可若 D'Sparil 的力量已\n"
+		"永久破碎，你为何仍不安？\n"
+		"是他死前那声最后的\n"
+		"呼喊吗？听起来\n"
+		"像诅咒？还是召唤？你\n"
+		"无法确定，也许\n"
+		"那只是声尖叫。\n\n"
+		"话说回来，其他\n"
+		"蛇骑士又怎样了？";
+HE4TEXT =
+		"你以为 D'Sparil 死后\n"
+		"就能回到自己的世界，可\n"
+		"他临死的一击把你放逐到\n"
+		"他的位面。你进入的\n"
+		"是 D'Sparil 所征服之地\n"
+		"破碎的残骸。你击败了\n"
+		"这些土地最后的守护者，\n"
+		"如今却站在通往\n"
+		"D'Sparil 要塞的门前。直到\n"
+		"此刻，你从未怀疑过自己\n"
+		"能面对任何可能遇到的\n"
+		"东西，可这扇门后\n"
+		"正是那邪恶的核心——\n"
+		"入侵你世界的邪恶。D'Sparil\n"
+		"也许死了，但孕育他的\n"
+		"深渊仍在。现在你必须\n"
+		"进入那深渊，希望能\n"
+		"找到出路。而在某处，\n"
+		"D'Sparil 领地最黑暗的\n"
+		"角落，他的私人卫队\n"
+		"正等待你的到来……";
+HE5TEXT =
+		"最后一只牛头怪吼出\n"
+		"临死的痛苦，你意识到\n"
+		"自己从未如此接近\n"
+		"毁灭。就连与\n"
+		"D'Sparil 及其门徒的战斗\n"
+		"也没这般绝望。你阴沉地\n"
+		"盯着眼前开启的大门，\n"
+		"不知它们通向家园，还是\n"
+		"通往某种从未梦见过的\n"
+		"恐怖。你开始怀疑\n"
+		"自己是否还有力气前行，\n"
+		"是否前方只有死亡与痛苦。\n"
+		"可若战斗的意志已失，\n"
+		"你还能做什么？你能\n"
+		"在如此绝望面前\n"
+		"强迫自己继续吗？你有\n"
+		"那份勇气吗？最终，你\n"
+		"发现自己无法\n"
+		"不战而降。你睁大\n"
+		"双眼，走向自己的命运。";
+
+// EPISODE 1 - THE CITY OF THE DAMNED
+HHUSTR_E1M1 = "码头";
+HHUSTR_E1M2 = "地牢";
+HHUSTR_E1M3 = "门楼";
+HHUSTR_E1M4 = "守卫塔";
+HHUSTR_E1M5 = "要塞";
+HHUSTR_E1M6 = "大教堂";
+HHUSTR_E1M7 = "地窖";
+HHUSTR_E1M8 = "地狱之喉";
+HHUSTR_E1M9 = "墓地";
+
+// EPISODE 2 - HELL'S MAW
+HHUSTR_E2M1 = "火山口";
+HHUSTR_E2M2 = "熔岩坑";
+HHUSTR_E2M3 = "火河";
+HHUSTR_E2M4 = "冰窟";
+HHUSTR_E2M5 = "地下墓穴";
+HHUSTR_E2M6 = "迷宫";
+HHUSTR_E2M7 = "大厅";
+HHUSTR_E2M8 = "混沌之门";
+HHUSTR_E2M9 = "冰川";
+
+// EPISODE 3 - THE DOME OF D'SPARIL
+HHUSTR_E3M1 = "仓库";
+HHUSTR_E3M2 = "污水池";
+HHUSTR_E3M3 = "汇流处";
+HHUSTR_E3M4 = "蔚蓝堡垒";
+HHUSTR_E3M5 = "蛇人巢穴";
+HHUSTR_E3M6 = "恐惧之殿";
+HHUSTR_E3M7 = "深渊";
+HHUSTR_E3M8 = "D'Sparil 的堡垒";
+HHUSTR_E3M9 = "含水层";
+
+// EPISODE 4: THE OSSUARY
+HHUSTR_E4M1 = "灵柩台";
+HHUSTR_E4M2 = "碉堡";
+HHUSTR_E4M3 = "回廊";
+HHUSTR_E4M4 = "石墓";
+HHUSTR_E4M5 = "大阶梯";
+HHUSTR_E4M6 = "叛教者之殿";
+HHUSTR_E4M7 = "灭亡壁垒";
+HHUSTR_E4M8 = "断裂之桥";
+HHUSTR_E4M9 = "陵墓";
+
+// EPISODE 5: THE STAGNANT DEMESNE
+HHUSTR_E5M1 = "赭色悬崖";
+HHUSTR_E5M2 = "急流";
+HHUSTR_E5M3 = "码头";
+HHUSTR_E5M4 = "庭院";
+HHUSTR_E5M5 = "HYDRATYR";
+HHUSTR_E5M6 = "柱廊";
+HHUSTR_E5M7 = "恶臭宅邸";
+HHUSTR_E5M8 = "审判之地";
+HHUSTR_E5M9 = "D'Sparil 之丝";
+
+// Keys
+
+TXT_GOTBLUEKEY = "蓝钥匙";
+TXT_GOTYELLOWKEY = "黄钥匙";
+TXT_GOTGREENKEY = "绿钥匙";
+
+// Artifacts
+
+TXT_ARTIHEALTH = "石英瓶";
+TXT_ARTIFLY = "愤怒之翼";
+TXT_ARTIINVULNERABILITY = "无敌戒指";
+TXT_ARTITOMEOFPOWER = "力量之书";
+TXT_ARTIINVISIBILITY = "暗影球";
+TXT_ARTIEGG = "变形卵";
+TXT_ARTISUPERHEALTH = "神秘瓮";
+TXT_ARTITORCH = "火炬";
+TXT_ARTIFIREBOMB = "远古定时炸弹";
+TXT_ARTITELEPORT = "混沌装置";
+
+// Items
+
+TXT_ITEMHEALTH = "水晶瓶";
+TXT_ITEMBAGOFHOLDING = "次元袋";
+TXT_ITEMSHIELD1 = "银盾";
+TXT_ITEMSHIELD2 = "附魔盾";
+TXT_ITEMSUPERMAP = "地图卷轴";
+
+// Ammo
+
+TXT_AMMOGOLDWAND1 = "魔杖水晶";
+TXT_AMMOGOLDWAND2 = "水晶晶洞";
+TXT_AMMOMACE1 = "钉锤球";
+TXT_AMMOMACE2 = "一堆钉锤球";
+TXT_AMMOCROSSBOW1 = "以太之箭";
+TXT_AMMOCROSSBOW2 = "以太箭袋";
+TXT_AMMOBLASTER1 = "龙爪法球";
+TXT_AMMOBLASTER2 = "能量球";
+TXT_AMMOSKULLROD1 = "次级符文";
+TXT_AMMOSKULLROD2 = "高级符文";
+TXT_AMMOPHOENIXROD1 = "火焰球";
+TXT_AMMOPHOENIXROD2 = "炼狱球";
+
+// Weapons
+
+TXT_WPNMACE = "火焰钉锤";
+TXT_WPNCROSSBOW = "以太十字弓";
+TXT_WPNBLASTER = "龙爪";
+TXT_WPNSKULLROD = "地狱法杖";
+TXT_WPNPHOENIXROD = "凤凰杖";
+TXT_WPNGAUNTLETS = "死灵法师护手";
+
+TXT_NEEDBLUEKEY = "你需要蓝色钥匙才能打开这扇门";
+TXT_NEEDGREENKEY = "你需要绿色钥匙才能打开这扇门";
+TXT_NEEDYELLOWKEY = "你需要黄色钥匙才能打开这扇门";
+
+TXT_CHEATPOWERON = "能量开启";
+TXT_CHEATPOWEROFF = "能量关闭";
+TXT_CHEATHEALTH = "生命全满";
+TXT_CHEATKEYS = "所有钥匙";
+TXT_CHEATSOUNDON = "声音调试开启";
+TXT_CHEATSOUNDOFF = "声音调试关闭";
+TXT_CHEATIDDQD = "想作弊，是吧？现在你死定了！";
+TXT_CHEATIDKFA = "作弊者——你不配拥有武器";
+TXT_CHEATTICKERON = "计数器开启";
+TXT_CHEATTICKEROFF = "计数器关闭";
+TXT_CHEATARTIFACTS3 = "你拿到了";
+TXT_MIDASTOUCH = "你有点石成金的本事，宝贝";
+TXT_GOTSTUFF = "你拿到东西了！";
+TXT_FREEZEON = "冻结模式开启";
+TXT_FREEZEOFF = "冻结模式关闭";
+TXT_STRANGE = "你感觉怪怪的……";
+TXT_STRANGER = "你感觉更怪了。";
+TXT_NOTSTRANGE = "你恢复正常了。";
+TXT_LEADBOOTSON = "铅靴开启";
+TXT_LEADBOOTSOFF = "铅靴关闭";
+TXT_LIGHTER = "你感觉更轻了";
+TXT_GRAVITY = "重力压得你喘不过气";
+
+RAVENQUITMSG = "你确定要退出吗？";
+
+// Hexen strings
+
+// Mana
+
+TXT_MANA_1 = "蓝法力";
+TXT_MANA_2 = "绿法力";
+TXT_MANA_BOTH = "混合法力";
+
+// Keys
+
+TXT_KEY_STEEL = "钢钥匙";
+TXT_KEY_CAVE = "洞穴钥匙";
+TXT_KEY_AXE = "斧钥匙";
+TXT_KEY_FIRE = "火焰钥匙";
+TXT_KEY_EMERALD = "翡翠钥匙";
+TXT_KEY_DUNGEON = "地牢钥匙";
+TXT_KEY_SILVER = "银钥匙";
+TXT_KEY_RUSTED = "生锈钥匙";
+TXT_KEY_HORN = "号角钥匙";
+TXT_KEY_SWAMP = "沼泽钥匙";
+TXT_KEY_CASTLE = "城堡钥匙";
+
+TXT_NEED_KEY_STEEL = "你需要钢钥匙";
+TXT_NEED_KEY_CAVE = "你需要洞穴钥匙";
+TXT_NEED_KEY_AXE = "你需要斧钥匙";
+TXT_NEED_KEY_FIRE = "你需要火焰钥匙";
+TXT_NEED_KEY_EMERALD = "你需要翡翠钥匙";
+TXT_NEED_KEY_DUNGEON = "你需要地牢钥匙";
+TXT_NEED_KEY_SILVER = "你需要银钥匙";
+TXT_NEED_KEY_RUSTED = "你需要生锈钥匙";
+TXT_NEED_KEY_HORN = "你需要号角钥匙";
+TXT_NEED_KEY_SWAMP = "你需要沼泽钥匙";
+TXT_NEED_KEY_CASTLE = "你需要城堡钥匙";
+
+// Artifacts
+
+TXT_ARTIINVULNERABILITY2 = "守护者圣像";
+TXT_ARTISUMMON = "黑暗仆从";
+TXT_ARTIEGG2 = "变猪器";
+TXT_ARTIPOISONBAG = "飞镖";
+TXT_ARTITELEPORTOTHER = "放逐装置";
+TXT_ARTISPEED = "疾行之靴";
+TXT_ARTIBOOSTMANA = "力量之杯";
+TXT_ARTIBOOSTARMOR = "龙皮护腕";
+TXT_ARTIBLASTRADIUS = "排斥之盘";
+TXT_ARTIHEALINGRADIUS = "神秘环咒";
+
+// Puzzle artifacts
+
+TXT_ARTIPUZZSKULL = "约里克头骨";
+TXT_ARTIPUZZGEMBIG = "D'Sparil 之心";
+TXT_ARTIPUZZGEMRED = "红宝石星球";
+TXT_ARTIPUZZGEMGREEN1 = "翡翠星球";
+TXT_ARTIPUZZGEMGREEN2 = "翡翠星球";
+TXT_ARTIPUZZGEMBLUE1 = "蓝宝石星球";
+TXT_ARTIPUZZGEMBLUE2 = "蓝宝石星球";
+TXT_ARTIPUZZBOOK1 = "恶魔法典";
+TXT_ARTIPUZZBOOK2 = "LIBER OBSCURA";
+TXT_ARTIPUZZSKULL2 = "火焰面具";
+TXT_ARTIPUZZFWEAPON = "长刃封印";
+TXT_ARTIPUZZCWEAPON = "圣物";
+TXT_ARTIPUZZMWEAPON = "法师印记";
+TXT_ARTIPUZZGEAR = "钟表齿轮";
+TXT_USEPUZZLEFAILED = "你无法在此使用这个";
+
+// Items
+
+TXT_ARMOR1 = "网甲";
+TXT_ARMOR2 = "猎鹰盾";
+TXT_ARMOR3 = "白金头盔";
+TXT_ARMOR4 = "守护护符";
+
+// Weapons
+
+TXT_WEAPON_F2 = "泰蒙之斧";
+TXT_WEAPON_F3 = "报应之锤";
+TXT_WEAPON_F4 = "寂灭（已组装）";
+TXT_WEAPON_C2 = "蛇杖";
+TXT_WEAPON_C3 = "火焰风暴";
+TXT_WEAPON_C4 = "怨灵之怒（已组装）";
+TXT_WEAPON_M2 = "霜冻碎片";
+TXT_WEAPON_M3 = "死亡之弧";
+TXT_WEAPON_M4 = "血灾（已组装）";
+TXT_WEAPONPIECE = "一件武器部件！你今天真走运！";
+TXT_QUIETUS_PIECE = "寂灭的部件";
+TXT_WRAITHVERGE_PIECE = "怨灵之怒的部件";
+TXT_BLOODSCOURGE_PIECE = "血灾的部件";
+
+// Strife locks
+
+TXT_NEEDKEY = "你没有钥匙";
+TXT_NEED_PASSCARD = "你需要一张通行卡";
+TXT_NEED_PASSCARD_DOOR = "你需要通行卡钥匙才能打开这扇门";
+TXT_NEED_IDCARD = "你需要一张身份证";
+TXT_NEED_PRISONKEY = "你没有监狱的钥匙";
+TXT_NEED_HANDPRINT = "掌纹未登记";
+TXT_NEED_GOLDKEY = "你需要金钥匙";
+TXT_NEED_IDBADGE = "你需要身份徽章";
+TXT_NEED_IDBADGE_DOOR = "你需要身份徽章才能打开这扇门";
+TXT_NEED_SILVERKEY = "你需要银钥匙";
+TXT_NEED_BRASSKEY = "你需要黄铜钥匙";
+TXT_NEED_REDCRYSTAL = "你需要红水晶";
+TXT_NEED_BLUECRYSTAL = "你需要蓝水晶";
+TXT_RETAIL_ONLY = "此区域仅在 STRIFE 零售版中开放";
+TXT_DOES_NOT_WORK = "这似乎不管用";
+
+// Strife Quest messages
+
+TXT_QUEST_14 = "你炸毁了水晶";
+TXT_QUEST_16 = "你炸毁了大门";
+TXT_QUEST_27 = "你炸毁了计算机";
+
+TXT_KILLED_BISHOP = "你杀死了主教！";
+TXT_KILLED_ORACLE = "你杀死了神谕！";
+TXT_KILLED_MACIL = "你杀死了 Macil！";
+TXT_KILLED_LOREMASTER = "你杀死了博学者！";
+
+// Strife pickup messages
+
+TXT_METALARMOR = "你拾取了金属护甲。";
+TXT_LEATHERARMOR = "你拾取了皮甲。";
+TXT_MEDPATCH = "你拾取了医疗贴。";
+TXT_MEDICALKIT = "你拾取了医疗包。";
+TXT_SURGERYKIT = "你拾取了手术包。";
+TXT_STRIFEMAP = "你拾取了地图。";
+TXT_BELDINSRING = "你拾取了戒指。";
+TXT_OFFERINGCHALICE = "你拾取了祭献圣杯。";
+TXT_EAR = "你拾取了耳朵。";
+TXT_BROKENCOUPLING = "你拾取了损坏的动力耦合器。";
+TXT_SHADOWARMOR = "你拾取了暗影护甲。";
+TXT_ENVSUIT = "你拾取了环境防护服。";
+TXT_GUARDUNIFORM = "你拾取了卫兵制服。";
+TXT_OFFICERSUNIFORM = "你拾取了军官制服。";
+TXT_FTHROWERPARTS = "你拾取了火焰喷射器零件。";
+TXT_REPORT = "你拾取了报告。";
+TXT_INFO = "你拾取了情报。";
+TXT_TARGETER = "你拾取了瞄准器。";
+TXT_COMMUNICATOR = "你拾取了通讯器。";
+TXT_COIN = "你拾取了硬币。";
+TXT_XGOLD = "你拾取了 %d 金币。";
+TXT_BEACON = "你拾取了传送信标。";
+TXT_DEGNINORE = "你拾取了德格宁矿石。";
+TXT_SCANNER = "你拾取了扫描仪。";
+TXT_NEEDMAP = "没有地图，扫描仪无法工作！\n";
+TXT_PRISONPASS = "你拾取了监狱通行证。";
+
+TXT_STRIFECROSSBOW = "你拾取了十字弓。";
+TXT_ASSAULTGUN = "你拾取了突击枪。";
+TXT_MMLAUNCHER = "你拾取了微型导弹发射器。";
+TXT_FLAMER = "你拾取了火焰喷射器。";
+TXT_MAULER = "你拾取了猛击炮。";
+TXT_GLAUNCHER = "你拾取了榴弹发射器。";
+TXT_SIGIL = "你拾取了 SIGIL。";
+
+
+TXT_BASEKEY = "你拾取了基地钥匙。";
+TXT_GOVSKEY = "你拾取了政府钥匙。";
+TXT_PASSCARD = "你拾取了通行卡。";
+TXT_IDBADGE = "你拾取了身份徽章。";
+TXT_PRISONKEY = "你拾取了监狱钥匙。";
+TXT_SEVEREDHAND = "你拾取了断手。";
+TXT_POWER1KEY = "你拾取了电力 1 钥匙。";
+TXT_POWER2KEY = "你拾取了电力 2 钥匙。";
+TXT_POWER3KEY = "你拾取了电力 3 钥匙。";
+TXT_GOLDKEY = "你拾取了金钥匙。";
+TXT_IDCARD = "你拾取了身份证。";
+TXT_SILVERKEY = "你拾取了银钥匙。";
+TXT_ORACLEKEY = "你拾取了神谕钥匙。";
+TXT_MILITARYID = "你拾取了军人证。";
+TXT_ORDERKEY = "你拾取了教团钥匙。";
+TXT_WAREHOUSEKEY = "你拾取了仓库钥匙。";
+TXT_BRASSKEY = "你拾取了黄铜钥匙。";
+TXT_REDCRYSTAL = "你拾取了红水晶钥匙。";
+TXT_BLUECRYSTAL = "你拾取了蓝水晶钥匙。";
+TXT_CHAPELKEY = "你拾取了礼拜堂钥匙。";
+TXT_CATACOMBKEY = "你拾取了墓穴钥匙。";
+TXT_SECURITYKEY = "你拾取了安全钥匙。";
+TXT_COREKEY = "你拾取了核心钥匙。";
+TXT_MAULERKEY = "你拾取了猛击炮钥匙。";
+TXT_FACTORYKEY = "你拾取了工厂钥匙。";
+TXT_MINEKEY = "你拾取了矿井钥匙。";
+TXT_NEWKEY5 = "你拾取了新钥匙 5。";
+TXT_ORACLEPASS = "你拾取了神谕通行证。";
+
+TXT_HEGRENADES = "你拾取了高爆手雷弹。";
+TXT_PHGRENADES = "你拾取了磷光手雷弹。";
+TXT_CLIPOFBULLETS = "你拾取了子弹夹。";
+TXT_BOXOFBULLETS = "你拾取了子弹盒。";
+TXT_MINIMISSILES = "你拾取了微型导弹。";
+TXT_CRATEOFMISSILES = "你拾取了导弹箱。";
+TXT_ENERGYPOD = "你拾取了能量舱。";
+TXT_ENERGYPACK = "你拾取了能量包。";
+TXT_POISONBOLTS = "你拾取了毒箭。";
+TXT_ELECTRICBOLTS = "你拾取了电箭。";
+TXT_AMMOSATCHEL = "你拾取了弹药挎包。";
+
+// Random dialogs
+
+TXT_RANDOM_PEASANT_01 = "求你别伤害我。";
+TXT_RANDOM_PEASANT_02 = "如果你想伤害我，我可真不值得你费劲。";
+TXT_RANDOM_PEASANT_03 = "我什么都不知道。";
+TXT_RANDOM_PEASANT_04 = "滚开，不然我叫卫兵了！";
+TXT_RANDOM_PEASANT_05 = "我有时候真希望这些叛军都认清自己的位置，别再胡闹了。";
+TXT_RANDOM_PEASANT_06 = "别烦我，行吗？";
+TXT_RANDOM_PEASANT_07 = "我不确定，但有时我觉得自己认识几个侍僧。";
+TXT_RANDOM_PEASANT_08 = "教团把这附近的一切都锁得严严实实。";
+TXT_RANDOM_PEASANT_09 = "这绝不只是一支保安部队。";
+TXT_RANDOM_PEASANT_10 = "我听说教团对「阵线」在这一带的活动很紧张。";
+
+TXT_RANDOM_REBEL_01 = "教团绝对挡不住我们。";
+TXT_RANDOM_REBEL_02 = "我们快准备好出击了。Macil 的计划正在就位。";
+TXT_RANDOM_REBEL_03 = "我们都支持你，别担心。";
+TXT_RANDOM_REBEL_04 = "别靠近那些大机器人。它们会把你熔成废铁！";
+TXT_RANDOM_REBEL_05 = "我们的荣耀之日即将到来，反对我们的人都会被碾碎！";
+TXT_RANDOM_REBEL_06 = "别太放松。我们的活儿还多着呢。";
+TXT_RANDOM_REBEL_07 = "Macil 说你是新的希望。记住这一点。";
+TXT_RANDOM_REBEL_08 = "等我们扳倒这些骗子，就能把这个世界重建成本该有的样子。";
+TXT_RANDOM_REBEL_09 = "记住，你不只是为自己而战，也为这里和外面的所有人而战。";
+TXT_RANDOM_REBEL_10 = "只要我们还剩一人站着，我们就会赢。";
+
+TXT_RANDOM_AGUARD_01 = "走开，乡巴佬。";
+TXT_RANDOM_AGUARD_02 = "追随真信仰，你才会开始明白。";
+TXT_RANDOM_AGUARD_03 = "唯有经历死亡，才能真正重生。";
+TXT_RANDOM_AGUARD_04 = "我对你那些废话没兴趣。";
+TXT_RANDOM_AGUARD_05 = "我要是想跟你说话，会主动开口的。";
+TXT_RANDOM_AGUARD_06 = "去烦别人吧！";
+TXT_RANDOM_AGUARD_07 = "继续走！";
+TXT_RANDOM_AGUARD_08 = "要是警报响了，别挡我们的路！";
+TXT_RANDOM_AGUARD_09 = "教团将净化世界，引领它进入新时代。";
+TXT_RANDOM_AGUARD_10 = "有问题？没有吧，我就知道。";
+
+TXT_RANDOM_BEGGAR_01 = "给穷人一点施舍吧？";
+TXT_RANDOM_BEGGAR_02 = "看什么看，地面人？";
+TXT_RANDOM_BEGGAR_03 = "你有没有多余的食物？";
+TXT_RANDOM_BEGGAR_04 = "你们地面人永远不会懂我们。";
+TXT_RANDOM_BEGGAR_05 = "哈，卫兵找不到我们。那些白痴甚至不知道我们存在。";
+TXT_RANDOM_BEGGAR_06 = "总有一天，除了侍奉教团的人，所有人都得加入我们。";
+TXT_RANDOM_BEGGAR_07 = "现在尽管看，你知道有一天你也会变成这副模样。";
+TXT_RANDOM_BEGGAR_08 = "没什么比摆架子的地面人更烦人了！";
+TXT_RANDOM_BEGGAR_09 = "教团会迅速解决你们那可怜的阵线。";
+TXT_RANDOM_BEGGAR_10 = "小心点，地面人。我们可认得敌人！";
+
+TXT_RANDOM_PGUARD_01 = "我们是命运之手。惹怒我们就是自取灭亡！";
+TXT_RANDOM_PGUARD_02 = "教团将清除世上的软弱与腐败！";
+TXT_RANDOM_PGUARD_03 = "服从主人的意志！";
+TXT_RANDOM_PGUARD_04 = "愿教团兄弟长命百岁！";
+TXT_RANDOM_PGUARD_05 = "自由意志是束缚弱者的幻象。";
+TXT_RANDOM_PGUARD_06 = "力量是通往荣耀之路。追随教团就是走上这条路！";
+TXT_RANDOM_PGUARD_07 = "在正义者中占一席之地，加入我们！";
+TXT_RANDOM_PGUARD_08 = "教团会保护自己人。";
+TXT_RANDOM_PGUARD_09 = "侍僧？他们还没见识过教团全部的荣耀。";
+TXT_RANDOM_PGUARD_10 = "若你那可悲的躯壳里还有一丝荣誉，就投入教团的怀抱吧。";
+
+TXT_RANDOMGOODBYE_1 = "再见！";
+TXT_RANDOMGOODBYE_2 = "谢谢，再见！";
+TXT_RANDOMGOODBYE_3 = "回头见！";
+TXT_HAVEENOUGH = "你似乎已经够了！";
+TXT_GOAWAY = "走开！";
+
+// Skills:
+
+SKILL_BABY = "我还太年轻，不想死";
+SKILL_EASY = "嘿，别太难";
+SKILL_NORMAL = "多来点痛";
+SKILL_HARD = "超高暴力";
+SKILL_NIGHTMARE = "噩梦！";
+
+CSKILL_BABY = "慢慢来";
+CSKILL_EASY = "别太黏";
+CSKILL_NORMAL = "一大堆黏液";
+CSKILL_HARD = "极限黏液";
+CSKILL_NIGHTMARE = "超级黏滑！";
+
+SSKILL_BABY = "新兵训练";
+SSKILL_EASY = "新手";
+SSKILL_NORMAL = "老兵";
+SSKILL_HARD = "精英";
+SSKILL_NIGHTMARE = "血浴";
+
+
+// Menu
+MNU_NEWGAME = "新游戏";
+MNU_MULTIPLAYER = "多人游戏";
+MNU_OPTIONS = "选项";
+MNU_GAMEFILES = "游戏文件";
+MNU_INFO = "信息";
+MNU_QUITGAME = "退出游戏";
+
+MNU_FIGHTER = "战士";
+MNU_CLERIC = "牧师";
+MNU_MAGE = "法师";
+MNU_RANDOM = "随机";
+
+MNU_LOADGAME = "读取游戏";
+MNU_SAVEGAME = "保存游戏";
+
+MNU_COTD = "诅咒之城";
+MNU_HELLSMAW = "地狱之喉";
+MNU_DOME = "达斯帕瑞尔之穹";
+MNU_OSSUARY = "藏骨堂";
+MNU_DEMESNE = "死寂领地";
+
+MNU_WETNURSE = "需要一位奶妈";
+MNU_YELLOWBELLIES = "胆小者止步";
+MNU_BRINGEST = "放马过来";
+MNU_SMITE = "你真是个猛击大师";
+MNU_BLACKPLAGUE = "黑死病缠上了你";
+
+MNU_NOPICTURE = "无图片";
+MNU_DIFFVERSION = "版本\n不同";
+MNU_NOFILES = "没有文件";
+
+MNU_CHOOSECLASS = "选择职业：";
+MNU_CHOOSESKILL = "选择难度：";
+
+MNU_SQUIRE = "侍从";
+MNU_KNIGHT = "骑士";
+MNU_WARRIOR = "武士";
+MNU_BERSERKER = "狂战士";
+MNU_TITAN = "泰坦";
+
+MNU_ALTARBOY = "祭坛侍童";
+MNU_ACOLYTE = "侍僧";
+MNU_PRIEST = "祭司";
+MNU_CARDINAL = "枢机主教";
+MNU_POPE = "教皇";
+
+MNU_APPRENTICE = "学徒";
+MNU_ENCHANTER = "附魔师";
+MNU_SORCERER = "巫师";
+MNU_WARLOCK = "术士";
+MNU_ARCHMAGE = "大法师";
+
+MNU_PLAYERSETUP = "玩家设置";
+
+MNU_DELETESG = "确定要删除这个存档吗\n";
+
+$ifgame(heretic) SWSTRING = "仅在注册版中开放";
+
+MNU_EPISODE = "选择章节";
+
+WI_FINISHED = "完成";
+WI_ENTERING = "即将进入：";
+
+AM_MONSTERS = "怪物：";
+AM_SECRETS = "秘密：";
+AM_ITEMS = "物品：";
+
+// Bloodbath announcer
+
+BBA_BONED = "%k 把 %o 像鱼一样剔了骨";
+BBA_CASTRA = "%k 阉了 %o";
+BBA_CREAMED = "%k 把 %o 打成了奶油";
+BBA_DECIMAT = "%k 歼灭了 %o";
+BBA_DESTRO = "%k 摧毁了 %o";
+BBA_DICED = "%k 把 %o 切成丁";
+BBA_DISEMBO = "%k 掏了 %o 的肠子";
+BBA_FLATTE = "%k 压扁了 %o";
+BBA_JUSTICE = "%k 让 %o 尝到了正义的滋味";
+BBA_MADNESS = "%k 让 %o 陷入疯狂";
+BBA_KILLED = "%k 杀死了 %o";
+BBA_MINCMEAT = "%k 把 %o 剁成了肉馅";
+BBA_MASSACR = "%k 屠杀了 %o";
+BBA_MUTILA = "%k 肢解了 %o";
+BBA_REAMED = "%k 捅穿了 %o";
+BBA_RIPPED = "%k 给 %o 开了个新洞";
+BBA_SLAUGHT = "%k 宰了 %o";
+BBA_SMASHED = "%k 砸烂了 %o";
+BBA_SODOMIZ = "%k 从背后收拾了 %o";
+BBA_SPLATT = "%k 把 %o 溅了一地";
+BBA_SQUASH = "%k 踩扁了 %o";
+BBA_THROTTL = "%k 掐死了 %o";
+BBA_WASTED = "%k 干掉了 %o";
+BBA_BODYBAG = "%k 把 %o 装进了尸袋";
+BBA_HELL = "%k 把 %o 送下了地狱";
+BBA_TOAST = "%k 烤了 %o";
+BBA_SNUFF = "%k 灭了 %o";
+BBA_HOSED = "%k 耍了 %o";
+BBA_SPRAYED = "%k 把 %o 喷了一身";
+BBA_DOGMEAT = "%k 把 %o 做成了狗粮";
+BBA_BEATEN = "%k 把 %o 像野狗一样打";
+
+BBA_EXCREMENT = "%o 成了排泄物";
+BBA_HAMBURGER = "%o 成了汉堡肉";
+BBA_SCROTUM = "%o 的下半身遭了殃";
+BBA_POPULATION = "%o 自愿参与了人口控制";
+BBA_SUICIDE = "%o 自尽了";
+BBA_DARWIN = "%o 获得了达尔文奖";
+
+// Chex Quest Strings
+CHUSTR_E1M1 = "E1M1: 着陆区";
+CHUSTR_E1M2 = "E1M2: 仓储设施";
+CHUSTR_E1M3 = "E1M3: 实验设施";
+CHUSTR_E1M4 = "E1M4: 植物园";
+CHUSTR_E1M5 = "E1M5: 巴佐伊克洞穴";
+
+CE1TEXT =
+		"任务完成。\n"
+		"\n"
+		"你准备好迎接下一个任务了吗？\n"
+		"\n"
+		"\n"
+		"\n"
+		"\n"
+		"\n"
+		"\n"
+		"按 Esc 键继续……";
+
+CE2TEXT = "你做到了！";
+CE3TEXT = "干得漂亮！";
+CE4TEXT = "太棒了";
+
+CLOADNET = "联机任务中不能读取存档！\n\n按任意键。";
+$ifgame(chex) QSPROMPT = "要快速存档覆盖名为\n\n“%s”的任务吗？\n\n按 Y 或 N。";
+$ifgame(chex) QLOADNET = "联机任务中不能快速读取！\n\n按任意键。";
+$ifgame(chex) QLPROMPT = "要快速读取名为\n\n“%s”的任务吗？\n\n按 Y 或 N。";
+CNEWGAME = "联机任务中不能\n开始新任务。\n\n按任意键。";
+
+CNIGHTMARE = "小心，这会很难。\n你想继续吗？\n\n按 Y 或 N。";
+
+CSWSTRING = "这是 Chex(R) Quest。请到\n\nwww.chexquest.com 寻找后续关卡。\n\n按任意键。";
+
+$ifgame(chex) NETEND = "你不能结束联机任务！\n\n按任意键。";
+$ifgame(chex) ENDGAME = "你确定要结束任务吗？\n\n按 Y 或 N。";
+
+GOTCHEXARMOR = "拾取了 Chex(R) 护甲。";
+GOTSUPERCHEXARMOR = "拾取了超级 Chex(R) 护甲！";
+GOTWATER = "拾取了一杯水。";
+GOTREPELLENT = "拾取了黏液驱避剂。";
+GOTBREAKFAST = "超级充能早餐！";
+GOTCBLUEKEY = "拾取了蓝钥匙。";
+GOTCYELLOWKEY = "拾取了黄钥匙。";
+GOTCREDKEY = "拾取了红钥匙。";
+GOTFRUIT = "拾取了一碗水果。";
+GOTVEGETABLESNEED = "蔬菜对你真的很有好处！";
+GOTVEGETABLES = "拾取了一碗蔬菜。";
+GOTSLIMESUIT = "找到了防黏液服";
+GOTCHEXMAP = "找到了电脑区域地图";
+
+GOTZORCHRECHARGE = "拾取了迷你 Zorcher 充能。";
+GOTMINIZORCHPACK = "拾取了迷你 Zorcher 包。";
+GOTPROPULSORRECHARGE = "拾取了佐奇推进器充能。";
+GOTPROPULSORPACK = "拾取了佐奇推进器包。";
+GOTPHASINGZORCHERRECHARGE = "拾取了相位 Zorcher 充能";
+GOTPHASINGZORCHERPACK = "拾取了相位 Zorcher 包。";
+GOTLARGEZORCHERRECHARGE = "拾取了大型 Zorcher 充能。";
+GOTLARGEZORCHERPACK = "拾取了大型 Zorcher 包。";
+GOTZORCHPACK = "拾取了 Zorchpak！";
+
+GOTLAZDEVICE = "你拿到了 LAZ 装置！哇！";
+GOTRAPIDZORCHER = "你拿到了速射 Zorcher！";
+GOTSUPERBOOTSPORK = "你拿到了超级靴叉！";
+GOTZORCHPROPULSOR = "你拿到了佐奇推进器！";
+GOTPHASINGZORCHER = "你拿到了相位 Zorcher！";
+GOTLARGEZORCHER = "你拿到了大型 Zorcher！";
+GOTSUPERLARGEZORCHER = "你拿到了巨型 Zorcher！";
+GOTMINIZORCHER = "拾取了迷你 Zorcher。";
+
+$ifgame(chex) STSTR_DQDON = "无敌模式开启";
+$ifgame(chex) STSTR_DQDOFF = "无敌模式关闭";
+$ifgame(chex) STSTR_FAADDED = "佐奇已添加";
+$ifgame(chex) STSTR_KFAADDED = "超级佐奇已添加";
+$ifgame(chex) STSTR_CHOPPERS = "……吃 Chex(R) 吧！";
+
+OB_COMMONUS = "%o 被 Flemoid 弄得满身黏液。";
+OB_BIPEDICUS = "%o 被双足怪弄得满身黏液。";
+OB_BIPEDICUS2 = "%o 被装甲双足怪弄得满身黏液。";
+OB_CYCLOPTIS = "%o 被独眼怪弄得满身黏液。";
+OB_FLEMBRANE = "%o 被 Flembrane 击败了。";
+
+OB_MPSPOON = "%o 被 %k 用勺子喂了。";
+OB_MPBOOTSPORK = "%o 被 %k 的靴叉彻底搅拌了。";
+OB_MPZORCH = "%o 被 %k 的 Zorcher 击中。";
+OB_MPMEGAZORCH = "%o 被 %k 的巨型 Zorcher 击中。";
+OB_MPRAPIDZORCH = "%o 被 %k 的速射 Zorcher 击中。";
+OB_MPPROPULSOR = "%o 被 %k 的推进器击中。";
+OB_MPP_SPLASH = "%o 被 %k 的推进器击中。";
+OB_MPPHASEZORCH = "%o 被 %k 的相位 Zorcher 击中。";
+OB_MPLAZ_BOOM = "%o 成了 %k 的 LAZ 装置的猎物。";
+OB_MPLAZ_SPLASH = "%o 被 %k 的 LAZ 击中。";
+
+// Music names for Doom. These are needed in the string table only so that they can
+// be replaced by Dehacked. 
+// Note that these names are not prefixed with 'd_' because that's how Dehacked patches 
+// expect them.
+
+MUSIC_E1M1 = "e1m1";
+MUSIC_E1M2 = "e1m2";
+MUSIC_E1M3 = "e1m3";
+MUSIC_E1M4 = "e1m4";
+MUSIC_E1M5 = "e1m5";
+MUSIC_E1M6 = "e1m6";
+MUSIC_E1M7 = "e1m7";
+MUSIC_E1M8 = "e1m8";
+MUSIC_E1M9 = "e1m9";
+MUSIC_E2M1 = "e2m1";
+MUSIC_E2M2 = "e2m2";
+MUSIC_E2M3 = "e2m3";
+MUSIC_E2M4 = "e2m4";
+MUSIC_E2M5 = "e2m5";
+MUSIC_E2M6 = "e2m6";
+MUSIC_E2M7 = "e2m7";
+MUSIC_E2M8 = "e2m8";
+MUSIC_E2M9 = "e2m9";
+MUSIC_E3M1 = "e3m1";
+MUSIC_E3M2 = "e3m2";
+MUSIC_E3M3 = "e3m3";
+MUSIC_E3M4 = "e3m4";
+MUSIC_E3M5 = "e3m5";
+MUSIC_E3M6 = "e3m6";
+MUSIC_E3M7 = "e3m7";
+MUSIC_E3M8 = "e3m8";
+MUSIC_E3M9 = "e3m9";
+MUSIC_INTER = "inter";
+MUSIC_INTRO = "intro";
+MUSIC_BUNNY = "bunny";
+MUSIC_VICTOR = "victor";
+MUSIC_INTROA = "introa";
+MUSIC_RUNNIN = "runnin";
+MUSIC_STALKS = "stalks";
+MUSIC_COUNTD = "countd";
+MUSIC_BETWEE = "betwee";
+MUSIC_DOOM = "doom";
+MUSIC_THE_DA = "the_da";
+MUSIC_SHAWN = "shawn";
+MUSIC_DDTBLU = "ddtblu";
+MUSIC_IN_CIT = "in_cit";
+MUSIC_DEAD = "dead";
+MUSIC_STLKS2 = "stlks2";
+MUSIC_THEDA2 = "theda2";
+MUSIC_DOOM2 = "doom2";
+MUSIC_DDTBL2 = "ddtbl2";
+MUSIC_RUNNI2 = "runni2";
+MUSIC_DEAD2 = "dead2";
+MUSIC_STLKS3 = "stlks3";
+MUSIC_ROMERO = "romero";
+MUSIC_SHAWN2 = "shawn2";
+MUSIC_MESSAG = "messag";
+MUSIC_COUNT2 = "count2";
+MUSIC_DDTBL3 = "ddtbl3";
+MUSIC_AMPIE = "ampie";
+MUSIC_THEDA3 = "theda3";
+MUSIC_ADRIAN = "adrian";
+MUSIC_MESSG2 = "messg2";
+MUSIC_ROMER2 = "romer2";
+MUSIC_TENSE = "tense";
+MUSIC_SHAWN3 = "shawn3";
+MUSIC_OPENIN = "openin";
+MUSIC_EVIL = "evil";
+MUSIC_ULTIMA = "ultima";
+MUSIC_READ_M = "read_m";
+MUSIC_DM2TTL = "dm2ttl";
+MUSIC_DM2INT = "dm2int";
+
+// ---------------------------------------------------------------------------
+// [CN] 代码内硬编码 UI 文本（服务器浏览器、玩家设置、提示框）
+// ---------------------------------------------------------------------------
+
+TXT_PRESS_SPACE = "按空格";
+TXT_TO_SEE_BACK = "查看背面";
+TXT_TO_SEE_FRONT = "查看正面";
+
+TXT_BROWSER_COL_PING = "延迟";
+TXT_BROWSER_COL_NAME = "名称";
+TXT_BROWSER_COL_MAP = "地图";
+TXT_BROWSER_COL_TYPE = "类型";
+TXT_BROWSER_COL_PLAYERS = "人数";
+
+TXT_BROWSER_NAME = "名称：";
+TXT_BROWSER_IP = "IP：";
+TXT_BROWSER_MAP = "地图：";
+TXT_BROWSER_GAMETYPE = "模式：";
+TXT_BROWSER_IWAD = "IWAD：";
+TXT_BROWSER_PWADS = "PWAD：";
+TXT_BROWSER_WAD_URL = "WAD 地址：";
+TXT_BROWSER_EMAIL = "邮箱：";
+TXT_BROWSER_PLAYERS = "玩家：";
+
+TXT_BROWSER_PLAYER_NAME = "名称";
+TXT_BROWSER_PLAYER_FRAGS = "击杀";
+TXT_BROWSER_PLAYER_PING = "延迟";
+
+TXT_BROWSER_SHOWING_RANGE = "当前显示第 %d 到 %d 个服务器，共 %d 个";
+TXT_BROWSER_SHOWING = "当前显示 %d 个服务器";
+TXT_BROWSER_NOSERVER = "未选择服务器。\n\n按任意键继续。";
+TXT_BROWSER_MISSING_FILES = "找不到以下文件：\n";
+TXT_PRESS_A_KEY = "\n按任意键继续。";
+
+TXT_ALREADY_LOGGED_IN = "你已经登录了。\n\n按任意键继续。";
+TXT_MUST_BE_IN_NETGAME = "必须在联机游戏中才能使用此功能。\n\n按任意键继续。";
+TXT_MUST_HAVE_RCON = "需要 RCON 权限才能使用此菜单。\n\n按任意键继续。";
+
+TXT_MUST_BE_INGAME_SPECTATE = "必须在游戏中才能观战。\n\n按任意键继续。";
+TXT_MUST_BE_SPECTATOR_JOIN = "只有观战者才能这样加入。\n\n按任意键继续。";
+TXT_MUST_BE_INGAME_TEAM = "必须在游戏中才能切换队伍。\n\n按任意键继续。";
+TXT_MUST_BE_IN_NETGAME_DISCONNECT = "必须在联机游戏中才能断开连接。\n\n按任意键继续。";
+TXT_MUST_BE_IN_NETGAME_LOGIN = "必须在联机游戏中才能登录。\n\n按任意键继续。";
+
+// ---------------------------------------------------------------------------
+// [CN] 代码内菜单：手柄配置 / 调色板 / 机器人设置
+// ---------------------------------------------------------------------------
+
+TXT_JOY_CONFIGURE = "配置控制器";
+TXT_JOY_INVALID = "菜单指定的控制器无效";
+TXT_JOY_CONFIGURE_FMT = "配置 %s";
+TXT_JOY_OVERALL_SENS = "整体灵敏度";
+TXT_JOY_AXIS_CONFIG = "轴配置";
+TXT_JOY_INVERT = "反转";
+TXT_JOY_DEADZONE = "死区";
+TXT_JOY_NO_AXES = "没有可配置的轴";
+TXT_JOY_ENABLE = "启用控制器支持";
+TXT_JOY_DINPUT = "启用 DirectInput 控制器";
+TXT_JOY_XINPUT = "启用 XInput 控制器";
+TXT_JOY_PS2RAW = "启用 PS2 转接器原始输入";
+TXT_JOY_NONE_DETECTED = "未检测到控制器";
+TXT_JOY_MUST_ENABLE = "必须启用控制器支持";
+TXT_JOY_TO_DETECT = "才能检测到设备";
+TXT_JOY_CONFIGURE_LIST = "配置控制器：";
+
+TXT_COLOR_RED = "红";
+TXT_COLOR_GREEN = "绿";
+TXT_COLOR_BLUE = "蓝";
+TXT_COLOR_UNDO = "撤销修改";
+TXT_OLD = "旧";
+TXT_NEW = "新";
+
+TXT_NONE = "无";
+TXT_BOT_SLOT = "槽位 %d";
+TXT_CLEAR_LIST = "清空列表";
+TXT_START_GAME = "开始游戏";
+TXT_SAY = "说： ";
+TXT_SAY_TO = "对 %s 说： ";

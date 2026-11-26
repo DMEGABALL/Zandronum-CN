@@ -1,0 +1,25 @@
+# ????
+/build/
+/out/
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+
+# [CN] 本分支没有 updaterevision 生成步骤，gitinfo.h 直接纳入版本库
+
+# [CN] sqlite 源码由 CMake 在配置阶段下载/生成，不进版本库
+/sqlite/sqlite3.c
+/sqlite/sqlite3.h
+/sqlite/sqlite3ext.h
+/sqlite/sqlite-*.tar.gz
+/sqlite/sqlite-autoconf-*.tar.gz
+
+# [CN] 构建期生成物
+/protocolspec/generator/__pycache__/
+/src/network/servercommands.cpp
+/src/network/servercommands.h

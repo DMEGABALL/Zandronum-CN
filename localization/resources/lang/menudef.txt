@@ -1,0 +1,1946 @@
+//-------------------------------------------------------------------------------------------
+//
+// Note:
+// Much of the menu structure defined here is accessed internally by CCMDs
+// and menu generation code. If you want to design your own menus make sure
+// that they are named identically and that links to all important submenus
+// are present.
+//
+//-------------------------------------------------------------------------------------------
+
+DEFAULTLISTMENU
+{
+	Font "BigFont", "Untranslated"
+	IfGame(Doom, Chex)
+	{
+		Selector "M_SKULL1", -32, -5
+		Linespacing 16
+		// [CN] 与上游保持一致：Doom/Chex 的列表菜单用 Red 色域
+		Font "BigFont", "Red"
+	}
+	IfGame(Strife)
+	{
+		Selector "M_CURS1", -28, -5
+		Linespacing 19
+	}
+	IfGame(Heretic, Hexen)
+	{
+		Selector "M_SLCTR1", -28, -1
+		Linespacing 20
+	}
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// The main menu. There's a lot of differences here between the games
+//
+//-------------------------------------------------------------------------------------------
+
+LISTMENU "MainMenu"
+{
+	IfGame(Doom, Chex)
+	{
+		StaticPatch 94, 2, "M_DOOM"
+		Position 97, 72
+		IfOption(ReadThis)
+		{
+			Position 97, 64
+		}
+	}
+	IfGame(Strife)
+	{
+		StaticPatch 84, 2, "M_STRIFE"
+		Position 97, 45
+	}
+	IfGame(Heretic)
+	{
+		StaticPatch 88, 0, "M_HTIC"
+		StaticPatch 40, 10, "M_SKL01"
+		StaticPatch 232, 10, "M_SKL00"
+		Position 110, 56
+	}
+	IfGame(Hexen)
+	{
+		StaticPatch 88, 0, "M_HTIC"
+		StaticPatch 37, 80, "FBULB0"
+		StaticPatch 278, 80, "FBULA0"
+		Position 110, 56
+	}
+	
+	IfGame(Doom, Strife, Chex)
+	{
+		TextItem "$MNU_NEWGAME", "n", "PlayerclassMenu"
+		ifOption(SwapMenu)
+		{
+			TextItem "$MNU_LOADGAME", "l", "LoadGameMenu"
+			TextItem "$MNU_SAVEGAME", "s", "SaveGameMenu"
+			TextItem "$MNU_OPTIONS","o", "OptionsMenu"
+		}
+		else
+		{
+			TextItem "$MNU_OPTIONS","o", "OptionsMenu"
+			TextItem "$MNU_LOADGAME", "l", "LoadGameMenu"
+			TextItem "$MNU_SAVEGAME", "s", "SaveGameMenu"
+		}
+		ifOption(ReadThis)
+		{
+			TextItem "$MNU_INFO","r", "ReadThisMenu"
+		}
+		TextItem "$MNU_QUITGAME", "q", "QuitMenu"
+	}
+	
+	IfGame(Heretic, Hexen)
+	{
+		TextItem "$MNU_NEWGAME", "n", "PlayerclassMenu"
+		TextItem "$MNU_OPTIONS", "o", "OptionsMenu"
+		TextItem "$MNU_GAMEFILES", "g", "GameFilesMenu"
+		TextItem "$MNU_INFO", "i", "ReadThisMenu"
+		TextItem "$MNU_QUITGAME", "q", "QuitMenu"
+	}
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Important note about the following template menus:
+// Don't even think about replacing them with something that's not an empty menu
+// with some static elements only. Proper function is not guaranteed then.
+//
+//-------------------------------------------------------------------------------------------
+
+//-------------------------------------------------------------------------------------------
+//
+// The player class menu
+// The init code will set the first item to 'autoselect' if it's the only one.
+//
+//-------------------------------------------------------------------------------------------
+
+ListMenu "PlayerclassMenu"
+{
+	IfGame(Doom, Heretic, Hexen, Strife)
+	{
+		NetgameMessage "$NEWGAME"
+	}
+	IfGame(Chex)
+	{
+		NetgameMessage "$CNEWGAME"
+	}
+
+	IfGame(Doom, Strife, Chex)
+	{
+		StaticTextCentered 160, 15, "$MNU_CHOOSECLASS"
+		Position 48, 63
+		PlayerDisplay 220, 63, "20 00 00", "80 00 40"
+		MouseWindow 0, 220
+	}
+	IfGame(Heretic)
+	{
+		StaticTextCentered 160, 15, "$MNU_CHOOSECLASS"
+		Position 80, 50
+		PlayerDisplay 220, 50, "20 00 00", "80 00 40"
+		MouseWindow 0, 220
+	}
+	IfGame(Hexen)
+	{
+		StaticText 34, 24, "$MNU_CHOOSECLASS"
+		Position 66, 58
+		PlayerDisplay 174, 8, "00 07 00", "40 53 40"
+		MouseWindow 0, 174
+	}
+	// The rest of this menu will be set up based on the actual player definitions.
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// The episode menu
+// The init code will set the first item to 'autoselect' if it's the only one.
+//
+//-------------------------------------------------------------------------------------------
+
+ListMenu "EpisodeMenu"
+{
+	IfGame(Doom, Heretic, Hexen, Strife)
+	{
+		NetgameMessage "$NEWGAME"
+	}
+	IfGame(Chex)
+	{
+		NetgameMessage "$CNEWGAME"
+	}
+
+	IfGame(Doom, Chex)
+	{
+		Position 48, 63
+		StaticPatch 54, 38, "M_EPISOD"
+	}
+	IfGame(Strife)
+	{
+		Position 48, 63
+		StaticText 54, 38, "$MNU_EPISODE"
+	}
+	IfGame(Heretic, Hexen)
+	{
+		Position 80, 50
+	}
+	// items will be filled in by MAPINFO
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// The skill menu
+// Most of this will be filled in at runtime
+//
+//-------------------------------------------------------------------------------------------
+
+ListMenu "SkillMenu"
+{
+
+	IfGame(Doom, Chex)
+	{
+		StaticPatch 96, 14, "M_NEWG"
+	}
+	IfGame(Strife)
+	{
+		StaticPatch 96, 14, "M_NGAME"
+	}
+	IfGame(Doom, Strife, Chex)
+	{
+		StaticPatch 54, 38, "M_SKILL"
+		Position 48, 63
+	}
+	IfGame (Heretic)
+	{
+		Position 38, 30
+	}
+	IfGame (Hexen)
+	{
+		StaticText 74, 16, "$MNU_CHOOSESKILL"
+		Position 160, 44
+		centermenu
+	}
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Raven's game files menu
+//
+//-------------------------------------------------------------------------------------------
+
+ListMenu "GameFilesMenu"
+{
+	Position 110, 60
+	TextItem "$MNU_LOADGAME", "l", "LoadGameMenu"
+	TextItem "$MNU_SAVEGAME", "s", "SaveGameMenu"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Base definition for load game menu. Only the configurable part is done here
+//
+//-------------------------------------------------------------------------------------------
+
+ListMenu "LoadGameMenu"
+{
+	IfGame(Doom, Heretic, Hexen, Strife)
+	{
+		NetgameMessage "$LOADNET"
+	}
+	IfGame(Chex)
+	{
+		NetgameMessage "$CLOADNET"
+	}
+	IfGame(Doom, Strife, Chex)
+	{
+		StaticPatchCentered 160, -20, "M_LOADG"
+	}
+	IfGame(Heretic, Hexen)
+	{
+		StaticTextCentered 160, -10, "$MNU_LOADGAME"
+	}
+	Position 80,54
+	Class "LoadMenu"	// uses its own implementation
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Base definition for save game menu. Only the configurable part is done here
+//
+//-------------------------------------------------------------------------------------------
+
+ListMenu "SaveGameMenu"
+{
+	NetgameMessage "$SAVENET" // [TP] Zandronum doesn't allow the client to save the game.
+	IfGame(Doom, Strife, Chex)
+	{
+		StaticPatchCentered 160, -20, "M_SAVEG"
+	}
+	IfGame(Heretic, Hexen)
+	{
+		StaticTextCentered 160, -10, "$MNU_SAVEGAME"
+	}
+	Position 80,54
+	Class "SaveMenu"	// uses its own implementation
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// The option menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue "YesNo"
+{
+	0, "否"
+	1, "是"
+}
+
+OptionValue "NoYes"
+{
+	0, "是"
+	1, "否"
+}
+
+OptionValue "OnOff"
+{
+	0, "关"
+	1, "开"
+}
+
+OptionValue "OffOn"
+{
+	0, "开"
+	1, "关"
+}
+
+OptionMenuSettings
+{
+	// These can be overridden if a different menu fonts requires it.
+	Linespacing 8
+	IfGame(Heretic, Hexen)
+	{
+		Linespacing 9
+	}
+}
+
+DefaultOptionMenu
+{
+	Position -15
+	IfGame(Heretic, Hexen)
+	{
+		Position -13
+	}
+}
+
+// [CN] 中文字形比拉丁字母高，默认行距（8/9）下会贴在一起
+OptionMenuSettings
+{
+	Linespacing 15
+	IfGame(Heretic, Hexen)
+	{
+		Linespacing 16
+	}
+}
+
+// [TP] Zandronum additions, these get filled in by the engine
+OptionValue ZA_Levels {}
+OptionValue ZA_Bots {}
+OptionValue ZA_Announcers {}
+// [TP] --
+
+OptionMenu "OptionsMenu"
+{
+	Title "选项"
+	Submenu "多人游戏选项",		"ZA_MultiplayerOptions" // [TP]
+	StaticText " " // [TP]
+	Submenu "自定义按键",		"CustomizeControls"
+	Submenu "鼠标选项",			"MouseOptions"
+	Submenu "摇杆选项",			"JoystickOptions"
+	StaticText " "
+	Submenu "玩家设置",				"PlayerMenu"
+	Submenu "游戏性选项",			"GameplayOptions"
+	Submenu "兼容性选项",	"CompatibilityOptions"
+	Submenu "自动地图选项",			"AutomapOptions"
+	Submenu "HUD 选项",				"HUDOptions"
+	Submenu "杂项选项",	"MiscOptions"
+	Submenu "声音选项",			"SoundOptions"
+	Submenu "显示选项",			"VideoOptions"
+	Submenu "设置显示模式",			"VideoModeMenu"
+	StaticText " "
+	SafeCommand "恢复默认设置",	"reset2defaults"
+	SafeCommand	"恢复上次保存",	"reset2saved"
+	Command "进入控制台",			"menuconsole"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// The player menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue "Gender"
+{
+	0, "男性"
+	1, "女性"
+	2, "其他"
+}
+
+OptionValue "Autoaim"
+{
+	0, "从不"
+	1, "极低"
+	2, "低"
+	3, "中"
+	4, "高"
+	5, "极高"
+	6, "总是"
+}
+
+
+ListMenu "PlayerMenu"
+{
+	StaticTextCentered 160, 6, "$MNU_PLAYERSETUP"
+	Font "SmallFont"
+	Linespacing 14
+	Position 48, 36
+
+	IfGame (Doom, Strife, Chex)
+	{
+		PlayerNameBox "玩家名", 0, "Playerbox"
+		Selector "-", -16, -1
+	}
+	IfGame(Heretic, Hexen)
+	{
+		PlayerNameBox "玩家名", 5, "Playerbox"
+		Selector "-", -16, 1
+	}
+	IfGame(Doom, Heretic, Strife, Chex)
+	{
+		MouseWindow 0, 220
+		PlayerDisplay 220, 80, "20 00 00", "80 00 40", 1, "PlayerDisplay"
+	}
+	IfGame(Hexen)
+	{
+		MouseWindow 0, 220
+		PlayerDisplay 220, 80, "00 07 00", "40 53 40", 1, "PlayerDisplay"
+	}
+	
+	// [TP] Zandronum does not store team in userinfo
+	// ValueText "Team", "Team"
+	ValueText "颜色", "Color"
+	Linespacing 10
+	Slider "红", "Red", 0, 255, 16
+	Slider "绿", "Green", 0, 255, 16
+	Linespacing 14
+	Slider "蓝", "Blue", 0, 255, 16
+	ValueText "职业", "Class"
+	ValueText "皮肤", "Skin"
+	ValueText "性别", "Gender", "Gender"
+	ValueText "自动瞄准", "Autoaim", "Autoaim"
+	Slider "让步值", "Handicap", 0, 200, 5 // [TP]
+	// [TP] This is moved to weapon setup
+	// ValueText "Switch on pickup", "Switch", "OffOn"
+	ValueText "始终奔跑", "AlwaysRun", "OnOff"
+	TextItem "武器设置", "w", "ZA_WeaponSetup" // [TP]
+	Class "PlayerMenu"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Controls Menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue JoinMenuKeys
+{
+	0.0, "空格"
+	1.0, "回车"
+}
+
+OptionMenu "CustomizeControls"
+{
+	Title "自定义按键"
+	ScrollTop 2
+	StaticTextSwitchable 	"按 ENTER 更改，BACKSPACE 清除", "按下新按键，ESC 取消", "ControlMessage"
+	StaticText 	""
+	StaticText 	"操作", 1
+	Control 	"开火",					"+attack"
+	Control 	"副攻击",		"+altattack"
+	Control 	"武器装填",			"+reload"
+	Control 	"武器缩放",				"+zoom"
+	Control 	"使用/开门",			"+use"
+	Control 	"前进",			"+forward"
+	Control 	"后退",		"+back"
+	Control 	"左平移",			"+moveleft"
+	Control 	"右平移",			"+moveright"
+	Control 	"左转",			"+left"
+	Control 	"右转",			"+right"
+	Control 	"跳跃",					"+jump"
+	Control 	"下蹲",				"+crouch"
+	Control 	"切换下蹲",		"crouch"
+	Control 	"上飞/上浮",		"+moveup"
+	Control 	"下飞/下潜",		"+movedown"
+	Control 	"停止飞行",			"land"
+	Control 	"鼠标视角",			"+mlook"
+	Control 	"键盘视角",		"+klook"
+	Control 	"抬头",				"+lookup"
+	Control 	"低头",			"+lookdown"
+	Control 	"视角居中",			"centerview"
+	Control 	"奔跑",					"+speed"
+	Control 	"平移",				"+strafe"
+	Control 	"显示记分板",		"+showscores"
+	Control		"记分板上翻",		"+sb_scrollup" // [AK]
+	Control		"记分板下翻",	"+sb_scrolldn" // [AK]
+	StaticText 	""
+	StaticText 	"聊天", 1
+	Control 	"说话",					"messagemode"
+	Control 	"队伍说话",				"messagemode2"
+	Control		"私聊",				"messagemode3" // [AK]
+	Control		"语音聊天",				"+voicerecord" // [AK]
+	StaticText 	""
+	StaticText 	"武器", 1
+	Control 	"下一武器",			"weapnext"
+	Control 	"上一武器",		"weapprev"
+	Control		"切换武器", 			"weapswap" // [AK]
+	Control		"武器槽 1",		"slot 1"
+	Control		"武器槽 2",		"slot 2"
+	Control		"武器槽 3",		"slot 3"
+	Control		"武器槽 4",		"slot 4"
+	Control		"武器槽 5",		"slot 5"
+	Control		"武器槽 6",		"slot 6"
+	Control		"武器槽 7",		"slot 7"
+	Control		"武器槽 8",		"slot 8"
+	Control		"武器槽 9",		"slot 9"
+	Control		"武器槽 0",		"slot 0"
+	StaticText 	""
+	StaticText 	"物品栏", 1
+	Control 	"使用物品",		"invuse"
+	Control 	"使用全部物品",	"invuseall"
+	Control 	"下一物品",			"invnext"
+	Control 	"上一物品",		"invprev"
+	Control 	"丢弃物品",			"invdrop"
+	Control		"查看物品",			"invquery"
+	Control 	"丢弃武器",			"weapdrop"
+	// [TP] Voting controls
+	StaticText 	""
+	StaticText 	"投票", 1
+	Control		"投赞成票",				"vote_yes"
+	Control		"投反对票",				"vote_no"
+	// [TP] --
+	StaticText 	""
+	StaticText 	"其他", 1
+	Control 	"切换自动地图",		"togglemap"
+	Control 	"追尾视角",				"chase"
+	Control 	"合作观战",				"spynext"
+	Control		"圣物携带者观战",			"spycarrier" // [AK]
+	Control 	"截图",			"screenshot"
+	Control		"观战",				"spectate" // [TP]
+	Control		"切换队伍",				"changeteam" // [AK]
+	Control		"嘲讽",				"taunt" // [TP]
+	Option		"加入游戏",		"joinmenukey", "JoinMenuKeys" // [TP]
+	Control		"加入游戏（自定义）", "menu_join" // [TP]
+	Control  	"打开控制台",			"toggleconsole"
+	StaticText 	""
+	StaticText 	"Strife 弹出窗口", 1
+	Control 	"任务目标",	"showpop 1"
+	Control 	"钥匙列表",			"showpop 2"
+	Control 	"武器/弹药/状态",	"showpop 3"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Mouse Menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue "Corners"
+{
+	-1, "关"
+	0, "左上"
+	1, "右上"
+	2, "左下"
+	3, "右下"
+}
+
+OptionValue "MenuMouse"
+{
+	0, "否"
+	1, "是"
+	2, "触摸屏式"
+}
+
+OptionString "Cursors"
+{
+	"None", "默认"
+	"cursor", "简单箭头"
+	"doomcurs", "Doom"
+	"herecurs", "Heretic"
+	"hexncurs", "Hexen"
+	"strfcurs", "Strife"
+	"chexcurs", "Chex"
+	"-", "系统光标"
+}
+
+// [RK]
+OptionValue "InputType"
+{
+	0, "自动检测"
+	1, "Win32"
+	2, "原始输入"
+	3, "Raw Input"
+}
+
+OptionMenu "MouseOptions"
+{
+	Title "鼠标选项"
+	Option "启用鼠标",				"use_mouse", "YesNo"
+	Option "菜单中启用鼠标",	"m_use_mouse", "MenuMouse", "use_mouse"
+	Option "显示返回按钮",		"m_show_backbutton", "Corners", "use_mouse"
+	Option "光标",				"vid_cursor", "Cursors"
+	StaticText 	""
+	// [RK] Toggle the input type for Windows users
+	IfOption(Windows)
+	{
+		Option "鼠标输入类型",		"in_mouse", "InputType"
+	}
+	Slider "总体灵敏度",		"mouse_sensitivity", 0.5, 2.5, 0.1
+	Option "预缩放鼠标移动",	"m_noprescale", "NoYes"
+	Option "平滑鼠标移动",		"smooth_mouse", "YesNo"
+	Option "旧版 ST 鼠标平滑",	"cl_useskulltagmouse", "YesNo" // [AK]
+	StaticText 	""
+	Slider "转向速度",				"m_yaw", 0, 2.5, 0.1
+	Slider "鼠标视角速度",			"m_pitch", 0, 2.5, 0.1
+	Slider "前后移动速度",	"m_forward", 0, 2.5, 0.1
+	Slider "平移速度",			"m_side", 0, 2.5, 0.1
+	StaticText 	""
+	Option "始终鼠标视角",			"freelook", "OnOff"
+	Option "反转鼠标",				"invertmouse", "OnOff"
+	Option "视角回正",				"lookspring", "OnOff"
+	Option "视角平移",				"lookstrafe", "OnOff"
+}
+
+
+//-------------------------------------------------------------------------------------------
+//
+// Joystick Menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionMenu "JoystickOptions"
+{
+	Title "控制器选项"
+	// Will be filled in by joystick code.
+}
+
+OptionValue "JoyAxisMapNames"
+{
+	-1, "无"
+	0, "转向"
+	1, "上下看"
+	2, "前进"
+	3, "平移"
+	4, "上下移动"
+}
+
+OptionValue "Inversion"
+{
+	0, "不反转"
+	1, "反转"
+}
+
+OptionMenu "JoystickConfigMenu"
+{
+	Title "配置控制器"
+	Class "JoystickConfigMenu"
+	// Will be filled in by joystick code.
+}
+
+
+//-------------------------------------------------------------------------------------------
+//
+// Video Menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue ColumnMethods 
+{
+	0.0, "原始"
+	1.0, "优化"
+}
+
+OptionValue RocketTrailTypes 
+{
+	0.0, "关"
+	1.0, "粒子"
+	2.0, "精灵"
+	3.0, "精灵和粒子"
+}
+
+OptionValue BloodTypes 
+{
+	0.0, "精灵"
+	1.0, "精灵和粒子"
+	2.0, "粒子"
+}
+
+OptionValue PuffTypes 
+{
+	0.0, "精灵"
+	1.0, "粒子"
+}
+
+OptionValue Wipes 
+{
+	0.0, "无"
+	1.0, "融化"
+	2.0, "燃烧"
+	3.0, "交叉淡化"
+}
+
+OptionValue Endoom 
+{
+	0.0, "关"
+	1.0, "开"
+	2.0, "仅改动时"
+}
+
+OptionValue Contrast 
+{
+	0.0, "关"
+	1.0, "开"
+	2.0, "平滑"
+}
+
+OptionValue Fuzziness
+{
+	0.0, "半透明"
+	1.0, "毛糙"
+	2.0, "阴影"
+}
+
+// [TP]
+OptionValue ZA_RespawnInvulEffects
+{
+	0.0, "无"
+	1.0, "Skulltag"
+	2.0, "ZDoom"
+}
+
+OptionValue "CN_UIScale"
+{
+	0, "自动"
+	1, "2 倍"
+	2, "3 倍"
+	3, "4 倍"
+	4, "5 倍"
+	5, "6 倍"
+	6, "7 倍"
+}
+OptionValue "CN_ConScale"
+{
+	0, "默认（原版）"
+	1, "1 级 (8px)"
+	2, "2 级 (16px)"
+	3, "3 级 (24px)"
+	4, "4 级 (32px)"
+}
+OptionValue "CN_ChatScale"
+{
+	0, "关（原版）"
+	1, "开（放大）"
+}
+OptionMenu "VideoOptions"
+{
+	Title "显示选项"
+	
+	Submenu "记分板选项", 		"ScoreboardOptions"
+	StaticText " "
+	Slider "屏幕大小",				"screenblocks", 3.0, 12.0, 1.0, 0
+	Option "菜单缩放",			"cl_cnuiscale", "CN_UIScale"
+	Option "控制台字号",			"cl_cnconscale", "CN_ConScale"
+	Option "说话/信息缩放",		"cl_cnchatscale", "CN_ChatScale"
+	Slider "亮度",				"Gamma", 0.75, 3.0, 0.05, 2
+	Option "垂直同步",				"vid_vsync", "OnOff"
+	Option "列渲染模式",		"r_columnmethod", "ColumnMethods"
+
+	StaticText " "
+	Option "屏幕擦除样式",			"wipetype", "Wipes"
+
+	IfOption(Windows)
+	{
+		Option	"显示 ENDOOM 画面",	"showendoom", "Endoom"
+		//Option "DirectDraw palette hack", "vid_palettehack", "OnOff"
+		//Option "Use attached surfaces", "vid_attachedsurfaces", "OnOff"
+	}
+	
+	Option "拉伸矮天空",		"r_stretchsky", "OnOff"
+	Option "使用毛糙效果",			"r_drawfuzz", "Fuzziness"
+	Slider "迷失灵魂透明度",	"transsouls", 0.25, 1.0, 0.05, 2
+	Option "使用伪对比度",			"r_fakecontrast", "Contrast"
+	Option "火箭尾迹",				"cl_rockettrails", "RocketTrailTypes"
+	Option "血液类型",				"cl_bloodtype", "BloodTypes"
+	Option "弹着效果类型",			"cl_pufftype", "PuffTypes"
+	Slider "粒子数量",		"r_maxparticles", 100, 10000, 100, 0
+	Option "显示玩家精灵",		"r_drawplayersprites", "OnOff"
+	Option "死亡视角",				"r_deathcamera", "OnOff"
+	Option "传送器缩放",			"telezoom", "OnOff"
+	Slider "地震晃动强度",	"r_quakeintensity", 0.0, 1.0, 0.05, 2
+	Option "怪物移动插值",	"nomonsterinterpolation", "NoYes"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// HUD menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue DisplayTagsTypes 
+{
+	0.0, "无"
+	1.0, "物品"
+	2.0, "武器"
+	3.0, "两者"
+}
+
+OptionValue TextColors
+{
+	0.0, "\ca砖红"
+	1.0, "\cb棕褐"
+	2.0, "\cc灰色"
+	3.0, "\cd绿色"
+	4.0, "\ce棕色"
+	5.0, "\cf金色"
+	6.0, "\cg红色"
+	7.0, "\ch蓝色"
+	8.0, "\ci橙色"
+	9.0, "\cj白色"
+	10.0, "\ck黄色"
+	11.0, "\cl默认"
+	12.0, "\cm黑色"
+	13.0, "\cn浅蓝"
+	14.0, "\co米色"
+	15.0, "\cp橄榄"
+	16.0, "\cq深绿"
+	17.0, "\cr深红"
+	18.0, "\cs深棕"
+	19.0, "\ct紫色"
+	20.0, "\cu深灰"
+	21.0, "\cv青色"
+}
+
+OptionValue Crosshairs
+{
+	// will be filled in from the XHAIRS lump
+}
+
+OptionValue ZDoomHexen
+{
+	0.0, "ZDoom"
+	1.0, "Hexen"
+}
+
+OptionValue ZDoomStrife
+{
+	0.0, "ZDoom"
+	1.0, "Strife"
+}
+
+// [TP]
+OptionValue ZA_VotingDisplay
+{
+	0, "精简"
+	1, "全屏"
+}
+
+// [TP]
+OptionValue ZA_FullscreenHUD
+{
+	0, "经典风格"
+	1, "新风格"
+}
+
+OptionMenu "HUDOptions"
+{
+	Title "HUD 选项"
+	Submenu "替代 HUD",			"AltHudOptions"
+	Submenu "消息选项", 			"MessageOptions"
+	Submenu "记分板选项", 			"ScoreboardOptions" // [AK]
+	StaticText " "
+	Option "默认准星",			"crosshair", "Crosshairs"
+	Option "强制默认准星",	"crosshairforce", "OnOff"
+	Option "拾取物品时准星放大",	"crosshairgrow", "OnOff"
+	ColorPicker "准星颜色", 		"crosshaircolor"
+	Option "准星显示生命值",	"crosshairhealth", "OnOff"
+	Option "缩放准星",			"crosshairscale", "OnOff"
+	Option "投票显示",			"cl_showfullscreenvote", "ZA_VotingDisplay"
+	Option "投票后隐藏投票画面",		"cl_hidevotescreen", "YesNo" // [AK]
+	Option "全屏 HUD",			"cl_stfullscreenhud", "ZA_FullscreenHUD"
+	StaticText " "
+	Option "大型击杀消息",		"cl_showlargefragmessages",	"YesNo" // [TP]
+	Option "绘制合作信息",			"cl_drawcoopinfo", "YesNo" // [TP]
+	Option "显示名牌",			"displaynametags", "DisplayTagsTypes"
+	Option "名牌颜色",				"nametagcolor", "TextColors", "displaynametags"
+	Option "拉伸状态栏",		"st_scale", "OnOff"
+	Option "拉伸全屏 HUD",	"hud_scale", "OnOff"
+	Option "使用旧版受伤头像算法",	"st_oldouch", "OnOff"
+	StaticText " "
+	Option "Hexen 武器闪光",		"pf_hexenweaps",	"ZDoomHexen"
+	Option "中毒伤害闪光",		"pf_poison",		"ZDoomHexen"
+	Option "冰冻死亡闪光",			"pf_ice",			"ZDoomHexen"
+	Option "毒素积累闪光",	"pf_hazard",		"ZDoomStrife"
+}
+	
+//-------------------------------------------------------------------------------------------
+//
+// Alternative HUD
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue "AMCoordinates"
+{
+	0, "玩家"
+	1, "地图"
+}
+
+OptionValue "AltHUDScale"
+{
+	0, "关"
+	1, "缩放至 640x400"
+	2, "像素加倍"
+}
+
+OptionValue "AltHUDTime"
+{
+	0, "关"
+	1, "关卡，毫秒"
+	2, "关卡，秒"
+	3, "关卡"
+	4, "枢纽，秒"
+	5, "枢纽"
+	6, "总计，秒"
+	7, "总计"
+	8, "系统，秒"
+	9, "系统"
+}
+
+OptionMenu "AltHUDOptions"
+{
+	Title "替代 HUD"
+	//Indent 220
+	Option "启用替代 HUD",				"hud_althud", "OnOff"
+	Option "拉伸替代 HUD",				"hud_althudscale", "AltHUDScale"
+	Option "显示秘密数",						"hud_showsecrets", "OnOff"
+	Option "显示怪物数",					"hud_showmonsters", "OnOff"
+	Option "显示物品数",						"hud_showitems", "OnOff"
+	Option "显示耐力与命中率",				"hud_showstats", "OnOff"
+	Option "显示狂暴",							"hud_berserk_health", "OnOff"
+	Option "显示时间",								"hud_showtime", "AltHUDTime"
+	Option "时间颜色",							"hud_timecolor", "TextColors"
+	Slider "弹药红色阈值 %",				"hud_ammo_red", 0, 100, 1, 0
+	Slider "弹药黄色阈值 %",			"hud_ammo_yellow", 0, 100, 1, 0
+	Slider "生命红色阈值",				"hud_health_red", 0, 100, 1, 0
+	Slider "生命黄色阈值",			"hud_health_yellow", 0, 100, 1, 0
+	Slider "生命绿色阈值",			"hud_health_green", 0, 100, 1, 0
+	Slider "护甲红色阈值",				"hud_armor_red", 0, 100, 1, 0
+	Slider "护甲黄色阈值",			"hud_armor_yellow", 0, 100, 1, 0
+	Slider "护甲绿色阈值",				"hud_armor_green", 0, 100, 1, 0
+	StaticText " "
+	StaticText "替代自动地图 HUD", 1
+	option "地图标题颜色",						"hudcolor_titl", "TextColors"
+	option "地图时间颜色",						"hudcolor_ltim", "TextColors"
+	option "枢纽时间颜色",						"hudcolor_time", "TextColors"
+	option "总时间颜色",						"hudcolor_ttim", "TextColors"
+	option "坐标颜色",						"hudcolor_xyco", "TextColors"
+	option "坐标模式",						"map_point_coordinates", "AMCoordinates"
+	option "统计名颜色",					"hudcolor_statnames", "TextColors"
+	option "统计颜色",						"hudcolor_stats", "TextColors"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Misc menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue Autosave
+{
+	0,	"总是"
+	1,	"仅脚本"
+	2,	"从不"
+}
+
+OptionValue dehopt
+{
+	0,	"从不"
+	1,	"全部"
+	2,	"仅最后一个"
+}
+
+OptionMenu "MiscOptions"
+{
+	Title "杂项选项"
+	//Indent 220
+	IfOption(Windows)
+	{
+		Option "合并左右 Alt/Ctrl/Shift", 		"k_mergekeys", "OnOff"
+		Option "Alt-Enter 切换全屏",			"k_allowfullscreentoggle", "OnOff"
+	}
+	Option "显示 IWAD 选择对话框",			"queryiwad", "OnOff"
+	StaticText " "
+	Option "保护 cvar 免受 consolecommand 修改",		"cl_protectcvars", "OnOff" // [AK]
+	Option "启用所有游戏的秘籍",			"allcheats", "OnOff"
+	Option "启用自动存档",						"disableautosave", "Autosave"
+	Slider "自动存档数量",					"autosavecount", 1, 20, 1, 0
+	Option "加载 *.deh/*.bex",				"dehload", "dehopt"
+	StaticText " "
+	Option "缓存节点",							"gl_cachenodes", "OnOff"
+	Slider "节点缓存时间阈值",		"gl_cachetime", 0.0, 2.0, 0.1
+	SafeCommand "清除节点缓存",					"clearnodecache"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Automap Menu
+//
+//-------------------------------------------------------------------------------------------
+
+OptionValue MapColorTypes
+{
+	0, "自定义"
+	1, "传统 Doom"
+	2, "传统 Strife"
+	3, "传统 Raven"
+}
+
+OptionValue SecretTypes
+{
+	0, "从不"
+	1, "仅发现后"
+	2, "总是"
+}
+
+OptionValue RotateTypes
+{
+	0, "关"
+	1, "开"
+	2, "仅叠层开"
+}
+
+OptionValue OverlayTypes
+{
+	0, "关"
+	1, "叠层+普通"
+	2, "仅叠层"
+}
+
+OptionValue MaplabelTypes
+{
+	0, "从不"
+	1, "总是"
+	2, "枢纽除外"
+}
+
+OptionValue STSTypes
+{
+	0, "关"
+	1, "前置"
+	2, "动画"
+	3, "旋转"
+}
+
+OptionValue MapBackTypes
+{
+	0, "关"
+	1, "开"
+	2, "仅地图定义颜色"
+}
+
+OptionMenu AutomapOptions
+{
+	Title "自动地图选项"
+	Option "地图配色",				"am_colorset", "MapColorTypes"
+	Option "允许地图定义颜色",	"am_customcolors", "YesNo"
+	Submenu "设置自定义颜色",		"MapColorMenu"
+	Submenu "自定义地图按键",	"MapControlsMenu"
+	StaticText " "
+	Option "旋转自动地图",			"am_rotate", "RotateTypes"
+	Option "叠层自动地图",			"am_overlay", "OverlayTypes"
+	Option "启用纹理显示",	"am_textured", "OnOff"
+	Option "跟随玩家",				"am_followplayer", "OnOff"
+	StaticText " "
+	Option "显示物品数",			"am_showitems", "OnOff"
+	Option "显示怪物数",		"am_showmonsters", "OnOff"
+	Option "显示秘密数",		"am_showsecrets", "OnOff"
+	Option "显示已用时间",			"am_showtime", "OnOff"
+	Option "显示总已用时间",	"am_showtotaltime", "OnOff"
+	Option "地图上显示秘密",		"am_map_secrets", "SecretTypes"
+	Option "显示地图名称",			"am_showmaplabel", "MaplabelTypes"
+	Option "绘制地图背景",		"am_drawmapback", "MapBackTypes"
+	Option "显示钥匙（秘籍）",			"am_showkeys", "OnOff"
+	Option "显示触发线",		"am_showtriggerlines", "OnOff"
+	Option "以精灵显示物体",	"am_showthingsprites", "STSTypes"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Automap Controls
+//
+//-------------------------------------------------------------------------------------------
+
+OptionMenu MapControlsMenu
+{
+	Title "自定义地图按键"
+	ScrollTop 2
+	StaticTextSwitchable 	"按 ENTER 更改，BACKSPACE 清除", "按下新按键，ESC 取消", "ControlMessage"
+	StaticText 	""
+	StaticText "地图按键", 1
+	MapControl "左移",		"+am_panleft"
+	MapControl "右移",		"+am_panright"
+	MapControl "上移",		"+am_panup"
+	MapControl "下移",		"+am_pandown"
+	MapControl "放大",		"+am_zoomin"
+	MapControl "缩小",		"+am_zoomout"
+	MapControl "切换缩放",	"am_gobig"
+	MapControl "切换跟随",	"am_togglefollow"
+	MapControl "切换网格",	"am_togglegrid"
+	MapControl "切换纹理","am_toggletexture"
+	MapControl "设置标记",		"am_setmark"
+	MapControl "清除标记",	"am_clearmarks"
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Automap Colors
+//
+//-------------------------------------------------------------------------------------------
+
+OptionMenu MapColorMenu
+{
+	Title "自定义地图颜色"
+	SafeCommand "恢复默认自定义颜色", "am_restorecolors"
+	StaticText " "
+	ColorPicker "背景",								"am_backcolor"		
+	ColorPicker "自己",										"am_yourcolor"		
+	ColorPicker "单面墙",							"am_wallcolor"		
+	ColorPicker "地面不同的双面墙",		"am_fdwallcolor"		
+	ColorPicker "天花板不同的双面墙",	"am_cdwallcolor"		
+	ColorPicker "带 3D 地面的双面墙",				"am_efwallcolor"		
+	ColorPicker "地图网格",									"am_gridcolor"		
+	ColorPicker "中心点",								"am_xhaircolor"		
+	ColorPicker "未见过的墙",						"am_notseencolor"		
+	ColorPicker "上锁的门",								"am_lockedcolor"		
+	ColorPicker "同图传送点",				"am_intralevelcolor"	
+	ColorPicker "异图传送点",			"am_interlevelcolor"	
+	ColorPicker "秘密扇区",							"am_secretsectorcolor"	
+	ColorPicker "特殊触发线",					"am_specialwallcolor"
+	StaticText " "
+	StaticText "秘籍模式", 1
+	ColorPicker "隐形双面墙",		"am_tswallcolor"		
+	ColorPicker "秘密墙",					"am_secretwallcolor"	
+	ColorPicker "物体",						"am_thingcolor"		
+	ColorPicker "怪物",						"am_thingcolor_monster"		
+	ColorPicker "不计数怪物",		"am_thingcolor_ncmonster"		
+	ColorPicker "友军",						"am_thingcolor_friend"		
+	ColorPicker "物品",						"am_thingcolor_item"			
+	ColorPicker "计数物品",					"am_thingcolor_citem"			
+	StaticText " "
+	StaticText "叠层模式", 1
+	ColorPicker "自己",							"am_ovyourcolor"		
+	ColorPicker "单面墙",				"am_ovwallcolor"		
+	ColorPicker "地面不同的双面墙",		"am_ovfdwallcolor"		
+	ColorPicker "天花板不同的双面墙",	"am_ovcdwallcolor"		
+	ColorPicker "带 3D 地面的双面墙",				"am_ovefwallcolor"		
+	ColorPicker "未见过的墙",			"am_ovunseencolor"	
+	ColorPicker "上锁的门",				"am_ovlockedcolor"
+	ColorPicker "同图传送点",					"am_ovtelecolor"		
+	ColorPicker "异图传送点",			"am_ovinterlevelcolor"	
+	ColorPicker "秘密扇区",				"am_ovsecretsectorcolor"	
+	ColorPicker "特殊触发线",		"am_ovspecialwallcolor"
+	StaticText " "
+	StaticText "叠层秘籍模式", 1
+	ColorPicker "隐形双面墙",		"am_ovotherwallscolor"		
+	ColorPicker "秘密墙",					"am_ovsecretwallcolor"	
+	ColorPicker "物体",						"am_ovthingcolor"		
+	ColorPicker "怪物",						"am_ovthingcolor_monster"		
+	ColorPicker "不计数怪物",		"am_ovthingcolor_ncmonster"		
+	ColorPicker "友军",						"am_ovthingcolor_friend"		
+	ColorPicker "物品",						"am_ovthingcolor_item"		
+	ColorPicker "计数物品",					"am_ovthingcolor_citem"		
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Color Picker
+//
+//-------------------------------------------------------------------------------------------
+
+OptionMenu ColorPickerMenu
+{
+	Title "选择颜色"
+	// This menu will be created by the calling code
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Messages
+//
+//-------------------------------------------------------------------------------------------
+
+
+OptionValue ScaleValues
+{
+	0, "关"
+	1, "开"
+	// 2, "Double"	// [EP] con_scaletext is a bool in Zandronum
+}
+
+OptionValue MessageLevels
+{
+	0.0, "拾取物品"
+	1.0, "击杀信息"
+	2.0, "重要消息"
+	// [AK] Added chat levels.
+	3.0, "聊天消息"
+	4.0, "队伍消息"
+	5.0, "私聊消息"
+}
+
+// [TP/AK] The values get filled in by Zandronum.
+OptionValue ZA_ChatSound { }
+
+// [TP]
+OptionValue ZA_ColorInMessages
+{
+	0, "关"
+	1, "开"
+	2, "聊天中不显示"
+}
+
+OptionMenu MessageOptions
+{
+	Title 	"消息"
+	SubMenu "文本缩放",				"ZA_TextScaling" // [TP]
+	Option "显示消息",				"show_messages", "OnOff"
+	Option "显示击杀信息",			"show_obituaries", "OnOff"
+	Option "聊天音效",				"chat_sound", "ZA_ChatSound" // [TP]
+	Option "私聊音效",			"privatechat_sound", "ZA_ChatSound" // [AK]
+	// [EP] con_scaletext is moved to the "Text scaling" submenu
+	// Option "Scale text in high res", 	"con_scaletext", "ScaleValues"
+	Option "最低消息级别", 	"msg", "MessageLevels"
+	Option "居中显示消息",			"con_centernotify", "OnOff"
+	Option "消息中的颜色",			"con_colorinmessages", "ZA_ColorInMessages" // [TP]
+	// [AK] Added textfields for the chat prefix/suffix.
+	StaticText " "
+	SafeCommand "清除聊天前缀",		"cl_chatprefix \"\""
+	TextField "聊天前缀",			"cl_chatprefix"
+	StaticText " "
+	SafeCommand "清除聊天后缀",		"cl_chatsuffix \"\""
+	TextField "聊天后缀",			"cl_chatsuffix"
+
+	StaticText " "
+	StaticText "消息颜色", 1
+	StaticText " "
+	Option "拾取物品",				"msg0color", "TextColors"
+	Option "击杀信息",				"msg1color", "TextColors"
+	Option "重要消息",			"msg2color", "TextColors"
+	Option "聊天消息",				"msg3color", "TextColors"
+	Option "队伍消息",				"msg4color", "TextColors"
+	Option "私聊消息",			"msg5color", "TextColors" // [AK]
+	Option "居中消息",			"msgmidcolor", "TextColors"
+	StaticText " "
+	Option "截图提示消息",		"screenshot_quiet",	"OffOn"
+	Option "详细存档消息",	"longsavemessages",	"OnOff"
+	Option "显示控制台时间戳",	"con_showtimestamps", 	"YesNo" // [AK]
+}
+
+//-------------------------------------------------------------------------------------------
+//
+// Scoreboard
+//
+//-------------------------------------------------------------------------------------------
+
+// [AK]
+OptionValue ZA_CountryCodeFormat
+{
+	0, "Alpha-2"
+	1, "Alpha-3"
+}
+
+// [AK]
+OptionValue ZA_LimitStringFormat
+{
+	0, "获胜分数上限"
+	1, "剩余分数"
+}
+
+// [AK]
+OptionValue ZA_HorizontalAlignment
+{
+	0, "左"
+	1, "居中"
+	2, "右"
+}
+
+// [AK]
+OptionValue ZA_VerticalAlignment
+{
+	0, "上"
+	1, "居中"
+	2, "下"
+}
+
+// [AK] A separate menu for custom scoreboard properties.
+OptionMenu CustomizeScoreboardMenu
+{
+	Title "自定义记分板"
+
+	SafeCommand "恢复默认",	"restorescoreboardproperties"
+	StaticText " "
+	Option "自定义文字",		"sb_customizetext", "YesNo"
+	Option "使用队伍文字颜色",		"sb_useteamtextcolors", "YesNo"
+	TextField "表头字体",		"sb_headerfont"
+	TextField "行字体",			"sb_rowfont"
+	TextField "边距字体",		"sb_marginfont"
+	Option "表头颜色",			"sb_headertextcolor", "TextColors"
+	Option "行颜色",			"sb_rowtextcolor", "TextColors"
+	Option "本行颜色",		"sb_localrowtextcolor", "TextColors"
+	Option "本行演示颜色",		"sb_localrowdemotextcolor", "TextColors"
+	StaticText " "
+	Option "自定义边框",		"sb_customizeborders", "YesNo"
+	Option "无边框",			"sb_noborders", "YesNo"
+	Option "使用表头文字颜色",		"sb_useheadertextcolorforborders", "YesNo"
+	ColorPicker "亮色",		"sb_lightbordercolor"
+	ColorPicker "暗色",		"sb_darkbordercolor"
+	StaticText " "
+	Option "自定义背景",		"sb_customizebackground", "YesNo"
+	ColorPicker "背景颜色",		"sb_backgroundcolor"
+	Slider "背景透明度",		"sb_backgroundalpha", 0.0, 1.0, 0.05
+	StaticText " "
+	Option "自定义行背景",	"sb_customizerowbackgrounds", "YesNo"
+	Option "显示间隙",			"sb_showgapsinrowbackground", "YesNo"
+	Option "本行无颜色",		"sb_nolocalrowbackgroundcolor", "YesNo"
+	Option "仅显示本行",		"sb_onlylocalrowbackground", "YesNo"
+	ColorPicker "亮色",		"sb_lightrowbackgroundcolor"
+	ColorPicker "暗色",		"sb_darkrowbackgroundcolor"
+	ColorPicker "本行颜色",		"sb_localrowbackgroundcolor"
+	Slider "背景透明度",		"sb_rowbackgroundalpha", 0.0, 1.0, 0.05
+	Slider "死亡背景透明度",		"sb_deadrowbackgroundalpha", 0.0, 1.0, 0.05
+}
+
+OptionMenu ScoreboardOptions
+{
+	Title "记分板选项"
+
+	// [AK] Zandronum has its own options for the scoreboard.
+	Submenu "自定义记分板",		"CustomizeScoreboardMenu"
+	StaticText " "
+	Option "延迟着色",		"cl_colorizepings", "YesNo"
+	Option "使用短列名",	"cl_useshortcolumnnames", "YesNo"
+	Option "显示中场计时",	"cl_intermissiontimer", "YesNo"
+	Option "无国家时不显示",	"cl_nocountriesifunavailable", "YesNo"
+	Option "国家代码格式",		"cl_usealpha3countrycode", "ZA_CountryCodeFormat"
+	Option "限制显示格式",		"cl_showscoreleft", "ZA_LimitStringFormat"
+	Slider "透明度",			"cl_scoreboardalpha", 0, 1, 0.05
+	Slider "滚动速度",			"cl_scoreboardscrollspeed", 1, 64, 1
+	StaticText " "
+	Slider "最大宽度 (%)",			"cl_maxscoreboardwidth", 0.1, 1.0, 0.05
+	Slider "最大高度 (%)",		"cl_maxscoreboardheight", 0.1, 1.0, 0.05
+	StaticText " "
+	Option "水平对齐",		"cl_scoreboardhorizalign", "ZA_HorizontalAlignment"
+	Option "垂直对齐",		"cl_scoreboardvertalign", "ZA_VerticalAlignment"
+	TextField "X 偏移",			"cl_scoreboardx"
+	TextField "Y 偏移",			"cl_scoreboardy"
+	StaticText " "
+	Option "使用自定义缩放",		"cl_usescoreboardscale", "YesNo"
+	Option "使用屏幕比例",		"cl_usescoreboardscale_screenratio", "YesNo", "cl_usescoreboardscale"
+	TextField "屏幕宽度",		"cl_scoreboardscreenwidth", "cl_usescoreboardscale"
+	TextField "屏幕高度",		"cl_scoreboardscreenheight", "cl_usescoreboardscale"
+
+	/* 
+	StaticText "Cooperative Options", 1
+	StaticText " "
+	Option "Enable Scoreboard",		"sb_cooperative_enable", "YesNo"
+	Option "Header Color",			"sb_cooperative_headingcolor", "TextColors"
+	Option "Your Player Color",		"sb_cooperative_yourplayercolor", "TextColors"
+	Option "Other Players' Color",	"sb_cooperative_otherplayercolor", "TextColors"
+	StaticText " "
+	StaticText " "
+	StaticText "Deathmatch Options", 1
+	StaticText " "
+	Option "Enable Scoreboard",		"sb_deathmatch_enable",	"YesNo"
+	Option "Header Color",			"sb_deathmatch_headingcolor", "TextColors"
+	Option "Your Player Color",		"sb_deathmatch_yourplayercolor", "TextColors"
+	Option "Other Players' Color",	"sb_deathmatch_otherplayercolor", "TextColors"
+	StaticText " "
+	StaticText " "
+	StaticText "Team Deathmatch Options", 1
+	StaticText " "
+	Option "Enable Scoreboard",		"sb_teamdeathmatch_enable", "YesNo"
+	Option "Header Color",			"sb_teamdeathmatch_headingcolor", "TextColors"
+	*/
+}
+
+/*=======================================
+ *
+ * Gameplay Options (dmflags) Menu
+ *
+ *=======================================*/
+ 
+OptionValue  SmartAim
+{
+	0.0, "关"
+	1.0, "开"
+	2.0, "从不打友军"
+	3.0, "仅怪物"
+}
+
+OptionValue  FallingDM
+{
+	0, "关"
+	1, "旧式"
+	2, "Hexen"
+	3, "Strife"
+}
+
+OptionValue  JumpCrouch
+{
+	0, "默认"
+	1, "关"
+	2, "开"
+}
+
+
+OptionMenu GameplayOptions
+{
+	Title 	"游戏性选项"
+	//Indent 222
+	// [AK] "teamplay" is a latch CVar in Zandronum.
+	// Option "Teamplay",				"teamplay",	"OnOff"
+	Slider	"队伍伤害系数",	"teamdamage", 0, 1, 0.05
+	StaticText " "
+	Option "智能自动瞄准",			"sv_smartaim", "SmartAim"
+	StaticText " "
+	Option "坠落伤害",		"sv_fallingdamage", "FallingDM"
+	Option "丢弃武器",			"sv_weapondrop", "YesNo"
+	Option "双倍弹药",			"sv_doubleammo", "YesNo"
+	Option "无限弹药",			"sv_infiniteammo", "YesNo"
+	Option "无限物品",	"sv_infiniteinventory", "YesNo"
+	Option "无怪物",			"sv_nomonsters", "YesNo"
+	Option "无需清怪即可离开",	"sv_killallmonsters", "YesNo"
+	// [TP] sv_killallmonsters_percentage
+	Slider "需击杀怪物百分比",	"sv_killallmonsters_percentage", 0, 100, 5
+	Option "怪物重生",		"sv_monsterrespawn", "YesNo"
+	Option "不重生",			"sv_norespawn", "YesNo"
+	Option "物品重生",			"sv_itemrespawn", "YesNo"
+	Option "大型道具重生",	"sv_respawnsuper", "YesNo"
+	Option "快速怪物",			"sv_fastmonsters", "YesNo"
+	Option "生命流失",			"sv_degeneration", "YesNo"
+	Option "允许自动瞄准",			"sv_noautoaim", "NoYes"
+	Option "允许自杀",			"sv_disallowsuicide", "NoYes"
+	Option "允许跳跃",			"sv_jump", "JumpCrouch"
+	Option "允许下蹲",			"sv_crouch", "JumpCrouch"
+	Option "允许自由视角",		"sv_nofreelook", "NoYes"
+	Option "允许调整视野",				"sv_nofov", "NoYes"
+	// [TP] Zandronum has this CVar under a different name
+	// Option "Allow BFG aiming",		"sv_nobfgaim", "NoYes"
+	Option "允许 BFG 瞄准",		"sv_bfgfreeaim", "YesNo"
+	Option "允许无延迟 BFG 弹道",	"sv_nounlaggedbfgtracers", "NoYes"
+	Option "允许自动地图",			"sv_noautomap", "NoYes"
+	Option "自动地图显示友军",		"sv_noautomapallies", "NoYes"
+	Option "允许观战",			"sv_disallowspying", "NoYes"
+	Option "追尾视角秘籍",		"sv_chasecam", "YesNo"
+	Option "切换武器检查弹药",	"sv_dontcheckammo", "NoYes"
+	Option "圣像死亡杀死其召唤物",	"sv_killbossmonst", "YesNo"
+	Option "终点扇区计入击杀率",	"sv_nocountendmonst", "NoYes"
+	// [TP] Zandronum dmflags
+	Option "允许识别玩家",	"sv_noidentifytarget", "NoYes"
+	Option "玩家不互相阻挡",		"sv_unblockplayers", "YesNo"
+	Option "友军不互相阻挡",		"sv_unblockallies", "YesNo"
+	Option "允许火箭跳",	"sv_norocketjumping", "NoYes"
+	Option "允许丢弃物品",	"sv_nodrop", "NoYes"
+	Option "按伤害计分",	"sv_awarddamageinsteadkills", "YesNo"
+	Option "强制 OpenGL 默认值",	"sv_forcegldefaults", "YesNo"
+	Option "强制半透明",	"sv_forcealpha", "YesNo"
+	Option "血液最大亮度",	"sv_maxbloodscalar", "YesNo"
+	Option "强制软件俯仰限制",	"sv_forcesoftwarepitchlimits", "YesNo"
+	Option "子弹穿过友军",	"sv_shootthroughallies", "YesNo"
+	Option "攻击推开友军",	"sv_dontpushallies", "NoYes"
+	Option "关卡间清空加入队列",	"sv_dontkeepjoinqueue", "YesNo"
+	Option "不覆盖玩家颜色",	"sv_dontoverrideplayercolors", "YesNo"
+	// [TP] --
+
+	StaticText " "
+	StaticText "死亡竞赛设置",1
+	Option "武器不消失",			"sv_weaponstay", "YesNo"
+	Option "允许能量道具",		"sv_noitems", "NoYes"
+	Option "允许生命值",			"sv_nohealth", "NoYes"
+	Option "允许护甲",			"sv_noarmor", "NoYes"
+	Option "最远点重生",		"sv_spawnfarthest", "YesNo"
+	Option "同一地图",				"sv_samelevel", "YesNo"
+	Option "强制重生",			"sv_forcerespawn", "YesNo"
+	// [TP] Force respawn time option
+	NumberField	"强制重生时间",	"sv_forcerespawntime", 0, 60, 1, "sv_forcerespawn"
+	// [AK] Added a respawn delay time option.
+	NumberField 	"重生延迟时间",		"sv_respawndelaytime", 1, 10, 1
+	Option "允许离开",			"sv_noexit", "NoYes"
+	Option "油桶重生",		"sv_barrelrespawn", "YesNo"
+	// [TP] Zandronum has this CVar under a different name
+	// Option "Respawn protection",	"sv_respawnprotect", "YesNo"
+	Option "重生保护",	"sv_norespawninvul", "NoYes"
+	Option "被杀则失去击杀",	"sv_losefrag", "YesNo"
+	Option "保留已得击杀",		"sv_keepfrags", "YesNo"
+	Option "禁止切换队伍",		"sv_noteamswitch", "YesNo"
+	// [TP/BB/EP] Zandronum deathmatch settings
+	Option "不生成符文 (DM)", "sv_norunes", "YesNo"
+	NumberField	"旗帜回归时间 (ST/CTF)", "sv_flagreturntime", 0, 60
+	Option "旗帜立即回归 (ST/CTF)", "sv_instantreturn", "YesNo"
+	Option "得分需持圣物 (ST)", "sv_requireskulltoscore", "YesNo"
+	Option "服务器分配队伍 (ST/CTF)", "sv_noteamselect", "YesNo"
+	Option "关卡间保留队伍", "sv_keepteams", "YesNo"
+	Option "应用 LMS 观战设置",	"sv_applylmsspectatorsettings", "YesNo"
+	Option "不隐藏敌方玩家数据",	"sv_donthidestats", "YesNo"
+	Option "奖章",				"sv_nomedals", "NoYes"
+	// [TP] --
+
+	StaticText " "
+	StaticText "合作设置",1
+	Option "生成多重武器", 	"sv_noweaponspawn", "NoYes"
+	// [TP] Zandronum uses different names for these CVars
+	/*
+	Option "Lose entire inventory",	"sv_cooploseinventory", "YesNo"
+	Option "Keep keys",				"sv_cooplosekeys", "NoYes"
+	Option "Keep weapons",			"sv_cooploseweapons", "NoYes"
+	Option "Keep armor",			"sv_cooplosearmor", "NoYes"
+	Option "Keep powerups",			"sv_cooplosepowerups", "NoYes"
+	Option "Keep ammo",				"sv_cooploseammo", "NoYes"
+	Option "Lose half ammo",		"sv_coophalveammo", "YesNo"
+	*/
+	Option "失去全部物品",	"sv_coop_loseinventory", "YesNo"
+	Option "保留钥匙",				"sv_coop_losekeys", "NoYes"
+	Option "保留武器",			"sv_coop_loseweapons", "NoYes"
+	Option "保留护甲",			"sv_coop_losearmor", "NoYes"
+	Option "保留能量道具",			"sv_coop_losepowerups", "NoYes"
+	Option "保留弹药",				"sv_coop_loseammo", "NoYes"
+	Option "失去一半弹药",		"sv_coop_halveammo", "YesNo"
+	Option "死亡处重生",		"sv_samespawnspot", "YesNo"
+	// [TP/BB/EP] Zandronum co-operative settings
+	Option "初始持霰弹枪",	"sv_shotgunstart", "YesNo"
+	Option "生成单人模式物体", "sv_coop_spactorspawn", "YesNo"
+	Option "共享钥匙",			"sv_sharekeys", "YesNo"
+	Option "生存模式死亡后重置地图",	"sv_survival_nomapresetondeath", "NoYes"
+	Option "死亡玩家可保留物品",	"sv_deadplayerscankeepinventory", "YesNo"
+	Option "允许合作信息",		"sv_nocoopinfo", "NoYes"
+	Option "允许关门",		"sv_nodoorclose", "NoYes"
+	// [TP] --
+	Class "GameplayMenu"
+}
+
+/*=======================================
+ *
+ * Compatibility Options Menu
+ *
+ *=======================================*/
+
+
+OptionValue CompatModes
+{
+	0, "默认"
+	1, "Doom"
+	2, "Doom（严格）"
+	3, "Boom"
+	6, "Boom（严格）"
+	5, "MBF"
+	4, "ZDoom 2.0.63"
+}
+
+OptionMenu "CompatibilityOptions"
+{
+	Title "兼容性选项"
+	Option "兼容模式",						"compatmode", "CompatModes", "", 1
+
+	// [JDM] Separated ZDoom and Zandronum compatibility options
+	StaticText " "
+	StaticText "原版/Boom 兼容",1
+	Option "像 Doom 一样取最短纹理",			"compat_SHORTTEX", "YesNo"
+	Option "使用有缺陷的楼梯构建",				"compat_stairs", "YesNo"
+	Option "像 Doom 一样取相邻亮度",			"compat_LIGHT", "YesNo"
+	Option "限制痛苦元素的迷失灵魂",			"compat_LIMITPAIN", "YesNo"
+	Option "他人听不到你的拾取",		"compat_SILENTPICKUP", "YesNo"
+	Option "物体高度无限",				"compat_nopassover", "YesNo"
+	Option "启用贴墙滑行",						"compat_WALLRUN", "YesNo"
+	Option "掉落物生成在地面",				"compat_NOTOSSDROPS", "YesNo"
+	Option "所有特殊线可阻挡 <use>",			"compat_USEBLOCKING", "YesNo"
+	Option "禁用 BOOM 门灯光效果",			"compat_NODOORLIGHT", "YesNo"
+	Option "Raven 滚动使用原速",		"compat_RAVENSCROLL", "YesNo"
+	Option "使用原版声源目标处理",		"compat_SOUNDTARGET", "YesNo"
+	Option "DEH 生命设置同 Doom2.exe",		"compat_DEHHEALTH", "YesNo"
+	Option "自引用扇区不阻挡射击",		"compat_TRACE", "YesNo"
+	Option "怪物在落差处卡住",			"compat_DROPOFF", "YesNo"
+	Option "怪物无法越过落差",			"compat_CROSSDROPOFF", "YesNo"
+	Option "怪物能看见隐形玩家",			"compat_INVISIBILITY", "YesNo"
+	Option "Boom 滚动为叠加式",				"compat_BOOMSCROLL", "YesNo"
+	Option "瞬移地面不静音",		"compat_silentinstantfloors", "YesNo"
+	Option "扇区声音以中心为源",		"compat_SECTORSOUNDS", "YesNo"
+	Option "用 Doom 高度判定弹道",		"compat_MISSILECLIP", "YesNo"
+	Option "任意 BOSS 死亡触发关卡特殊",		"compat_ANYBOSSDEATH", "YesNo"
+	Option "水中无牛头怪地面火焰",			"compat_MINOTAUR", "YesNo"
+	Option "DEH 模组用原版 A_Mushroom 速度",		"compat_MUSHROOM", "YesNo"
+	Option "怪物移动受效果影响",	"compat_MBFMONSTERMOVE", "YesNo"
+	Option "被压碎怪物可复活",		"compat_CORPSEGIBS", "YesNo"
+	Option "友方怪物不受阻挡",			"compat_NOBLOCKFRIENDS", "YesNo"
+	Option "反转精灵排序",						"compat_SPRITESORT", "YesNo"
+	Option "用 Doom 代码判定即时命中",			"compat_HITSCAN", "YesNo"
+	Option "削弱声音以模拟无声 BFG",		"compat_soundslots", "YesNo"
+	Option "像 Hexen 一样绘制多边形物体",				"compat_POLYOBJ", "YesNo"
+	Option "忽略遮罩中纹理 Y 偏移",	"compat_MASKEDMIDTEX", "YesNo"
+	Option "无法正东西南北移动",				"compat_badangles", "YesNo"
+	Option "使用 Doom 地面移动行为",			"compat_floormove", "YesNo"
+	// [BB] Out of order ZDoom backport.
+	Option "非阻挡线可被推动",			"compat_pushwindow", "YesNo"
+
+	// [TP] Zandronum compatibility settings
+	StaticText " "
+	StaticText "旧版 Zan/ST/ZDoom 兼容",1
+	Option "限制空中移动",						"compat_limited_airmovement", "YesNo"
+	Option "物品拾取同原版",					"compat_plasmabump", "YesNo"
+	Option "立即重生",							"compat_instantrespawn", "YesNo"
+	Option "无嘲讽",									"compat_disabletaunts", "YesNo"
+	Option "原版声音曲线",						"compat_originalsoundcurve", "YesNo"
+	Option "使用旧版中场画面/音乐",		"compat_oldintermission", "YesNo"
+	Option "无潜行怪物",						"compat_disablestealthmonsters", "YesNo"
+	Option "溅射伤害高度无限",			"compat_oldradiusdmg", "YesNo"
+	Option "无准星",								"compat_nocrosshair", "YesNo"
+	Option "拾取时总是切换武器",			"compat_oldweaponswitch", "YesNo"
+	Option "NET 脚本在客户端运行",				"compat_netscriptsareclientside", "YesNo"
+	Option "客户端发送完整按键信息",				"compat_clientssendfullbuttoninfo", "YesNo"
+	Option "禁止 'land' 控制台命令",			"compat_noland", "YesNo"
+	Option "使用旧版伪随机数",					"compat_oldrandom", "YesNo"
+	Option "球体如 Skulltag 般漂浮",			"compat_nogravity_spheres", "YesNo"
+	Option "断线后恢复玩家脚本",	"compat_dont_stop_player_scripts_on_disconnect", "YesNo"
+	Option "爆炸推力同旧版 ZDoom",	"compat_explosionthrust", "YesNo"
+	Option "掉落物穿过桥梁",		"compat_bridgedrops", "YesNo"
+	Option "垂直移动同旧版 ZDoom",	"compat_oldzdoomzmovement", "YesNo"
+	Option "武器须完全降下",				"compat_fullweaponlower", "YesNo"
+	Option "自动瞄准存在垂直盲区",			"compat_autoaim", "YesNo"
+	Option "朝西出生无声音",				"compat_silentwestspawns", "YesNo"
+	Option "使用旧版 Skulltag 跳跃",			"compat_skulltagjumping", "YesNo"
+	Option "地图重置时重置全局 ACS 变量",		"compat_resetglobalvarsonmapreset", "YesNo"
+	Option "无击杀信息",								"compat_noobituaries", "YesNo"
+	
+	Class "CompatibilityMenu"
+}
+
+/*=======================================
+ *
+ * Sound Options Menu
+ *
+ *=======================================*/
+ 
+OptionValue SampleRates
+{
+	0,		"默认"
+	4000,	"4000 Hz"
+	8000,	"8000 Hz"
+	11025,	"11025 Hz"
+	22050,	"22050 Hz"
+	32000,	"32000 Hz"
+	44100,	"44100 Hz"
+	48000,	"48000 Hz"
+}
+
+
+OptionValue BufferSizes
+{
+	   0, "默认"
+	  64, "64 采样"
+	 128, "128 采样"
+	 256, "256 采样"
+	 512, "512 采样"
+	1024, "1024 采样"
+	2048, "2048 采样"
+	4096, "4096 采样"
+}
+
+
+OptionValue BufferCounts
+{
+	   0, "默认"
+	   2, "2"
+	   3, "3"
+	   4, "4"
+	   5, "5"
+	   6, "6"
+	   7, "7"
+	   8, "8"
+	   9, "9"
+	  10, "10"
+	  11, "11"
+	  12, "12"
+}
+
+
+OptionString SoundOutputsWindows
+{
+	"Default",		"默认"
+	"DirectSound",	"DirectSound"
+	"WASAPI",		"Vista WASAPI"
+	"ASIO",			"ASIO"
+	"WaveOut",		"WaveOut"
+	// [AK] OpenAL was removed in the FMOD version used in Zandronum 3.1 and over.
+	// "OpenAL",		"OpenAL (very beta)"
+	"No sound",		"无声音"
+}
+
+
+OptionString SoundOutputsUnix
+{
+	"Default",		"默认"
+	"OSS",			"OSS"
+	"ALSA",			"ALSA"
+	"SDL",			"SDL"
+	"ESD",			"ESD"
+	"PulseAudio",	"PulseAudio"
+	"No sound",		"无声音"
+}
+
+OptionString SoundOutputsMac
+{
+	"Sound Manager",	"Sound Manager"
+	"Core Audio",		"Core Audio"
+	"No sound",			"无声音"
+}
+
+OptionString OutputFormats
+{
+	"PCM-8",		"8 位"
+	"PCM-16",		"16 位"
+	"PCM-24",		"24 位"
+	"PCM-32",		"32 位"
+	"PCM-Float",	"32 位浮点"
+}
+
+
+OptionString SpeakerModes
+{
+	"Auto",		"自动"
+	"Mono",		"单声道"
+	"Stereo",	"立体声"
+	"Prologic",	"杜比 Prologic 解码"
+	"Quad",		"四声道"
+	"Surround",	"5 音箱"
+	"5.1",		"5.1 音箱"
+	"7.1",		"7.1 音箱"
+}
+
+
+OptionString Resamplers
+{
+	"NoInterp",		"无插值"
+	"Linear",		"线性"
+	"Cubic",		"三次"
+	"Spline",		"样条"
+}
+
+OptionValue MidiDevices
+{
+	// filled in by the sound code
+}
+
+OptionMenu SoundOptions
+{
+	Title "声音选项"
+	Slider "音效音量",		"snd_sfxvolume", 0, 1, 0.05
+	Slider "菜单音量",		"snd_menuvolume", 0, 1, 0.05
+	Slider "音乐音量",		"snd_musicvolume", 0, 1, 0.05
+	Slider "播报音量",	"snd_announcervolume", 0, 1, 0.05 // [TP]
+	Option "播报员",			"cl_announcer", "ZA_Announcers" // [TP]
+	Option "MIDI 设备",		"snd_mididevice", "MidiDevices"
+	StaticText " "
+	Option "水下混响",	"snd_waterreverb", "OnOff"
+	Slider "水下低通截止",	"snd_waterlp", 0, 2000, 50, 0
+	Option "随机音高",	"snd_pitched", "OnOff"
+	Slider "声音通道",	"snd_channels", 8, 256, 8, 0
+	Option "播放连接音效", "cl_connectsound", "YesNo" // [TP]
+	Option "多个播报音效", "cl_allowmultipleannouncersounds", "YesNo" // [TP]
+	Option "锁定音乐",		"snd_lockmusic", "YesNo" // [AK]
+	StaticText " "
+	Command "重启声音系统",	"snd_reset"
+	StaticText " "
+	IfOption(Windows)
+	{
+		Option "输出系统",		"snd_output", "SoundOutputsWindows"
+	}
+	IfOption(Unix)
+	{
+		Option "输出系统",		"snd_output", "SoundOutputsUnix"
+	}
+	IfOption(Mac)
+	{
+		Option "输出系统",		"snd_output", "SoundOutputsMac"
+	}
+	Option "输出格式",		"snd_output_format", "OutputFormats"
+	Option "扬声器模式",		"snd_speakermode", "SpeakerModes"
+	Option "重采样器",			"snd_resampler", "Resamplers"
+	Option "HRTF 滤波",		"snd_hrtf", "OnOff"
+
+	StaticText " "
+	Submenu "高级选项",			"AdvSoundOptions"
+	Submenu "模块播放器选项",	"ModReplayerOptions"
+	Submenu "语音聊天选项",		"ZA_VoiceChatOptions" // [AK]
+}
+
+/*=======================================
+ *
+ * Advanced Sound Options Menu
+ *
+ *=======================================*/
+
+OptionValue GusMemory
+{
+	0, "无限制"
+	1, "256K"
+	2, "512K"
+	3, "768K"
+	4, "1024K"
+}
+
+OptionValue OplCores
+{
+	0, "MAME OPL2"
+	1, "DOSBox OPL3"
+	2, "Java OPL3"
+}
+
+OptionMenu AdvSoundOptions
+{
+	Title "高级声音选项"
+	Option "采样率",			"snd_samplerate", "SampleRates"
+	Option "缓冲区大小",			"snd_buffersize", "BufferSizes"
+	Option "缓冲区数量",			"snd_buffercount", "BufferCounts"
+	StaticText " "
+	StaticText "OPL 合成",	1
+	Slider "模拟 OPL 芯片数", "opl_numchips", 1, 8, 1, 0
+	Option "完整 MIDI 立体声定位", "opl_fullpan", "OnOff"
+	Option "OPL 模拟核心", "opl_core", "OplCores"
+	StaticText " "
+	StaticText "GUS 模拟",	1
+	Slider "MIDI 声道数",	"midi_voices", 16, 256, 4, 0
+	Option "模拟 TiMidity", "midi_timiditylike", "OnOff"
+	Option "读取 DMXGUS 块", "midi_dmxgus", "OnOff"
+	Option "GUS 内存大小", "gus_memsize", "GusMemory"
+}
+
+/*=======================================
+ *
+ * Module Replayer Options Menu
+ *
+ *=======================================*/
+
+OptionValue ModReplayers
+{
+	0.0, "FMOD"
+	1.0, "foo_dumb"
+}
+
+
+OptionValue ModInterpolations
+{
+	0.0, "无"
+	1.0, "线性"
+	2.0, "三次"
+}
+
+
+OptionValue ModVolumeRamps
+{
+	0.0, "无"
+	1.0, "对数"
+	2.0, "线性"
+	3.0, "XM=线性，其余无"
+	4.0, "XM=线性，其余对数"
+}
+
+
+OptionMenu ModReplayerOptions
+{
+	Title "模块播放器选项"
+	Option "播放器引擎",		"mod_dumb", "ModReplayers"
+	StaticText " "
+	Option "采样率",			"mod_samplerate", "SampleRates", "mod_dumb"
+	Option "插值",			"mod_interp", "ModInterpolations", "mod_dumb"
+	Option "音量渐变",		"mod_volramp", "ModVolumeRamps", "mod_dumb"
+	StaticText " "
+	Option "Chip-o-matic",			"mod_autochip", "OnOff", "mod_dumb"
+	// TODO if the menu system is ever rewritten: Provide a decent
+	// mechanism to edit the chip-o-matic settings like you can with
+	// the foo_dumb preferences in foobar2000.
+}
+
+/*=======================================
+ *
+ * Video mode menu
+ *
+ *=======================================*/
+
+OptionValue ForceRatios
+{
+	0.0, "关"
+	3.0, "4:3"
+	1.0, "16:9"
+	5.0, "17:10"
+	2.0, "16:10"
+	4.0, "5:4"
+	6.0, "21:9"
+}
+OptionValue Ratios
+{
+	0.0, "4:3"
+	1.0, "16:9"
+	2.0, "16:10"
+	3.0, "17:10"
+	6.0, "21:9"
+	 -1, "全部"
+}
+OptionValue RatiosTFT
+{
+	0.0, "4:3"
+	4.0, "5:4"
+	1.0, "16:9"
+	2.0, "16:10"
+	3.0, "17:10"
+	6.0, "21:9"
+	 -1, "全部"
+}
+
+// [BB]
+OptionValue Renderers
+{
+	0.0, "软件"
+	1.0, "OpenGL"
+}
+
+OptionMenu VideoModeMenu
+{
+	Title "显示模式"
+	
+	Option "全屏",			"fullscreen", "YesNo"
+	Option "宽高比",			"menu_screenratios", "Ratios"
+	// [BB]
+	Option "渲染器",			"vid_renderer", "Renderers"
+	Option "强制宽高比",	"vid_aspect", "ForceRatios"
+	Option "启用 5:4 宽高比","vid_tft", "YesNo"
+	StaticText " "
+	ScreenResolution "res_0"
+	ScreenResolution "res_1"
+	ScreenResolution "res_2"
+	ScreenResolution "res_3"
+	ScreenResolution "res_4"
+	ScreenResolution "res_5"
+	ScreenResolution "res_6"
+	ScreenResolution "res_7"
+	ScreenResolution "res_8"
+	ScreenResolution "res_9"
+	StaticTextSwitchable "按 ENTER 设定模式", "", "VMEnterText"
+	StaticText " "
+	StaticTextSwitchable "按 T 测试模式 5 秒", "请等待 5 秒……", "VMTestText"
+	class VideoModeMenu
+}
+

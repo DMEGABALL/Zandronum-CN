@@ -1,0 +1,3591 @@
+diff --git a/.gitignore b/.gitignore
+index 3fd3106..9529b5d 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -9,4 +9,17 @@
+ *.lib
+ *.dll
+ *.exe
+-/src/gitinfo.h
++
++# [CN] 本分支没有 updaterevision 生成步骤，gitinfo.h 直接纳入版本库
++
++# [CN] sqlite 源码由 CMake 在配置阶段下载/生成，不进版本库
++/sqlite/sqlite3.c
++/sqlite/sqlite3.h
++/sqlite/sqlite3ext.h
++/sqlite/sqlite-*.tar.gz
++/sqlite/sqlite-autoconf-*.tar.gz
++
++# [CN] 构建期生成物
++/protocolspec/generator/__pycache__/
++/src/network/servercommands.cpp
++/src/network/servercommands.h
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5e86bbb..924bc1c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -115,7 +115,12 @@ if( MSVC )
+ 	# Function-level linking
+ 	# Disable run-time type information
+ 	# Set floating point model to fast or the GL render will suffer for it.
+-	set( ALL_C_FLAGS "/GF /Gy /GR- /fp:fast" )
++	# [CN] 上游源码混用 CP-1252/UTF-8，且中文 Windows 的默认代码页是 936。
++	# 936 下 MSVC 会把 CP-1252 里的 0x80..0xFF 当作双字节字符的引导字节，
++	# 导致注释吞掉下一行代码（例如 a_bridge.cpp 的 “180°”）。显式指定
++	# 源/执行字符集与官方英文 Windows 构建保持一致；本项目新增的 UTF-8
++	# 文件再用 /utf-8 单独覆盖（见 src/CMakeLists.txt）。
++	set( ALL_C_FLAGS "/GF /Gy /GR- /fp:fast /source-charset:windows-1252 /execution-charset:windows-1252" )
+ 	
+ 	if( CMAKE_SIZEOF_VOID_P MATCHES "4")
+ 		# SSE2 option (mostly to switch it off in VC2012 and later where it's the default
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 2affde7..05c39d9 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -288,6 +288,15 @@ else( WIN32 )
+ 	endif( NO_GL )
+ endif( WIN32 )
+ 
++# [CN] 上游只在非 Windows 分支里把 NO_SOUND/NO_GL 变成宏，导致 Windows 下
++# 关闭声音后仍然会去包含 fmod.hpp。这里补一份，两种平台都生效。
++if( NO_SOUND )
++	add_definitions( -DNO_SOUND=1 )
++endif( NO_SOUND )
++if( NO_GL )
++	add_definitions( -DNO_GL=1 )
++endif( NO_GL )
++
+ if( X64 )
+ 	set( NO_ASM ON )
+ endif( X64 )
+@@ -1074,6 +1083,11 @@ set( NOT_COMPILED_SOURCE_FILES
+ # if it doesn't exist yet.
+ set_source_files_properties( ${CMAKE_CURRENT_SOURCE_DIR}/network/servercommands.cpp PROPERTIES GENERATED TRUE )
+ 
++# [CN] 字符集说明：上游源码是 CP-1252，中文 Windows 默认代码页 936 会误解析，
++# 因此构建时统一指定 /source-charset:windows-1252（见根 CMakeLists.txt）。
++# 本项目新增的含中文注释的文件改存为“UTF-8 with BOM”，MSVC 会按 BOM 处理，
++# 不需要也不允许再叠加 /utf-8（D8016）。
++
+ add_executable( zdoom WIN32
+ 	${HEADER_FILES}
+ 	${NOT_COMPILED_SOURCE_FILES}
+@@ -1265,10 +1279,12 @@ add_executable( zdoom WIN32
+ 	teaminfo.cpp
+ 	tempfiles.cpp
+ 	unlagged.cpp #ST
++	utf8_util.cpp # [CN]
+ 	v_blend.cpp
+ 	v_collection.cpp
+ 	v_draw.cpp
+ 	v_font.cpp
++	v_glyphfont.cpp # [CN]
+ 	v_palette.cpp
+ 	v_pfx.cpp
+ 	v_text.cpp
+diff --git a/src/c_console.cpp b/src/c_console.cpp
+index aa5875d..8026982 100644
+--- a/src/c_console.cpp
++++ b/src/c_console.cpp
+@@ -66,6 +66,8 @@
+ #include "g_level.h"
+ #include "d_event.h"
+ #include "d_player.h"
++// [CN] UTF-8 decoding (console wrapping measures width per code point)
++#include "utf8_util.h"
+ // [BC] New #includes.
+ #include "chat.h"
+ #include "cl_demo.h"
+@@ -157,6 +159,8 @@ static GameAtExit *ExitCmdList;
+ #define SCROLLNO 0
+ 
+ EXTERN_CVAR (Bool, show_messages)
++// [CN] Legacy integer scaling for chat/notifications (0 = engine scaling).
++EXTERN_CVAR (Int, cl_cnchatscale)
+ 
+ static unsigned int TickerAt, TickerMax;
+ static bool TickerPercent;
+@@ -445,14 +449,19 @@ void C_InitConsole (int width, int height, bool ingame)
+ 	int cwidth, cheight;
+ 
+ 	vidactive = ingame;
++	// [CN] Console text is drawn at an integer scale, so a physical row holds
++	// fewer characters / rows than the raw font sizes suggest. 0 means the
++	// engine's original 1:1 console.
++	const int textScale = C_GetConsoleTextScale (height);
++	const int textMul = (textScale > 0) ? textScale : 1;
+ 	if (ConFont != NULL)
+ 	{
+-		cwidth = ConFont->GetCharWidth ('M');
+-		cheight = ConFont->GetHeight();
++		cwidth = ConFont->GetCharWidth ('M') * textMul;
++		cheight = ConFont->GetHeight() * textMul;
+ 	}
+ 	else
+ 	{
+-		cwidth = cheight = 8;
++		cwidth = cheight = 8 * textMul;
+ 	}
+ 	ConCols = (width - LEFTMARGIN - RIGHTMARGIN) / cwidth;
+ 	PhysRows = height / cheight;
+@@ -697,7 +706,10 @@ void C_AddNotifyString (int printlevel, const char *source)
+ 	}
+ 
+ 	// [BC] If text scaling is enabled, allow users to specify a virtual screen width/height.
+-	if ( con_scaletext )
++	// [CN] The optional legacy scaling measures line widths in its own pixel scale.
++	if (cl_cnchatscale)
++		width = DisplayWidth / C_GetSmallTextScale ();
++	else if ( con_scaletext )
+ 		width = con_virtualwidth;
+ 	else
+ 		width = DisplayWidth;
+@@ -944,7 +956,15 @@ void AddToConsole (int printlevel, const char *text)
+ 				}
+ 				continue;
+ 			}
+-			int w = ConFont->GetCharWidth (*work_p);
++			// [CN] Measure per code point: a multi-byte UTF-8 character must
++			// advance as a whole, otherwise wrapping splits it in the middle.
++			unsigned int cp = 0;
++			int clen = UTF8_Decode (work_p, &cp);
++			if (clen <= 0)
++			{
++				break;
++			}
++			int w = ConFont->GetCharWidth ((int)cp);
+ 			// [AK] Also take into account the width of the timestamp string, if there is one.
+ 			if (*work_p == '\n' || x + w + (timestamp.IsNotEmpty() ? ConFont->StringWidth(timestamp) : 0) > maxwidth)
+ 			{
+@@ -981,7 +1001,7 @@ void AddToConsole (int printlevel, const char *text)
+ 			else
+ 			{
+ 				x += w;
+-				work_p++;
++				work_p += clen;
+ 			}
+ 		}
+ 
+@@ -1315,14 +1335,12 @@ static void C_DrawNotifyText ()
+ 	skip = 0;
+ 	canskip = true;
+ 
+-	lineadv = SmallFont->GetHeight ();
+-	// [BC] We no longer need to scale lineadv since we specify virtual screen coordinates.
+-/*
+-	if (con_scaletext == 1)
+-	{
+-		lineadv *= CleanYfac;
+-	}
+-*/
++	// [CN] Optional legacy integer scale for chat/message text.
++	const int notifyScale = cl_cnchatscale ? C_GetSmallTextScale () : 1;
++	// [CN] CJK glyphs are lifted by ~1/8 em inside their cell, so the first
++	// line drawn at y = 0 would lose its top strokes. Start slightly lower.
++	line += (SmallFont->GetHeight () * 2 + 7) / 15 * notifyScale;
++	lineadv = SmallFont->GetHeight () * notifyScale;
+ 
+ 	BorderTopRefresh = screen->GetPageCount ();
+ 
+@@ -1354,16 +1372,35 @@ static void C_DrawNotifyText ()
+ 				color = PrintColors[NotifyStrings[i].PrintLevel];
+ 
+ 			// [BC] If we want scaling, handle that here.
+-			if (!center)
+-				screen->DrawText (SmallFont, color, 0, line, NotifyStrings[i].Text,
+-					DTA_UseVirtualScreen, g_bScale, // [BB]
+-					DTA_Alpha, alpha, TAG_DONE);
++			if (cl_cnchatscale)
++			{
++				// [CN] Legacy integer scaling, independent of con_scaletext.
++				if (!center)
++					screen->DrawText (SmallFont, color, 0, line, NotifyStrings[i].Text,
++						DTA_UseVirtualScreen, false,
++						DTA_FontScale, notifyScale,
++						DTA_Alpha, alpha, TAG_DONE);
++				else
++					screen->DrawText (SmallFont, color, ( screen->GetWidth( ) -
++						SmallFont->StringWidth (NotifyStrings[i].Text) * notifyScale)/2,
++						line, NotifyStrings[i].Text,
++						DTA_UseVirtualScreen, false,
++						DTA_FontScale, notifyScale,
++						DTA_Alpha, alpha, TAG_DONE);
++			}
+ 			else
+-				screen->DrawText (SmallFont, color, ( HUD_GetWidth( ) -
+-					SmallFont->StringWidth (NotifyStrings[i].Text))/2,
+-					line, NotifyStrings[i].Text,
+-					DTA_UseVirtualScreen, g_bScale, // [BB]
+-					DTA_Alpha, alpha, TAG_DONE);
++			{
++				if (!center)
++					screen->DrawText (SmallFont, color, 0, line, NotifyStrings[i].Text,
++						DTA_UseVirtualScreen, g_bScale, // [BB]
++						DTA_Alpha, alpha, TAG_DONE);
++				else
++					screen->DrawText (SmallFont, color, ( HUD_GetWidth( ) -
++						SmallFont->StringWidth (NotifyStrings[i].Text))/2,
++						line, NotifyStrings[i].Text,
++						DTA_UseVirtualScreen, g_bScale, // [BB]
++						DTA_Alpha, alpha, TAG_DONE);
++			}
+ 
+ 			line += lineadv;
+ 			canskip = false;
+@@ -1426,15 +1463,19 @@ void C_DrawConsole (bool hw2d)
+ 	}
+ 
+ 	left = LEFTMARGIN;
+-	lines = (ConBottom-ConFont->GetHeight()*2)/ConFont->GetHeight();
+-	if (-ConFont->GetHeight() + lines*ConFont->GetHeight() > ConBottom - ConFont->GetHeight()*7/2)
+-	{
+-		offset = -ConFont->GetHeight()/2;
++	// [CN] Console text is drawn at an integer scale so CJK glyphs are legible.
++	const int conScale = C_GetConsoleTextScale ();
++	const int conMul = (conScale > 0) ? conScale : 1;
++	const int conLineH = ConFont->GetHeight () * conMul;
++	lines = (ConBottom-conLineH*2)/conLineH;
++	if (-conLineH + lines*conLineH > ConBottom - conLineH*7/2)
++	{
++		offset = -conLineH/2;
+ 		lines--;
+ 	}
+ 	else
+ 	{
+-		offset = -ConFont->GetHeight();
++		offset = -conLineH;
+ 	}
+ 
+ 	if ((ConBottom < oldbottom) &&
+@@ -1554,7 +1595,7 @@ void C_DrawConsole (bool hw2d)
+ 
+ 	if (lines > 0)
+ 	{
+-		int bottomline = ConBottom - ConFont->GetHeight()*2 - 4;
++		int bottomline = ConBottom - conLineH*2 - 4;
+ 		int pos = (InsertLine - 1) & LINEMASK;
+ 		int i;
+ 
+@@ -1582,15 +1623,15 @@ void C_DrawConsole (bool hw2d)
+ 				int lineoffset = LEFTMARGIN;
+ 				if (TimeStamps[pos].IsNotEmpty())
+ 				{
+-					screen->DrawText (ConFont, CR_TAN, lineoffset, offset + lines * ConFont->GetHeight(),
+-						TimeStamps[pos], TAG_DONE);
++					screen->DrawText (ConFont, CR_TAN, lineoffset, offset + lines * conLineH,
++						TimeStamps[pos], DTA_FontScale, conScale, TAG_DONE);
+ 
+-					lineoffset += ConFont->StringWidth(TimeStamps[pos]);
++					lineoffset += ConFont->StringWidth(TimeStamps[pos]) * conMul;
+ 				}
+ 
+ 				// [AK] Offset the rest of the line by on the width of the timestamp.
+-				screen->DrawText (ConFont, CR_TAN, lineoffset, offset + lines * ConFont->GetHeight(),
+-					Lines[pos], TAG_DONE);
++				screen->DrawText (ConFont, CR_TAN, lineoffset, offset + lines * conLineH,
++					Lines[pos], DTA_FontScale, conScale, TAG_DONE);
+ 			}
+ 			lines--;
+ 		} while (pos != TopLine && lines > 0);
+@@ -1608,21 +1649,25 @@ void C_DrawConsole (bool hw2d)
+ 				FString command((char *)&CmdLine[2+CmdLine[259]]);
+ 				int cursorpos = CmdLine[1] - CmdLine[259];
+ 
+-				screen->DrawChar (ConFont, CR_ORANGE, left, bottomline, '\x1c', TAG_DONE);
+-				screen->DrawText (ConFont, CR_ORANGE, left + ConFont->GetCharWidth(0x1c), bottomline,
+-					command, TAG_DONE);
++				screen->DrawChar (ConFont, CR_ORANGE, left, bottomline, '\x1c', DTA_FontScale, conScale, TAG_DONE);
++				screen->DrawText (ConFont, CR_ORANGE, left + ConFont->GetCharWidth(0x1c) * conMul, bottomline,
++					command, DTA_FontScale, conScale, TAG_DONE);
+ 
+ 				if (cursoron)
+ 				{
+-					screen->DrawChar (ConFont, CR_YELLOW, left + ConFont->GetCharWidth(0x1c) + cursorpos * ConFont->GetCharWidth(0xb),
+-						bottomline, '\xb', TAG_DONE);
++					// [CN] Place the cursor using the real pixel width of the visible byte prefix,
++					// otherwise it lands inside a multi-byte character while typing CJK.
++					FString prefix;
++					prefix.AppendCStrPart (command, cursorpos);
++					screen->DrawChar (ConFont, CR_YELLOW, left + (ConFont->GetCharWidth(0x1c) + ConFont->StringWidth(prefix)) * conMul,
++						bottomline, '\xb', DTA_FontScale, conScale, TAG_DONE);
+ 				}
+ 			}
+-			if (RowAdjust && ConBottom >= ConFont->GetHeight()*7/2)
++			if (RowAdjust && ConBottom >= conLineH*7/2)
+ 			{
+ 				// Indicate that the view has been scrolled up (10)
+ 				// and if we can scroll no further (12)
+-				screen->DrawChar (ConFont, CR_GREEN, 0, bottomline, pos == TopLine ? 12 : 10, TAG_DONE);
++				screen->DrawChar (ConFont, CR_GREEN, 0, bottomline, pos == TopLine ? 12 : 10, DTA_FontScale, conScale, TAG_DONE);
+ 			}
+ 		}
+ 	}
+@@ -1715,6 +1760,7 @@ void C_HideConsole ()
+ 	}
+ }
+ 
++
+ static void makestartposgood ()
+ {
+ 	if ( NETWORK_GetState( ) == NETSTATE_SERVER )
+@@ -1752,6 +1798,13 @@ static bool C_HandleKey (event_t *ev, BYTE *buffer, int len)
+ 	int i;
+ 	int data1 = ev->data1;
+ 
++	// [CN] A cursor beyond the end (from an older build's offset bug) would
++	// make the backspace length underflow and corrupt the line for good.
++	if (buffer[1] > buffer[0])
++	{
++		buffer[1] = buffer[0];
++	}
++
+ 	switch (ev->subtype)
+ 	{
+ 	default:
+@@ -1884,7 +1937,8 @@ static bool C_HandleKey (event_t *ev, BYTE *buffer, int len)
+ 			// Move cursor left one character
+ 			if (buffer[1])
+ 			{
+-				buffer[1]--;
++				// [CN] Move by whole code points, never stop inside a sequence
++				buffer[1] = (BYTE)UTF8_PrevPos ((const char *)&buffer[2], buffer[1]);
+ 				makestartposgood ();
+ 			}
+ 			break;
+@@ -1893,7 +1947,16 @@ static bool C_HandleKey (event_t *ev, BYTE *buffer, int len)
+ 			// Move cursor right one character
+ 			if (buffer[1] < buffer[0])
+ 			{
+-				buffer[1]++;
++				int n = UTF8_CharLen ((const char *)&buffer[2 + buffer[1]]);
++				if (n < 1)
++				{
++					n = 1;
++				}
++				buffer[1] += n;
++				if (buffer[1] > buffer[0])
++				{
++					buffer[1] = buffer[0];
++				}
+ 				makestartposgood ();
+ 			}
+ 			break;
+@@ -1902,18 +1965,29 @@ static bool C_HandleKey (event_t *ev, BYTE *buffer, int len)
+ 			// Erase character to left of cursor
+ 			if (buffer[0] && buffer[1])
+ 			{
+-				char *c, *e;
++				// [CN] Delete one whole code point
++				int prev = UTF8_PrevPos ((const char *)&buffer[2], buffer[1]);
++				int n = buffer[1] - prev;
++				if (n < 1)
++				{
++					n = 1;
++				}
+ 
+-				e = (char *)&buffer[buffer[0] + 2];
+-				c = (char *)&buffer[buffer[1] + 2];
++				// Start at the cursor: the bytes from the cursor (including the
++				// terminator) move left by n. Starting n bytes earlier shifted
++				// the wrong range and deleted the character before the last one.
++				char *c = (char *)&buffer[buffer[1] + 2];
++				char *e = (char *)&buffer[buffer[0] + 2];
++
++				for (; c <= e; c++)
++					*(c - n) = *c;
+ 
+-				for (; c < e; c++)
+-					*(c - 1) = *c;
+-				
+-				buffer[0]--;
+-				buffer[1]--;
+-				if (buffer[len+4])
+-					buffer[len+4]--;
++				buffer[0] -= n;
++				buffer[1] -= n;
++				if (buffer[len+4] >= n)
++					buffer[len+4] -= n;
++				else
++					buffer[len+4] = 0;
+ 				makestartposgood ();
+ 			}
+ 			TabbedLast = false;
+@@ -1924,15 +1998,24 @@ static bool C_HandleKey (event_t *ev, BYTE *buffer, int len)
+ 			// Erase character under cursor
+ 			if (buffer[1] < buffer[0])
+ 			{
+-				char *c, *e;
++				// [CN] Delete one whole code point
++				int n = UTF8_CharLen ((const char *)&buffer[2 + buffer[1]]);
++				if (n < 1)
++				{
++					n = 1;
++				}
++				if (buffer[1] + n > buffer[0])
++				{
++					n = buffer[0] - buffer[1];
++				}
+ 
+-				e = (char *)&buffer[buffer[0] + 2];
+-				c = (char *)&buffer[buffer[1] + 3];
++				char *c = (char *)&buffer[buffer[1] + 2 + n];
++				char *e = (char *)&buffer[buffer[0] + 2];
+ 
+-				for (; c < e; c++)
+-					*(c - 1) = *c;
++				for (; c <= e; c++)
++					*(c - n) = *c;
+ 
+-				buffer[0]--;
++				buffer[0] -= n;
+ 				makestartposgood ();
+ 			}
+ 			TabbedLast = false;
+@@ -2692,3 +2775,57 @@ void C_UpdateVirtualScreen()
+ 	// [AK] The screen size changed, refresh the HUD just in case.
+ 	HUD_ShouldRefreshBeforeRendering( );
+ }
++
++//==========================================================================
++//
++// [CN] C_GetConsoleTextScale
++//
++// The console is drawn at an explicit integer scale chosen by the user
++// (cl_cnconscale = 0 keeps the engine's original 1:1 console, 1..4 map to
++// 8/16/24/32px). Unlike the old automatic version this does not depend on the
++// screen height, so the menu scale and the console scale are independent.
++//
++//==========================================================================
++
++// [CN] Explicit console text scale (0..4).
++EXTERN_CVAR (Int, cl_cnconscale)
++// [CN] 0 = engine scaling, 1 = legacy integer scaling for chat/notifications.
++EXTERN_CVAR (Int, cl_cnchatscale)
++
++int C_GetConsoleTextScale (int height)
++{
++	// 0 = the engine's original 1:1 console, 1..4 = 8/16/24/32px.
++	// The height argument is kept for the callers that still pass it.
++	return clamp<int>(cl_cnconscale, 0, 4);
++}
++
++//==========================================================================
++//
++// [CN] C_GetSmallTextScale
++//
++// The scale the previous builds used for the chat prompt and notification
++// text: 720p 1x, 1080p 2x, 1440p 3x, 2160p 4x. Only used when the user turns
++// on the "chat/message scaling" option; the default keeps the engine's own
++// virtual-screen scaling.
++//
++//==========================================================================
++
++int C_GetSmallTextScale (int height)
++{
++	if (height <= 0)
++	{
++		height = (screen != NULL) ? screen->GetHeight() : 480;
++	}
++
++	int scale = (height + 180) / 360 - 1;
++	if (scale < 1)
++	{
++		scale = 1;
++	}
++	else if (scale > 4)
++	{
++		scale = 4;
++	}
++	return scale;
++}
++
+diff --git a/src/c_console.h b/src/c_console.h
+index 30b9151..c1146bf 100644
+--- a/src/c_console.h
++++ b/src/c_console.h
+@@ -106,6 +106,11 @@ unsigned int C_GetMessageLevel();
+ bool C_ShouldForceInterpolation();
+ void C_UpdateVirtualScreen();
+ 
++// [CN] Integer scale used for console/chat/notification text (1, 2 or more).
++int C_GetConsoleTextScale (int height = 0);
++// [CN] Legacy chat/notification scale (cl_cnchatscale = 1).
++int C_GetSmallTextScale (int height = 0);
++
+ // [AK] Externs to global variables used for text scaling and the virtual screen.
+ extern bool g_bScale;
+ extern float g_fXScale, g_fYScale, g_rXScale, g_rYScale;
+diff --git a/src/chat.cpp b/src/chat.cpp
+index 8ebc745..5b127fa 100644
+--- a/src/chat.cpp
++++ b/src/chat.cpp
+@@ -53,6 +53,8 @@
+ #include "cl_demo.h"
+ #include "cl_main.h"
+ #include "chat.h"
++// [CN] UTF-8 helpers for chat input editing
++#include "utf8_util.h"
+ #include "doomstat.h"
+ #include "d_gui.h"
+ #include "d_net.h"
+@@ -74,7 +76,8 @@
+ #include "w_wad.h"
+ #include "sbar.h"
+ #include "st_hud.h"
+-#include "sectinfo.h"
++#include "sectinfo.h"
++#include "gstrings.h"
+ #include "g_level.h"
+ #include "p_acs.h"
+ #include "farchive.h"
+@@ -164,6 +167,8 @@ CVAR( String, chatmacro0, "No", CVAR_ARCHIVE )
+ CVAR( Bool, chat_substitution, false, CVAR_ARCHIVE )
+ 
+ EXTERN_CVAR( Int, con_colorinmessages );
++// [CN] 0 = engine scaling, 1 = legacy integer scaling for chat/notifications.
++EXTERN_CVAR( Int, cl_cnchatscale );
+ 
+ // [RC] Played when a chat message arrives.
+ CUSTOM_CVAR( Int, chat_sound, 1, CVAR_ARCHIVE )
+@@ -282,36 +287,52 @@ void ChatBuffer::Insert( const char *text )
+ 	// [AK] Also take into account the length of the chat prefix and suffix.
+ 	unsigned int maxLength = MAX_CHATBUFFER_LENGTH - (strlen( cl_chatprefix ) + strlen( cl_chatsuffix ));
+ 	if ( message.Len() > maxLength )
+-		message.Truncate( maxLength );
++	{
++		// [CN] Do not split a UTF-8 sequence when truncating
++		unsigned int cut = maxLength;
++		while ( cut > 0 && ((unsigned char)message[cut] & 0xC0) == 0x80 )
++			--cut;
++		message.Truncate( cut );
++	}
+ 
+-	MoveCursor( strlen( text ));
++	// [CN] The offset here is a byte count, so position directly
++	MoveCursorTo( GetPosition() + (int)strlen( text ));
+ }
+ 
+ //*****************************************************************************
+ //
+ void ChatBuffer::RemoveCharacter( bool forward )
+ {
+-	int deletePosition = GetPosition();
+-	FString &message = GetEditableMessage();
++	int length = Length();
++	int position = GetPosition();
++	int start, count;
+ 
+-	if ( forward == false )
+-		deletePosition--;
++	FString &message = GetEditableMessage();
+ 
+-	if ( message.IsNotEmpty() && ( deletePosition >= 0 ) && ( deletePosition < Length() ))
++	if ( forward )
+ 	{
+-		char *messageBuffer = message.LockBuffer();
++		if ( position < 0 || position >= length )
++			return;
++		start = position;
++		count = UTF8_CharLen( message.GetChars() + position );
++	}
++	else
++	{
++		if ( position <= 0 )
++			return;
++		start = UTF8_PrevPos( message.GetChars(), position );
++		count = position - start;
++	}
+ 
+-		// Move all characters from the cursor position to the end of string back by one.
+-		for ( int i = deletePosition; i < Length() - 1; ++i )
+-			messageBuffer[i] = messageBuffer[i + 1];
++	if ( count <= 0 || start + count > length )
++		return;
+ 
+-		// Remove the last character.
+-		message.UnlockBuffer();
+-		message.Truncate( Length() - 1 );
++	message = message.Mid( 0, start ) + message.Mid( start + count );
+ 
+-		if ( forward == false )
+-			MoveCursor( -1 );
+-	}
++	if ( forward == false )
++		MoveCursorTo( start );
++	else if ( CursorPosition > start )
++		MoveCursorTo( CursorPosition - count );
+ }
+ 
+ //*****************************************************************************
+@@ -367,7 +388,34 @@ int ChatBuffer::GetPosition() const
+ //
+ void ChatBuffer::MoveCursor( int offset )
+ {
+-	MoveCursorTo( GetPosition() + offset );
++	// [CN] The offset is measured in characters (code points)
++	int position = GetPosition();
++	const int length = Length();
++	const char *chars = GetMessage().GetChars();
++
++	if ( offset < 0 )
++	{
++		for ( int i = 0; i < -offset; ++i )
++		{
++			if ( position <= 0 )
++				break;
++			position = UTF8_PrevPos( chars, position );
++		}
++	}
++	else
++	{
++		for ( int i = 0; i < offset; ++i )
++		{
++			if ( position >= length )
++				break;
++			int n = UTF8_CharLen( chars + position );
++			if ( n < 1 )
++				n = 1;
++			position += n;
++		}
++	}
++
++	MoveCursorTo( position );
+ }
+ 
+ //*****************************************************************************
+@@ -756,18 +804,26 @@ bool CHAT_Input( event_t *pEvent )
+ //
+ void CHAT_Render( void )
+ {
+-	FString prompt = "Say: ";
++	FString prompt = GStrings( "TXT_SAY" );
+ 	FString cursor = gameinfo.gametype == GAME_Doom ? "_" : "[";
+ 	int positionY = ( gamestate == GS_INTERMISSION ) ? SCREENHEIGHT : ST_Y;
+ 
+ 	if ( g_ulChatMode == CHATMODE_NONE )
+ 		return;
+ 	else if ( g_ulChatMode == CHATMODE_TEAM )
+-		prompt.Format( "Say <to %s>: ", PLAYER_IsTrueSpectator( &players[consoleplayer] ) ? "Spectators" : TEAM_GetName( players[consoleplayer].Team ));
++		prompt.Format( GStrings( "TXT_SAY_TO" ), PLAYER_IsTrueSpectator( &players[consoleplayer] ) ? "Spectators" : TEAM_GetName( players[consoleplayer].Team ));
+ 	else if ( g_ulChatMode == CHATMODE_PRIVATE_SEND )
+-		prompt.Format( "Say <to %s>: ", g_ulChatPlayer != MAXPLAYERS ? players[g_ulChatPlayer].userinfo.GetName() : "Server" );
++		prompt.Format( GStrings( "TXT_SAY_TO" ), g_ulChatPlayer != MAXPLAYERS ? players[g_ulChatPlayer].userinfo.GetName() : "Server" );
+ 
+-	if ( g_bScale )
++	// [CN] Optional legacy integer scaling (same as the previous builds).
++	const bool cnScale = ( cl_cnchatscale != 0 );
++	const int chatScale = cnScale ? C_GetSmallTextScale () : 1;
++
++	if ( cnScale )
++	{
++		positionY = positionY - SmallFont->GetHeight() * chatScale + 1;
++	}
++	else if ( g_bScale )
+ 	{
+ 		positionY = positionY - Scale( SCREENHEIGHT, SmallFont->GetHeight() + 1, con_virtualheight ) + 1;
+ 		positionY = static_cast<int>( positionY * g_rYScale );
+@@ -777,8 +833,17 @@ void CHAT_Render( void )
+ 		positionY = positionY - SmallFont->GetHeight() + 1;
+ 	}
+ 
+-	int chatWidth = static_cast<int>( SCREENWIDTH * g_rXScale );
+-	chatWidth -= static_cast<int>( round( SmallFont->GetCharWidth( '_' ) * g_rXScale * 2 + SmallFont->StringWidth( prompt )) );
++	int chatWidth;
++	if ( cnScale )
++	{
++		chatWidth = SCREENWIDTH / chatScale;
++		chatWidth -= static_cast<int>( round( SmallFont->GetCharWidth( '_' ) * 2 + SmallFont->StringWidth( prompt )) );
++	}
++	else
++	{
++		chatWidth = static_cast<int>( SCREENWIDTH * g_rXScale );
++		chatWidth -= static_cast<int>( round( SmallFont->GetCharWidth( '_' ) * g_rXScale * 2 + SmallFont->StringWidth( prompt )) );
++	}
+ 
+ 	// [AK] Also blink the cursor between dark gray and white.
+ 	if ( g_ulChatTicker >= C_BLINKRATE )
+@@ -814,7 +879,15 @@ void CHAT_Render( void )
+ 		messageColor = CR_DARKGRAY;
+ 
+ 	// Render the chat string.
+-	HUD_DrawText( SmallFont, promptColor, 0, positionY, prompt );
++	if ( cnScale )
++	{
++		screen->DrawText( SmallFont, promptColor, 0, positionY, prompt,
++			DTA_FontScale, chatScale, TAG_DONE );
++	}
++	else
++	{
++		HUD_DrawText( SmallFont, promptColor, 0, positionY, prompt );
++	}
+ 
+ 	if ( SmallFont->StringWidth( displayString ) > chatWidth )
+ 	{
+@@ -825,19 +898,35 @@ void CHAT_Render( void )
+ 
+ 		for ( int i = 0; lines[i].Width != -1; ++i )
+ 		{
+-			HUD_DrawText( SmallFont, messageColor, SmallFont->StringWidth( prompt ), messageY, lines[i].Text );
+-			messageY += SmallFont->GetHeight();
++			if ( cnScale )
++			{
++				screen->DrawText( SmallFont, messageColor, SmallFont->StringWidth( prompt ) * chatScale, messageY, lines[i].Text,
++					DTA_FontScale, chatScale, TAG_DONE );
++			}
++			else
++			{
++				HUD_DrawText( SmallFont, messageColor, SmallFont->StringWidth( prompt ), messageY, lines[i].Text );
++			}
++			messageY += SmallFont->GetHeight() * chatScale;
+ 		}
+ 
+ 		V_FreeBrokenLines( lines );
+ 	}
+ 	else
+ 	{
+-		HUD_DrawText( SmallFont, messageColor, SmallFont->StringWidth( prompt ), positionY, displayString );
++		if ( cnScale )
++		{
++			screen->DrawText( SmallFont, messageColor, SmallFont->StringWidth( prompt ) * chatScale, positionY, displayString,
++				DTA_FontScale, chatScale, TAG_DONE );
++		}
++		else
++		{
++			HUD_DrawText( SmallFont, messageColor, SmallFont->StringWidth( prompt ), positionY, displayString );
++		}
+ 	}
+ 
+ 	FString note;
+-	positionY -= SmallFont->GetHeight( ) * 2 + 1;
++	positionY -= SmallFont->GetHeight( ) * 2 * chatScale + 1;
+ 
+ 	// [RC] Tell chatters about the iron curtain of LMS chat.
+ 	if ( GAMEMODE_AreSpectatorsForbiddenToChatToPlayers( false ))
+@@ -868,7 +957,7 @@ void CHAT_Render( void )
+ 		if ( bDrawNote )
+ 		{
+ 			HUD_DrawTextCentered( SmallFont, CR_GREEN, positionY, note, g_bScale );
+-			positionY -= SmallFont->GetHeight( ) + 1;
++			positionY -= SmallFont->GetHeight( ) * chatScale + 1;
+ 		}
+ 	}
+ 
+diff --git a/src/gitinfo.h b/src/gitinfo.h
+new file mode 100644
+index 0000000..7835b91
+--- /dev/null
++++ b/src/gitinfo.h
+@@ -0,0 +1,15 @@
++// 0
++//
++// This file was automatically generated by the
++// updaterevision tool. Do not edit by hand.
++//
++// [CN] This fork does not run updaterevision; the values below identify the
++// upstream build this source tree is based on, so the version string matches
++// the official 3.3-alpha-260925-2352 build.
++
++#define GIT_DESCRIPTION "3.3-alpha-260925-2352"
++#define GIT_HASH "0bf8926534b3"
++#define GIT_TIME "2026-09-25 23:52:00"
++#define HG_REVISION_NUMBER 0
++#define HG_REVISION_HASH_STRING "0bf8926534b3"
++#define HG_TIME "260925-2352"
+diff --git a/src/menu/browsermenu.cpp b/src/menu/browsermenu.cpp
+index a1a49df..7f110a4 100644
+--- a/src/menu/browsermenu.cpp
++++ b/src/menu/browsermenu.cpp
+@@ -48,6 +48,7 @@
+ #include <float.h>
+ 
+ #include "menu/menu.h"
++#include "gstrings.h"
+ #include "c_dispatch.h"
+ #include "w_wad.h"
+ #include "sc_man.h"
+@@ -136,11 +137,11 @@ int FOptionMenuServerBrowserLine::Draw(FOptionMenuDescriptor *desc, int y, int i
+ 	// [AK] If this is the first server slot on the list, draw the column headers above it.
+ 	if ( mSlotNum == 0 )
+ 	{
+-		const char *columnNames[NUM_COLUMNS] = { "PING", "NAME", "MAP", "TYPE", "PLYRS" };
++		const char *columnNameKeys[NUM_COLUMNS] = { "TXT_BROWSER_COL_PING", "TXT_BROWSER_COL_NAME", "TXT_BROWSER_COL_MAP", "TXT_BROWSER_COL_TYPE", "TXT_BROWSER_COL_PLAYERS" };
+ 		const int headerY = y - 2 * OptionSettings.mLinespacing * CleanYfac_1;
+ 
+ 		for ( unsigned int i = 0; i < NUM_COLUMNS; i++ )
+-			screen->DrawText( SmallFont, CR_UNTRANSLATED, columnXPositions[i], headerY, columnNames[i], DTA_CleanNoMove_1, true, TAG_DONE );
++			screen->DrawText( SmallFont, CR_UNTRANSLATED, columnXPositions[i], headerY, GStrings( columnNameKeys[i] ), DTA_CleanNoMove_1, true, TAG_DONE );
+ 	}
+ 
+ 	if ( M_ShouldShowServer ( serverNum ) == false )
+@@ -248,37 +249,37 @@ public:
+ 		ulCurYPos = 32;
+ 		ulTextHeight = ( gameinfo.gametype == GAME_Doom ? 8 : 9 );
+ 
+-		sprintf( szString, "Name: \\cc%s", BROWSER_GetHostName( g_lSelectedServer ));
++		sprintf( szString, "%s \\cc%s", GStrings( "TXT_BROWSER_NAME" ), BROWSER_GetHostName( g_lSelectedServer ));
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+ 		ulCurYPos += ulTextHeight;
+ 
+-		sprintf( szString, "IP: \\cc%s", BROWSER_GetAddress( g_lSelectedServer ).ToString() );
++		sprintf( szString, "%s \\cc%s", GStrings( "TXT_BROWSER_IP" ), BROWSER_GetAddress( g_lSelectedServer ).ToString() );
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+ 		ulCurYPos += ulTextHeight;
+ 
+-		sprintf( szString, "Map: \\cc%s", BROWSER_GetMapname( g_lSelectedServer ));
++		sprintf( szString, "%s \\cc%s", GStrings( "TXT_BROWSER_MAP" ), BROWSER_GetMapname( g_lSelectedServer ));
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+ 		ulCurYPos += ulTextHeight;
+ 
+-		sprintf( szString, "Gametype: \\cc%s", BROWSER_GetGameModeName( g_lSelectedServer ) );
++		sprintf( szString, "%s \\cc%s", GStrings( "TXT_BROWSER_GAMETYPE" ), BROWSER_GetGameModeName( g_lSelectedServer ) );
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+ 		ulCurYPos += ulTextHeight;
+ 
+-		sprintf( szString, "IWAD: \\cc%s", BROWSER_GetIWADName( g_lSelectedServer ));
++		sprintf( szString, "%s \\cc%s", GStrings( "TXT_BROWSER_IWAD" ), BROWSER_GetIWADName( g_lSelectedServer ));
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+ 		ulCurYPos += ulTextHeight;
+ 
+-		sprintf( szString, "PWADs: \\cc%d", static_cast<int> (BROWSER_GetNumPWADs( g_lSelectedServer )));
++		sprintf( szString, "%s \\cc%d", GStrings( "TXT_BROWSER_PWADS" ), static_cast<int> (BROWSER_GetNumPWADs( g_lSelectedServer )));
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+@@ -293,19 +294,19 @@ public:
+ 			ulCurYPos += ulTextHeight;
+ 		}
+ 
+-		sprintf( szString, "WAD URL: \\cc%s", BROWSER_GetWadURL( g_lSelectedServer ));
++		sprintf( szString, "%s \\cc%s", GStrings( "TXT_BROWSER_WAD_URL" ), BROWSER_GetWadURL( g_lSelectedServer ));
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+ 		ulCurYPos += ulTextHeight;
+ 
+-		sprintf( szString, "Host e-mail: \\cc%s", BROWSER_GetEmailAddress( g_lSelectedServer ));
++		sprintf( szString, "%s \\cc%s", GStrings( "TXT_BROWSER_EMAIL" ), BROWSER_GetEmailAddress( g_lSelectedServer ));
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+ 		ulCurYPos += ulTextHeight;
+ 
+-		sprintf( szString, "Players: \\cc%d/%d", static_cast<int> (BROWSER_GetNumPlayers( g_lSelectedServer )), static_cast<int> (BROWSER_GetMaxClients( g_lSelectedServer )));
++		sprintf( szString, "%s \\cc%d/%d", GStrings( "TXT_BROWSER_PLAYERS" ), static_cast<int> (BROWSER_GetNumPlayers( g_lSelectedServer )), static_cast<int> (BROWSER_GetMaxClients( g_lSelectedServer )));
+ 		V_ColorizeString( szString );
+ 		screen->DrawText( SmallFont, CR_UNTRANSLATED, 16, ulCurYPos, szString, DTA_Clean, true, TAG_DONE );
+ 
+@@ -315,9 +316,9 @@ public:
+ 		{
+ 			ulCurYPos += ulTextHeight;
+ 
+-			screen->DrawText( SmallFont, CR_UNTRANSLATED, 32, ulCurYPos, "NAME", DTA_Clean, true, TAG_DONE );
+-			screen->DrawText( SmallFont, CR_UNTRANSLATED, 192, ulCurYPos, "FRAGS", DTA_Clean, true, TAG_DONE );
+-			screen->DrawText( SmallFont, CR_UNTRANSLATED, 256, ulCurYPos, "PING", DTA_Clean, true, TAG_DONE );
++			screen->DrawText( SmallFont, CR_UNTRANSLATED, 32, ulCurYPos, GStrings( "TXT_BROWSER_PLAYER_NAME" ), DTA_Clean, true, TAG_DONE );
++			screen->DrawText( SmallFont, CR_UNTRANSLATED, 192, ulCurYPos, GStrings( "TXT_BROWSER_PLAYER_FRAGS" ), DTA_Clean, true, TAG_DONE );
++			screen->DrawText( SmallFont, CR_UNTRANSLATED, 256, ulCurYPos, GStrings( "TXT_BROWSER_PLAYER_PING" ), DTA_Clean, true, TAG_DONE );
+ 
+ 			ulCurYPos += ( ulTextHeight * 2 );
+ 
+@@ -386,9 +387,9 @@ public:
+ 		FString str;
+ 		const int numServers = static_cast<int> ( M_CalcLastSortedIndex( ) );
+ 		if ( numServers > NUM_SERVER_SLOTS )
+-			str.Format( "Currently showing servers %d to %d out of %d", g_sortedServerListOffest + 1, MIN ( g_sortedServerListOffest + NUM_SERVER_SLOTS, numServers ), numServers );
++			str.Format( GStrings( "TXT_BROWSER_SHOWING_RANGE" ), g_sortedServerListOffest + 1, MIN ( g_sortedServerListOffest + NUM_SERVER_SLOTS, numServers ), numServers );
+ 		else
+-			str.Format( "Currently showing %d servers", numServers );
++			str.Format( GStrings( "TXT_BROWSER_SHOWING" ), numServers );
+ 		screen->DrawText( SmallFont, CR_WHITE, 160 - ( SmallFont->StringWidth( str ) / 2 ), 190, str, DTA_Clean, true, TAG_DONE );
+ 	}
+ };
+@@ -622,7 +623,7 @@ CCMD ( menu_join_selected_server )
+ {
+ 	if ( g_lSelectedServer < 0 )
+ 	{
+-		M_StartMessage( "No server selected.\n\npress a key.", 1 );
++		M_StartMessage( GStrings( "TXT_BROWSER_NOSERVER" ), 1 );
+ 		return;
+ 	}
+ 
+@@ -646,13 +647,13 @@ CCMD ( menu_join_selected_server )
+ 
+ 	if ( missingWadfiles.Size() > 0 )
+ 	{
+-		FString errorMessage = "Can't find the following files:\n";
++		FString errorMessage = GStrings( "TXT_BROWSER_MISSING_FILES" );
+ 		for ( unsigned int i = 0; i < missingWadfiles.Size(); ++i )
+ 		{
+ 			errorMessage += missingWadfiles[i];
+ 			errorMessage += "\n";
+ 		}
+-		errorMessage += "\nPress a key.";
++		errorMessage += GStrings( "TXT_PRESS_A_KEY" );
+ 		M_StartMessage( errorMessage.GetChars(), 1 );
+ 		return;
+ 	}
+diff --git a/src/menu/colorpickermenu.cpp b/src/menu/colorpickermenu.cpp
+index affcf7c..bbb8f50 100644
+--- a/src/menu/colorpickermenu.cpp
++++ b/src/menu/colorpickermenu.cpp
+@@ -83,11 +83,11 @@ public:
+ 		desc->mItems.Resize(mStartItem+8);
+ 		desc->mItems[mStartItem+0] = new FOptionMenuItemStaticText(name, false);
+ 		desc->mItems[mStartItem+1] = new FOptionMenuItemStaticText(" ", false);
+-		desc->mItems[mStartItem+2] = new FOptionMenuSliderVar("Red", &mRed, 0, 255, 15, 0);
+-		desc->mItems[mStartItem+3] = new FOptionMenuSliderVar("Green", &mGreen, 0, 255, 15, 0);
+-		desc->mItems[mStartItem+4] = new FOptionMenuSliderVar("Blue", &mBlue, 0, 255, 15, 0);
++		desc->mItems[mStartItem+2] = new FOptionMenuSliderVar(GStrings( "TXT_COLOR_RED" ), &mRed, 0, 255, 15, 0);
++		desc->mItems[mStartItem+3] = new FOptionMenuSliderVar(GStrings( "TXT_COLOR_GREEN" ), &mGreen, 0, 255, 15, 0);
++		desc->mItems[mStartItem+4] = new FOptionMenuSliderVar(GStrings( "TXT_COLOR_BLUE" ), &mBlue, 0, 255, 15, 0);
+ 		desc->mItems[mStartItem+5] = new FOptionMenuItemStaticText(" ", false);
+-		desc->mItems[mStartItem+6] = new FOptionMenuItemCommand("Undo changes", "undocolorpic");
++		desc->mItems[mStartItem+6] = new FOptionMenuItemCommand(GStrings( "TXT_COLOR_UNDO" ), "undocolorpic");
+ 		desc->mItems[mStartItem+7] = new FOptionMenuItemStaticText(" ", false);
+ 		desc->mSelectedItem = mStartItem + 2;
+ 		Init(parent, desc);
+@@ -324,10 +324,10 @@ public:
+ 		screen->Clear (x + 48*CleanXfac_1, y, x + 48*2*CleanXfac_1, y + 48*CleanYfac_1, -1, newColor);
+ 
+ 		y += 49*CleanYfac_1;
+-		screen->DrawText (SmallFont, CR_GRAY, x+(24-SmallFont->StringWidth("Old")/2)*CleanXfac_1, y,
+-			"Old", DTA_CleanNoMove_1, true, TAG_DONE);
+-		screen->DrawText (SmallFont, CR_WHITE, x+(48+24-SmallFont->StringWidth("New")/2)*CleanXfac_1, y,
+-			"New", DTA_CleanNoMove_1, true, TAG_DONE);
++		screen->DrawText (SmallFont, CR_GRAY, x+(24-SmallFont->StringWidth(GStrings( "TXT_OLD" ))/2)*CleanXfac_1, y,
++			GStrings( "TXT_OLD" ), DTA_CleanNoMove_1, true, TAG_DONE);
++		screen->DrawText (SmallFont, CR_WHITE, x+(48+24-SmallFont->StringWidth(GStrings( "TXT_NEW" ))/2)*CleanXfac_1, y,
++			GStrings( "TXT_NEW" ), DTA_CleanNoMove_1, true, TAG_DONE);
+ 	}
+ };
+ 
+diff --git a/src/menu/joystickmenu.cpp b/src/menu/joystickmenu.cpp
+index d41798e..c168888 100644
+--- a/src/menu/joystickmenu.cpp
++++ b/src/menu/joystickmenu.cpp
+@@ -282,24 +282,24 @@ FOptionMenuDescriptor *UpdateJoystickConfigMenu(IJoystickConfig *joy)
+ 		}
+ 		if (joy == NULL)
+ 		{
+-			opt->mTitle = "Configure Controller";
+-			it = new FOptionMenuItemStaticText("Invalid controller specified for menu", false);
++			opt->mTitle = GStrings( "TXT_JOY_CONFIGURE" );
++			it = new FOptionMenuItemStaticText(GStrings( "TXT_JOY_INVALID" ), false);
+ 			opt->mItems.Push(it);
+ 		}
+ 		else
+ 		{
+-			opt->mTitle.Format("Configure %s", joy->GetName().GetChars());
++			opt->mTitle.Format(GStrings( "TXT_JOY_CONFIGURE_FMT" ), joy->GetName().GetChars());
+ 
+ 			SELECTED_JOYSTICK = joy;
+ 
+-			it = new FOptionMenuSliderJoySensitivity("Overall sensitivity", 0, 2, 0.1, 3);
++			it = new FOptionMenuSliderJoySensitivity(GStrings( "TXT_JOY_OVERALL_SENS" ), 0, 2, 0.1, 3);
+ 			opt->mItems.Push(it);
+ 			it = new FOptionMenuItemStaticText(" ", false);
+ 			opt->mItems.Push(it);
+ 
+ 			if (joy->GetNumAxes() > 0)
+ 			{
+-				it = new FOptionMenuItemStaticText("Axis Configuration", true);
++				it = new FOptionMenuItemStaticText(GStrings( "TXT_JOY_AXIS_CONFIG" ), true);
+ 				opt->mItems.Push(it);
+ 
+ 				for (int i = 0; i < joy->GetNumAxes(); ++i)
+@@ -311,15 +311,15 @@ FOptionMenuDescriptor *UpdateJoystickConfigMenu(IJoystickConfig *joy)
+ 					opt->mItems.Push(it);
+ 					it = new FOptionMenuSliderJoyScale("Overall sensitivity", i, 0, 4, 0.1, 3);
+ 					opt->mItems.Push(it);
+-					it = new FOptionMenuItemInverter("Invert", i, false);
++					it = new FOptionMenuItemInverter(GStrings( "TXT_JOY_INVERT" ), i, false);
+ 					opt->mItems.Push(it);
+-					it = new FOptionMenuSliderJoyDeadZone("Dead Zone", i, 0, 0.9, 0.05, 3);
++					it = new FOptionMenuSliderJoyDeadZone(GStrings( "TXT_JOY_DEADZONE" ), i, 0, 0.9, 0.05, 3);
+ 					opt->mItems.Push(it);
+ 				}
+ 			}
+ 			else
+ 			{
+-				it = new FOptionMenuItemStaticText("No configurable axes", false);
++				it = new FOptionMenuItemStaticText(GStrings( "TXT_JOY_NO_AXES" ), false);
+ 				opt->mItems.Push(it);
+ 			}
+ 		}
+@@ -369,14 +369,14 @@ void UpdateJoystickMenu(IJoystickConfig *selected)
+ 		}
+ 
+ 		// Todo: Block joystick for changing this one.
+-		it = new FOptionMenuItemOption("Enable controller support", "use_joystick", "YesNo", NULL, false);
++		it = new FOptionMenuItemOption(GStrings( "TXT_JOY_ENABLE" ), "use_joystick", "YesNo", NULL, false);
+ 		opt->mItems.Push(it);
+ 		#ifdef _WIN32
+-			it = new FOptionMenuItemOption("Enable DirectInput controllers", "joy_dinput", "YesNo", NULL, false);
++			it = new FOptionMenuItemOption(GStrings( "TXT_JOY_DINPUT" ), "joy_dinput", "YesNo", NULL, false);
+ 			opt->mItems.Push(it);
+-			it = new FOptionMenuItemOption("Enable XInput controllers", "joy_xinput", "YesNo", NULL, false);
++			it = new FOptionMenuItemOption(GStrings( "TXT_JOY_XINPUT" ), "joy_xinput", "YesNo", NULL, false);
+ 			opt->mItems.Push(it);
+-			it = new FOptionMenuItemOption("Enable raw PlayStation 2 adapters", "joy_ps2raw", "YesNo", NULL, false);
++			it = new FOptionMenuItemOption(GStrings( "TXT_JOY_PS2RAW" ), "joy_ps2raw", "YesNo", NULL, false);
+ 			opt->mItems.Push(it);
+ 		#endif
+ 
+@@ -385,19 +385,19 @@ void UpdateJoystickMenu(IJoystickConfig *selected)
+ 
+ 		if (Joysticks.Size() == 0)
+ 		{
+-			it = new FOptionMenuItemStaticText("No controllers detected", false);
++			it = new FOptionMenuItemStaticText(GStrings( "TXT_JOY_NONE_DETECTED" ), false);
+ 			opt->mItems.Push(it);
+ 			if (!use_joystick)
+ 			{
+-				it = new FOptionMenuItemStaticText("Controller support must be", false);
++				it = new FOptionMenuItemStaticText(GStrings( "TXT_JOY_MUST_ENABLE" ), false);
+ 				opt->mItems.Push(it);
+-				it = new FOptionMenuItemStaticText("enabled to detect any", false);
++				it = new FOptionMenuItemStaticText(GStrings( "TXT_JOY_TO_DETECT" ), false);
+ 				opt->mItems.Push(it);
+ 			}
+ 		}
+ 		else
+ 		{
+-			it = new FOptionMenuItemStaticText("Configure controllers:", false);
++			it = new FOptionMenuItemStaticText(GStrings( "TXT_JOY_CONFIGURE_LIST" ), false);
+ 			opt->mItems.Push(it);
+ 
+ 			for (int i = 0; i < (int)Joysticks.Size(); ++i)
+diff --git a/src/menu/menu.cpp b/src/menu/menu.cpp
+index 38666c6..64f62a3 100644
+--- a/src/menu/menu.cpp
++++ b/src/menu/menu.cpp
+@@ -1,4 +1,4 @@
+-/*
++﻿/*
+ ** menu.cpp
+ ** Menu base class and global interface
+ **
+@@ -122,6 +122,17 @@ bool DMenu::Responder (event_t *ev)
+ 	bool res = false;
+ 	if (ev->type == EV_GUI_Event)
+ 	{
++		// [CN] Mouse coordinates are compared against menu items scaled by
++		// CleanXfac / CleanXfac_1, so use the menu scale here too.
++		const int savedXfac = CleanXfac;
++		const int savedYfac = CleanYfac;
++		const int savedXfac_1 = CleanXfac_1;
++		const int savedYfac_1 = CleanYfac_1;
++		CleanXfac = MenuXfac;
++		CleanYfac = MenuYfac;
++		CleanXfac_1 = MenuXfac_1;
++		CleanYfac_1 = MenuYfac_1;
++
+ 		if (ev->subtype == EV_GUI_LButtonDown)
+ 		{
+ 			res = MouseEventBack(MOUSE_Click, ev->data1, ev->data2);
+@@ -154,6 +165,11 @@ bool DMenu::Responder (event_t *ev)
+ 				res |= MouseEvent(MOUSE_Release, ev->data1, ev->data2);
+ 			}
+ 		}
++
++		CleanXfac = savedXfac;
++		CleanYfac = savedYfac;
++		CleanXfac_1 = savedXfac_1;
++		CleanYfac_1 = savedYfac_1;
+ 	}
+ 	return false; 
+ }
+@@ -502,7 +518,7 @@ void M_SetMenu(FName menu, int param)
+ 		// [AK] Prevent the login menu from opening if the client is already logged in.
+ 		if (( NETWORK_GetState() == NETSTATE_CLIENT ) && ( CLIENT_IsLoggedIn()))
+ 		{
+-			M_StartMessage( "You are already logged in.\n\npress a key.", 1 );
++			M_StartMessage( GStrings( "TXT_ALREADY_LOGGED_IN" ), 1 );
+ 			return;
+ 		}
+ 
+@@ -559,7 +575,7 @@ void M_SetMenu(FName menu, int param)
+ 			// [TP]
+ 			if ( ld->mNetgameOnly && ( NETWORK_GetState() != NETSTATE_CLIENT ) )
+ 			{
+-				M_StartMessage( "You must be in a netgame to use this.\n\npress a key.", 1 );
++				M_StartMessage( GStrings( "TXT_MUST_BE_IN_NETGAME" ), 1 );
+ 				return;
+ 			}
+ 
+@@ -568,7 +584,7 @@ void M_SetMenu(FName menu, int param)
+ 			{
+ 				if (( NETWORK_GetState() == NETSTATE_CLIENT ) && ( CLIENT_HasRCONAccess() == false ))
+ 				{
+-					M_StartMessage( "You must have RCON access to use this menu.\n\npress a key.", 1 );
++					M_StartMessage( GStrings( "TXT_MUST_HAVE_RCON" ), 1 );
+ 					return;
+ 				}
+ 
+@@ -847,6 +863,17 @@ void M_Drawer (void)
+ 	AActor *camera = player->camera;
+ 	PalEntry fade = 0;
+ 
++	// [CN] Draw the menu with the menu-only scale, leaving the rest of the
++	// frame (HUD, console, messages) on the engine's scale.
++	const int savedXfac = CleanXfac;
++	const int savedYfac = CleanYfac;
++	const int savedXfac_1 = CleanXfac_1;
++	const int savedYfac_1 = CleanYfac_1;
++	CleanXfac = MenuXfac;
++	CleanYfac = MenuYfac;
++	CleanXfac_1 = MenuXfac_1;
++	CleanYfac_1 = MenuYfac_1;
++
+ 	if (!screen->Accel2D && camera != NULL && (gamestate == GS_LEVEL || gamestate == GS_TITLELEVEL))
+ 	{
+ 		if (camera->player != NULL)
+@@ -866,6 +893,11 @@ void M_Drawer (void)
+ 		}
+ 		DMenu::CurrentMenu->Drawer();
+ 	}
++
++	CleanXfac = savedXfac;
++	CleanYfac = savedYfac;
++	CleanXfac_1 = savedXfac_1;
++	CleanYfac_1 = savedYfac_1;
+ }
+ 
+ //=============================================================================
+diff --git a/src/menu/menuinput.cpp b/src/menu/menuinput.cpp
+index deff5cd..b7624de 100644
+--- a/src/menu/menuinput.cpp
++++ b/src/menu/menuinput.cpp
+@@ -127,7 +127,12 @@ bool DTextEnterMenu::Responder(event_t *ev)
+ 		{
+ 			if (mEnterPos > 0)
+ 			{
+-				mEnterPos--;
++				// [CN] Backspace removes a whole UTF-8 code point
++				do
++				{
++					--mEnterPos;
++				}
++				while (mEnterPos > 0 && ((unsigned char)mEnterString[mEnterPos] & 0xC0) == 0x80);
+ 				mEnterString[mEnterPos] = 0;
+ 			}
+ 		}
+diff --git a/src/menu/multiplayermenu.cpp b/src/menu/multiplayermenu.cpp
+index ad3b349..a763ebe 100644
+--- a/src/menu/multiplayermenu.cpp
++++ b/src/menu/multiplayermenu.cpp
+@@ -48,7 +48,8 @@
+ // These directives must come before #include "optionmenuitems.h" line.
+ #define NO_IMP
+ #include <float.h>
+-#include "menu.h"
++#include "menu.h"
++#include "gstrings.h"
+ #include "c_dispatch.h"
+ #include "v_video.h"
+ #include "v_palette.h"
+@@ -206,7 +207,7 @@ public:
+ 	void AddBotSlot ( FOptionMenuDescriptor* desc, int slotId, FIntCVar* cvar )
+ 	{
+ 		FString label;
+-		label.Format( "Slot %d", slotId + 1 );
++		label.Format( GStrings( "TXT_BOT_SLOT" ), slotId + 1 );
+ 		FOptionMenuItem* it = new FOptionMenuItemOption ( label, cvar->GetName(),
+ 			"ZA_Bots", NULL, 0 );
+ 		desc->mItems.Push( it );
+@@ -243,8 +244,8 @@ public:
+ 
+ 			// A few static options
+ 			desc->mItems.Push( new FOptionMenuItemStaticText ( " ", true ));
+-			desc->mItems.Push( new FOptionMenuItemCommand ( "Clear List", "menu_clearbotslots" ));
+-			desc->mItems.Push( new FOptionMenuItemCommand ( "Start Game", "menu_startskirmish" ));
++			desc->mItems.Push( new FOptionMenuItemCommand ( GStrings( "TXT_CLEAR_LIST" ), "menu_clearbotslots" ));
++			desc->mItems.Push( new FOptionMenuItemCommand ( GStrings( "TXT_START_GAME" ), "menu_startskirmish" ));
+ 		}
+ 
+ 		// DOptionMenu::Init expects items to be already filled so this comes after the for loop!
+@@ -644,7 +645,7 @@ public:
+ 			unsigned int numRecordDrivers = ( *opt )->mValues.Size( );
+ 
+ 			// [AK] "None" doesn't count as a record driver.
+-			if ( stricmp(( *opt )->mValues[0].Text, "None" ) == 0 )
++			if ( stricmp(( *opt )->mValues[0].Text, GStrings( "TXT_NONE" )) == 0 )
+ 				numRecordDrivers = 0;
+ 
+ 			// [AK] Refresh the list of record drivers if any got added or removed.
+@@ -699,7 +700,7 @@ private:
+ 		else
+ 		{
+ 			pair.Value = 0;
+-			pair.Text = "None";
++			pair.Text = GStrings( "TXT_NONE" );
+ 			opt->mValues.Push( pair );
+ 		}
+ 
+@@ -1134,14 +1135,14 @@ CCMD ( menu_spectate )
+ 	if ( gamestate == GS_LEVEL )
+ 		C_DoCommand( "spectate" );
+ 	else
+-		M_StartMessage( "You must be in a game to spectate.\n\npress a key.", 1 );
++		M_StartMessage( GStrings( "TXT_MUST_BE_INGAME_SPECTATE" ), 1 );
+ }
+ 
+ CCMD ( menu_join )
+ {
+ 	if ( players[consoleplayer].bSpectating == false )
+ 	{
+-		M_StartMessage( "You must be a spectator to join.\n\npress a key.", 1 );
++		M_StartMessage( GStrings( "TXT_MUST_BE_SPECTATOR_JOIN" ), 1 );
+ 		return;
+ 	}
+ 
+@@ -1157,7 +1158,7 @@ CCMD ( menu_changeteam )
+ 	if ( gamestate == GS_LEVEL )
+ 		C_DoCommand( "changeteam" );
+ 	else
+-		M_StartMessage( "You must be in a game to switch teams.\n\npress a key.", 1 );
++		M_StartMessage( GStrings( "TXT_MUST_BE_INGAME_TEAM" ), 1 );
+ }
+ 
+ CCMD ( menu_callkickvote )
+@@ -1203,7 +1204,7 @@ CCMD ( menu_disconnect )
+ 		C_DoCommand( "disconnect" );
+ 	}
+ 	else
+-		M_StartMessage( "You must be in a netgame to disconnect.\n\npress a key.", 1 );
++		M_StartMessage( GStrings( "TXT_MUST_BE_IN_NETGAME_DISCONNECT" ), 1 );
+ }
+ 
+ CCMD ( menu_login )
+@@ -1217,7 +1218,7 @@ CCMD ( menu_login )
+ 		C_DoCommand( command );
+ 	}
+ 	else
+-		M_StartMessage( "You must be in a netgame to log in.\n\npress a key.", 1 );
++		M_StartMessage( GStrings( "TXT_MUST_BE_IN_NETGAME_LOGIN" ), 1 );
+ }
+ 
+ CCMD ( menu_rconlogin )
+diff --git a/src/menu/optionmenu.cpp b/src/menu/optionmenu.cpp
+index 60e1ac8..f1251e8 100644
+--- a/src/menu/optionmenu.cpp
++++ b/src/menu/optionmenu.cpp
+@@ -60,9 +60,11 @@
+ 
+ void M_DrawConText (int color, int x, int y, const char *str)
+ {
++	// [CN] Scale the glyph cell like all other text (DTA_FontScale) instead of
++	// forcing DTA_CellX/CellY. The forced cell path also scales the glyph's
++	// top offset, which pushed the slider bars one text line below the labels.
+ 	screen->DrawText (ConFont, color, x, y, str,
+-		DTA_CellX, 8 * CleanXfac_1,
+-		DTA_CellY, 8 * CleanYfac_1,
++		DTA_FontScale, CleanXfac_1,
+ 		TAG_DONE);
+ }
+ 
+@@ -452,7 +454,10 @@ void DOptionMenu::Drawer ()
+ 		{
+ 			if (((DMenu::MenuTime%8) < 6) || DMenu::CurrentMenu != this)
+ 			{
+-				M_DrawConText(OptionSettings.mFontColorSelection, cur_indent + 3 * CleanXfac_1, y+fontheight-9*CleanYfac_1, "\xd");
++				// [CN] The arrow used to be placed from the line height, which
++				// assumed Linespacing == SmallFont height. With a taller line
++				// spacing it ended up below the label; keep it on the label.
++				M_DrawConText(OptionSettings.mFontColorSelection, cur_indent + 3 * CleanXfac_1, y, "\xd");
+ 			}
+ 		}
+ 	}
+diff --git a/src/menu/optionmenuitems.h b/src/menu/optionmenuitems.h
+index a677670..d412c63 100644
+--- a/src/menu/optionmenuitems.h
++++ b/src/menu/optionmenuitems.h
+@@ -424,15 +424,20 @@ public:
+ 		char description[64];
+ 		int Key1, Key2;
+ 
++
+ 		mBindings->GetKeysForCommand(mAction, &Key1, &Key2);
+ 		C_NameKeys (description, Key1, Key2);
+ 		if (description[0])
+ 		{
+-			M_DrawConText(CR_WHITE, indent + CURSORSPACE, y + (OptionSettings.mLinespacing-8)*CleanYfac_1, description);
++			// [CN] Draw the bound keys with the same font and baseline as the
++			// label. ConFont plus a Linespacing-based offset only lined up when
++			// Linespacing matched the font height.
++			screen->DrawText(SmallFont, CR_WHITE, indent + CURSORSPACE, y, description,
++				DTA_CleanNoMove_1, true, TAG_DONE);
+ 		}
+ 		else
+ 		{
+-			screen->DrawText(SmallFont, CR_BLACK, indent + CURSORSPACE, y + (OptionSettings.mLinespacing-8)*CleanYfac_1, "---",
++			screen->DrawText(SmallFont, CR_BLACK, indent + CURSORSPACE, y, "---",
+ 				DTA_CleanNoMove_1, true, TAG_DONE);
+ 		}
+ 		return indent;
+@@ -597,7 +602,10 @@ public:
+ 		double range;
+ 		int maxlen = 0;
+ 		int right = x + (12*8 + 4) * CleanXfac_1;
+-		int cy = y + (OptionSettings.mLinespacing-8)*CleanYfac_1;
++		// [CN] The bar used to be pushed down by Linespacing-8, which only
++		// works when Linespacing equals the font height (15 vs 9 here). Keep
++		// it on the same line as the label and the numeric value.
++		int cy = y;
+ 
+ 		range = max - min;
+ 		double ccur = clamp(cur, min, max) - min;
+diff --git a/src/menu/playermenu.cpp b/src/menu/playermenu.cpp
+index b2045b2..0208d50 100644
+--- a/src/menu/playermenu.cpp
++++ b/src/menu/playermenu.cpp
+@@ -1270,12 +1270,12 @@ void DPlayerMenu::Drawer ()
+ 
+ 	Super::Drawer();
+ 
+-	const char *str = "PRESS " TEXTCOLOR_WHITE "SPACE";
++	const char *str = GStrings("TXT_PRESS_SPACE");
+ 	screen->DrawText (SmallFont, CR_GOLD, 320 - 32 - 32 -
+ 		SmallFont->StringWidth (str)/2,
+ 		50 + 48 + 70, str,
+ 		DTA_Clean, true, TAG_DONE);
+-	str = mRotation ? "TO SEE FRONT" : "TO SEE BACK";
++	str = mRotation ? GStrings("TXT_TO_SEE_FRONT") : GStrings("TXT_TO_SEE_BACK");
+ 	screen->DrawText (SmallFont, CR_GOLD, 320 - 32 - 32 -
+ 		SmallFont->StringWidth (str)/2,
+ 		50 + 48 + 70 + SmallFont->GetHeight (), str,
+diff --git a/src/utf8_util.cpp b/src/utf8_util.cpp
+new file mode 100644
+index 0000000..2fb044c
+--- /dev/null
++++ b/src/utf8_util.cpp
+@@ -0,0 +1,345 @@
++/*
++** utf8_util.cpp
++**
++** Zandronum CN: minimal, dependency free UTF-8 helpers.
++**
++**---------------------------------------------------------------------------
++**
++** This file is distributed under the same license as Zandronum.
++**
++*/
++
++#include "utf8_util.h"
++
++#include <string.h>
++
++//==========================================================================
++//
++// UTF8_SequenceLength
++//
++//==========================================================================
++
++int UTF8_SequenceLength(unsigned char c)
++{
++	if (c < 0x80)
++	{
++		return 1;
++	}
++	if ((c & 0xE0) == 0xC0)
++	{
++		return 2;
++	}
++	if ((c & 0xF0) == 0xE0)
++	{
++		return 3;
++	}
++	if ((c & 0xF8) == 0xF0)
++	{
++		return 4;
++	}
++	// Continuation bytes (10xxxxxx) and 0xF8-0xFF cannot start a sequence.
++	return 0;
++}
++
++//==========================================================================
++//
++// DecodeSequence
++//
++// Validates a complete sequence of 'n' bytes starting at 's'.
++//
++//==========================================================================
++
++static bool DecodeSequence(const unsigned char *s, size_t avail, unsigned int *cp, int *len)
++{
++	const int n = UTF8_SequenceLength(s[0]);
++	if (n == 0 || (size_t)n > avail)
++	{
++		return false;
++	}
++
++	unsigned int value;
++	switch (n)
++	{
++	case 1:		value = s[0];			break;
++	case 2:		value = s[0] & 0x1F;	break;
++	case 3:		value = s[0] & 0x0F;	break;
++	default:	value = s[0] & 0x07;	break;
++	}
++
++	for (int i = 1; i < n; ++i)
++	{
++		if (!UTF8_IsContinuation(s[i]))
++		{
++			return false;
++		}
++		value = (value << 6) | (s[i] & 0x3F);
++	}
++
++	// Reject overlong encodings, UTF-16 surrogates and values outside Unicode.
++	static const unsigned int minimum[5] = { 0, 0, 0x80, 0x800, 0x10000 };
++	if (value < minimum[n])
++	{
++		return false;
++	}
++	if (value > 0x10FFFF || (value >= 0xD800 && value <= 0xDFFF))
++	{
++		return false;
++	}
++
++	*cp = value;
++	*len = n;
++	return true;
++}
++
++//==========================================================================
++//
++// UTF8_Decode
++//
++//==========================================================================
++
++int UTF8_Decode(const unsigned char *s, size_t avail, unsigned int *cp)
++{
++	if (s == NULL || avail == 0 || s[0] == 0)
++	{
++		if (cp != NULL)
++		{
++			*cp = 0;
++		}
++		return 0;
++	}
++
++	// Never look past the terminator, and never look further than one sequence.
++	size_t limit = 0;
++	while (limit < avail && limit < UTF8_MAX_BYTES && s[limit] != 0)
++	{
++		++limit;
++	}
++
++	unsigned int value;
++	int len;
++	if (DecodeSequence(s, limit, &value, &len))
++	{
++		if (cp != NULL)
++		{
++			*cp = value;
++		}
++		return len;
++	}
++
++	// Malformed input: treat the byte as Latin-1 so legacy CP-1252 text keeps
++	// rendering exactly as it did before.
++	if (cp != NULL)
++	{
++		*cp = s[0];
++	}
++	return 1;
++}
++
++int UTF8_Decode(const char *s, unsigned int *cp)
++{
++	return UTF8_Decode((const unsigned char *)s, (size_t)-1, cp);
++}
++
++//==========================================================================
++//
++// UTF8_Next
++//
++//==========================================================================
++
++const char *UTF8_Next(const char *s)
++{
++	if (s == NULL || *s == 0)
++	{
++		return s;
++	}
++	return s + UTF8_CharLen(s);
++}
++
++//==========================================================================
++//
++// UTF8_Prev
++//
++//==========================================================================
++
++const char *UTF8_Prev(const char *s, const char *start)
++{
++	if (s == NULL || start == NULL || s <= start)
++	{
++		return start;
++	}
++
++	const char *p = s - 1;
++	int guard = 0;
++	while (p > start && UTF8_IsContinuation((unsigned char)*p) && guard < UTF8_MAX_BYTES)
++	{
++		--p;
++		++guard;
++	}
++
++	// Only accept the candidate if it is a complete sequence ending at s.
++	unsigned int cp;
++	const int used = UTF8_Decode((const unsigned char *)p, (size_t)(s - p), &cp);
++	if (used == s - p)
++	{
++		return p;
++	}
++	return s - 1;
++}
++
++//==========================================================================
++//
++// UTF8_CharLen
++//
++//==========================================================================
++
++int UTF8_CharLen(const char *s)
++{
++	unsigned int cp;
++	return UTF8_Decode(s, &cp);
++}
++
++//==========================================================================
++//
++// UTF8_PrevPos
++//
++//==========================================================================
++
++int UTF8_PrevPos(const char *s, int pos)
++{
++	if (s == NULL || pos <= 0)
++	{
++		return 0;
++	}
++	--pos;
++	while (pos > 0 && UTF8_IsContinuation((unsigned char)s[pos]))
++	{
++		--pos;
++	}
++	return pos;
++}
++
++//==========================================================================
++//
++// UTF8_Encode
++//
++//==========================================================================
++
++int UTF8_Encode(unsigned int cp, char *out)
++{
++	if (out == NULL || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF))
++	{
++		return 0;
++	}
++
++	if (cp < 0x80)
++	{
++		out[0] = (char)cp;
++		return 1;
++	}
++	if (cp < 0x800)
++	{
++		out[0] = (char)(0xC0 | (cp >> 6));
++		out[1] = (char)(0x80 | (cp & 0x3F));
++		return 2;
++	}
++	if (cp < 0x10000)
++	{
++		out[0] = (char)(0xE0 | (cp >> 12));
++		out[1] = (char)(0x80 | ((cp >> 6) & 0x3F));
++		out[2] = (char)(0x80 | (cp & 0x3F));
++		return 3;
++	}
++	out[0] = (char)(0xF0 | (cp >> 18));
++	out[1] = (char)(0x80 | ((cp >> 12) & 0x3F));
++	out[2] = (char)(0x80 | ((cp >> 6) & 0x3F));
++	out[3] = (char)(0x80 | (cp & 0x3F));
++	return 4;
++}
++
++//==========================================================================
++//
++// UTF8_Strlen
++//
++//==========================================================================
++
++int UTF8_Strlen(const char *s)
++{
++	int count = 0;
++	if (s == NULL)
++	{
++		return 0;
++	}
++	while (*s != 0)
++	{
++		s += UTF8_CharLen(s);
++		++count;
++	}
++	return count;
++}
++
++//==========================================================================
++//
++// UTF8_SafeCopy
++//
++//==========================================================================
++
++size_t UTF8_SafeCopy(char *dst, size_t dstsize, const char *src)
++{
++	if (dst == NULL || dstsize == 0)
++	{
++		return 0;
++	}
++	if (src == NULL)
++	{
++		dst[0] = 0;
++		return 0;
++	}
++
++	size_t written = 0;
++	while (*src != 0)
++	{
++		const int len = UTF8_CharLen(src);
++		if (written + (size_t)len + 1 > dstsize)
++		{
++			break;
++		}
++		memcpy(dst + written, src, (size_t)len);
++		written += (size_t)len;
++		src += len;
++	}
++	dst[written] = 0;
++	return written;
++}
++
++//==========================================================================
++//
++// UTF8_IsValid
++//
++//==========================================================================
++
++bool UTF8_IsValid(const char *s)
++{
++	if (s == NULL)
++	{
++		return true;
++	}
++
++	const unsigned char *p = (const unsigned char *)s;
++	while (*p != 0)
++	{
++		const int expected = UTF8_SequenceLength(*p);
++		if (expected == 0)
++		{
++			return false;
++		}
++
++		unsigned int cp;
++		const int used = UTF8_Decode(p, (size_t)-1, &cp);
++		if (used != expected)
++		{
++			return false;
++		}
++		p += used;
++	}
++	return true;
++}
+diff --git a/src/utf8_util.h b/src/utf8_util.h
+new file mode 100644
+index 0000000..b3ef722
+--- /dev/null
++++ b/src/utf8_util.h
+@@ -0,0 +1,80 @@
++/*
++** utf8_util.h
++**
++** Zandronum CN: minimal, dependency free UTF-8 helpers.
++**
++** The engine's text pipeline is byte oriented (FFont, DCanvas::DrawTextV,
++** V_BreakLines, chat buffer, ...). These helpers let that code walk text by
++** code point instead of by byte without pulling in engine headers.
++**
++** Decoding is strict on purpose. Anything that is not a well formed UTF-8
++** sequence is treated as a single Latin-1 byte, which keeps all of the
++** existing CP-1252 content in mods rendering exactly like before.
++**
++**---------------------------------------------------------------------------
++**
++** This file is distributed under the same license as Zandronum.
++**
++*/
++
++#ifndef UTF8_UTIL_H
++#define UTF8_UTIL_H
++
++#include <stddef.h>
++
++// Maximum bytes a single code point can occupy in UTF-8.
++#define UTF8_MAX_BYTES 4
++
++// Length of the UTF-8 sequence introduced by 'c', or 0 if 'c' cannot start a
++// sequence. Only looks at the lead byte; use UTF8_Decode for full validation.
++int UTF8_SequenceLength(unsigned char c);
++
++// True if the byte is a UTF-8 continuation byte (10xxxxxx).
++inline bool UTF8_IsContinuation(unsigned char c)
++{
++	return (c & 0xC0) == 0x80;
++}
++
++// Decode one code point from 's', reading at most 'avail' bytes and never past
++// a NUL terminator.
++//
++// Returns the number of bytes consumed (>= 1), or 0 when 's' points at a NUL
++// terminator. On success *cp receives the code point. If the sequence is
++// malformed (truncated, overlong, surrogate, > U+10FFFF) exactly one byte is
++// consumed and *cp receives its Latin-1 value.
++int UTF8_Decode(const unsigned char *s, size_t avail, unsigned int *cp);
++
++// NUL terminated convenience wrapper around UTF8_Decode.
++int UTF8_Decode(const char *s, unsigned int *cp);
++
++// Advance one code point (never past the NUL terminator).
++const char *UTF8_Next(const char *s);
++
++// Step back one code point, stopping at 'start'. Safe to call with s == start.
++const char *UTF8_Prev(const char *s, const char *start);
++
++// Byte length of the code point starting at 's' (1 for a malformed byte,
++// 0 at the NUL terminator).
++int UTF8_CharLen(const char *s);
++
++// Step back one code point from byte index 'pos' in 's'. Returns the new
++// index (always < pos, never negative). Used by the console/chat line editors,
++// where the cursor is a byte offset that must stay on a code point boundary.
++int UTF8_PrevPos(const char *s, int pos);
++
++// Encode 'cp' into 'out' (at least UTF8_MAX_BYTES bytes available).
++// Returns the number of bytes written, or 0 if 'cp' is not encodable.
++int UTF8_Encode(unsigned int cp, char *out);
++
++// Number of code points in a NUL terminated string.
++int UTF8_Strlen(const char *s);
++
++// Copy 'src' into 'dst' (capacity 'dstsize' including the terminator) without
++// splitting a multi byte sequence. Returns the number of bytes written,
++// excluding the terminator.
++size_t UTF8_SafeCopy(char *dst, size_t dstsize, const char *src);
++
++// True if the string is valid UTF-8 from start to the NUL terminator.
++bool UTF8_IsValid(const char *s);
++
++#endif // UTF8_UTIL_H
+diff --git a/src/v_draw.cpp b/src/v_draw.cpp
+index 07840cf..9a113fc 100644
+--- a/src/v_draw.cpp
++++ b/src/v_draw.cpp
+@@ -75,6 +75,13 @@ int CleanWidth, CleanHeight;
+ // Above minus 1 (or 1, if they are already 1)
+ int CleanXfac_1, CleanYfac_1, CleanWidth_1, CleanHeight_1;
+ 
++// [CN] Menu-only scale factors. The menu system temporarily swaps these in
++// for CleanXfac/CleanYfac (and the _1 variants used by the options menu)
++// while drawing and handling mouse input, so the "menu scale" option does not
++// affect the HUD, console or messages.
++int MenuXfac = 1, MenuYfac = 1;
++int MenuXfac_1 = 1, MenuYfac_1 = 1;
++
+ // FillSimplePoly uses this
+ extern "C" short spanend[MAXHEIGHT];
+ 
+@@ -700,6 +707,16 @@ bool DCanvas::ParseDrawTextureTags (FTexture *img, double x, double y, DWORD tag
+ 				parms->keepratio = con_scaletext_usescreenratio;
+ 			}
+ 			break;
++
++		// [CN] Scale a font glyph by an integer factor without moving it.
++		case DTA_FontScale:
++			intval = va_arg(tags, int);
++			if (intval > 0)
++			{
++				parms->destwidth = parms->texwidth * intval;
++				parms->destheight = parms->texheight * intval;
++			}
++			break;
+ 		}
+ 		tag = va_arg(tags, DWORD);
+ 	}
+diff --git a/src/v_font.cpp b/src/v_font.cpp
+index c1688b9..09ac4ac 100644
+--- a/src/v_font.cpp
++++ b/src/v_font.cpp
+@@ -95,6 +95,9 @@ The FON2 header is followed by variable length data:
+ #include "r_data/r_translate.h"
+ #include "colormatcher.h"
+ #include "v_palette.h"
++// [CN] CJK glyph fallback and UTF-8 helpers
++#include "v_glyphfont.h"
++#include "utf8_util.h"
+ // [BC] New #includes.
+ #include "network.h"
+ #include "c_console.h"
+@@ -401,6 +404,11 @@ FFont::FFont (const char *name, const char *nametemplate, int first, int count,
+ 	LastChar = first + count - 1;
+ 	FontHeight = 0;
+ 	GlobalKerning = false;
++	for (int g = 0; g < 9; ++g)
++	{
++		Glyphs[g] = NULL;
++	}
++	ActiveColors = 0;
+ 	Name = copystring (name);
+ 	Next = FirstFont;
+ 	FirstFont = this;
+@@ -698,6 +706,34 @@ void FFont::BuildTranslations (const double *luminosity, const BYTE *identity,
+ 
+ 	FRemapTable remap(total_colors);
+ 
++	// [CN] Order the font's palette indices by luminosity. The CJK fallback
++	// atlas stores coverage, and the engine can only tint palette indices, so
++	// coverage has to map onto the index with the matching brightness. For
++	// FON1 fonts this is the identity; FON2 palettes (BigFont) are not sorted.
++	GlyphShadeCount = (ActiveColors > 1) ? ActiveColors - 1 : 0;
++	for (int rank = 1; rank <= GlyphShadeCount; ++rank)
++	{
++		int best = -1;
++		double bestLum = 2.0;
++		for (int idx = 1; idx < ActiveColors; ++idx)
++		{
++			bool used = false;
++			for (int k = 1; k < rank && !used; ++k)
++			{
++				if (GlyphShades[k] == (BYTE)idx)
++				{
++					used = true;
++				}
++			}
++			if (!used && luminosity[idx] < bestLum)
++			{
++				bestLum = luminosity[idx];
++				best = idx;
++			}
++		}
++		GlyphShades[rank] = (BYTE)(best < 0 ? 0 : best);
++	}
++
+ 	// Create different translations for different color ranges
+ 	Ranges.Clear();
+ 	for (i = 0; i < NumTextColors; i++)
+@@ -827,6 +863,72 @@ int FFont::GetCharCode(int code, bool needpic) const
+ 	return -1;
+ }
+ 
++//==========================================================================
++//
++// [CN] FFont :: GetGlyphSet
++//
++// Create the CJK fallback set on demand. The shade level is ActiveColors - 1,
++// the brightest layer, so fully covered pixels land on the current text color.
++// A separate set is kept per draw scale, so the atlas cell always matches the
++// number of screen pixels the glyph occupies (1:1 sampling, no resampling).
++//
++//==========================================================================
++
++FGlyphSet *FFont::GetGlyphSet (int scale) const
++{
++	if (scale <= 0)
++	{
++		// Used by callers that do not know the draw scale (HUD, width lookup).
++		scale = CleanXfac;
++	}
++	if (scale < 1)
++	{
++		scale = 1;
++	}
++	else if (scale > 8)
++	{
++		scale = 8;
++	}
++
++	if (Glyphs[scale] == NULL)
++	{
++		int shadeMax = (ActiveColors > 1) ? ActiveColors - 1 : 0;
++		Glyphs[scale] = FGlyphSet::ForFont (FontHeight, shadeMax, scale, GlyphShades);
++	}
++	return Glyphs[scale];
++}
++
++//==========================================================================
++//
++// [CN] FFont :: GetCharForScale
++//
++// Same as GetChar, but picks the atlas that matches the pixel scale the text
++// is drawn at. DrawText knows that scale; other callers just use GetChar.
++//
++//==========================================================================
++
++FTexture *FFont::GetCharForScale (int code, int *const width, int scale) const
++{
++	if (code >= 0x100)
++	{
++		FGlyphSet *glyphs = GetGlyphSet (scale);
++		if (glyphs != NULL)
++		{
++			FTexture *pic = glyphs->GetChar ((unsigned int)code, width);
++			if (pic != NULL)
++			{
++				return pic;
++			}
++		}
++		if (width != NULL)
++		{
++			*width = SpaceWidth;
++		}
++		return NULL;
++	}
++	return GetChar (code, width);
++}
++
+ //==========================================================================
+ //
+ // FFont :: GetChar
+@@ -835,6 +937,25 @@ int FFont::GetCharCode(int code, bool needpic) const
+ 
+ FTexture *FFont::GetChar (int code, int *const width) const
+ {
++	// [CN] Code points above the single-byte range go to the CJK fallback
++	if (code >= 0x100)
++	{
++		FGlyphSet *glyphs = GetGlyphSet (0);
++		if (glyphs != NULL)
++		{
++			FTexture *pic = glyphs->GetChar ((unsigned int)code, width);
++			if (pic != NULL)
++			{
++				return pic;
++			}
++		}
++		if (width != NULL)
++		{
++			*width = SpaceWidth;
++		}
++		return NULL;
++	}
++
+ 	code = GetCharCode(code, false);
+ 	int xmove = SpaceWidth;
+ 
+@@ -867,6 +988,13 @@ FTexture *FFont::GetChar (int code, int *const width) const
+ 
+ int FFont::GetCharWidth (int code) const
+ {
++	// [CN] Width lookup only, no texture is created. All CJK glyphs advance by
++	// exactly one font height, so there is no need to load an atlas for this.
++	if (code >= 0x100)
++	{
++		return FontHeight > 0 ? FontHeight : SpaceWidth;
++	}
++
+ 	code = GetCharCode(code, false);
+ 	return (code < 0) ? SpaceWidth : Chars[code - FirstChar].XMove;
+ }
+@@ -890,12 +1018,14 @@ int FFont::StringHeight(const char *str, int *yOffset) const
+ 	if (str == nullptr)
+ 		return 0;
+ 
+-	const unsigned int length = strlen(str);
+ 	int maxY = 0, minY = GetHeight();
+ 
+-	for (unsigned int i = 0; i < length; i++)
++	// [CN] Iterate by code point so multi-byte sequences stay intact
++	for (const char *p = str; *p != 0; )
+ 	{
+-		FTexture *charTexture = GetChar(str[i], nullptr);
++		unsigned int cp;
++		p += UTF8_Decode(p, &cp);
++		FTexture *charTexture = GetChar((int)cp, nullptr);
+ 
+ 		if (charTexture != nullptr)
+ 		{
+@@ -1022,6 +1152,11 @@ FFont::FFont (int lump)
+ 	Lump = lump;
+ 	Chars = NULL;
+ 	PatchRemap = NULL;
++	for (int g = 0; g < 9; ++g)
++	{
++		Glyphs[g] = NULL;
++	}
++	ActiveColors = 0;
+ 	Name = NULL;
+ 	Cursor = '_';
+ }
+@@ -1996,6 +2131,11 @@ FSpecialFont::FSpecialFont (const char *name, int first, int count, FTexture **l
+ 	LastChar = first + count - 1;
+ 	FontHeight = 0;
+ 	GlobalKerning = false;
++	for (int g = 0; g < 9; ++g)
++	{
++		Glyphs[g] = NULL;
++	}
++	ActiveColors = 0;
+ 	Next = FirstFont;
+ 	FirstFont = this;
+ 
+@@ -2764,6 +2904,9 @@ void V_ClearFonts()
+ 	}
+ 	FFont::FirstFont = NULL;
+ 	SmallFont = SmallFont2 = BigFont = ConFont = IntermissionFont = NULL;
++
++	// [CN] All fonts are gone, release the fallback glyph cache too
++	FGlyphSet::ClearAll();
+ }
+ 
+ void V_RetranslateFonts()
+diff --git a/src/v_font.h b/src/v_font.h
+index 057fa4b..324110a 100644
+--- a/src/v_font.h
++++ b/src/v_font.h
+@@ -40,6 +40,7 @@ class DCanvas;
+ struct FRemapTable;
+ class FTexture;
+ class FArchive;
++class FGlyphSet;
+ 
+ enum EColorRange
+ {
+@@ -81,6 +82,9 @@ public:
+ 
+ 	virtual FTexture *GetChar (int code, int *const width) const;
+ 	virtual int GetCharWidth (int code) const;
++	// [CN] Glyph lookup for DrawText, which knows the pixel scale in use.
++	// scale is the CleanXfac-style factor the glyph will be drawn at.
++	FTexture *GetCharForScale (int code, int *const width, int scale) const;
+ 	FRemapTable *GetColorTranslation (EColorRange range) const;
+ 	int GetLump() const { return Lump; }
+ 	int GetSpaceWidth () const { return SpaceWidth; }
+@@ -124,8 +128,21 @@ protected:
+ 	} *Chars;
+ 	int ActiveColors;
+ 	TArray<FRemapTable> Ranges;
++
++	// [CN] Palette indices ordered by luminosity (1 = darkest, N = brightest).
++	// The CJK glyph atlas stores a coverage value per pixel, which has to be
++	// turned into one of the font's palette indices; a plain index ramp only
++	// works when the font's palette happens to be sorted by brightness, which
++	// is not true for the FON2 fonts (BigFont). Built in BuildTranslations.
++	BYTE GlyphShades[256];
++	int GlyphShadeCount;
+ 	BYTE *PatchRemap;
+ 
++	// [CN] CJK glyph fallback sets, created on demand (see v_glyphfont.h).
++	// One set per draw scale, so a glyph is always sampled 1:1 on screen.
++	FGlyphSet *GetGlyphSet (int scale) const;
++	mutable FGlyphSet *Glyphs[9];	// one per draw scale (1..8)
++
+ 	int Lump;
+ 	char *Name;
+ 	FFont *Next;
+diff --git a/src/v_glyphfont.cpp b/src/v_glyphfont.cpp
+new file mode 100644
+index 0000000..78c37e3
+--- /dev/null
++++ b/src/v_glyphfont.cpp
+@@ -0,0 +1,634 @@
++﻿/*
++** v_glyphfont.cpp
++**
++** 中文点阵字形回退的实现。
++**
++** 数据来源：pk3 中的
++**   CNF<size>IDX    字形索引（头部 + 定长记录，按码点升序）
++**   CNF<size>P<n>   图集页（PageW * PageH 字节，行优先，0 表示透明）
++**
++** 与 FFont 的衔接方式：字形像素值取 1..ActiveColors-1，正好落在
++** FFont 的 FRemapTable 下标区间内，因此文字颜色 / 未翻译色 / 控制台
++** 配色无需额外处理。
++**
++**---------------------------------------------------------------------------
++**
++** This file is distributed under the same license as Zandronum.
++**
++*/
++
++#include "v_glyphfont.h"
++
++#include <string.h>
++
++#include "w_wad.h"
++#include "textures/textures.h"
++#include "v_palette.h"
++#include "v_video.h"
++
++//==========================================================================
++//
++// 图集索引记录（12 字节）
++//
++//==========================================================================
++
++struct FGlyphRec
++{
++	unsigned int Code;
++	unsigned short Page;
++	unsigned short X;
++	unsigned short Y;
++	unsigned short Flags;			// 保留，当前为 0
++};
++
++static inline unsigned short ReadU16 (const BYTE *p)
++{
++	return (unsigned short)(p[0] | (p[1] << 8));
++}
++
++static inline unsigned int ReadU32 (const BYTE *p)
++{
++	return (unsigned int)p[0] | ((unsigned int)p[1] << 8) |
++		((unsigned int)p[2] << 16) | ((unsigned int)p[3] << 24);
++}
++
++//==========================================================================
++//
++// FGlyphAtlas
++//
++// 一份字号图集：索引常驻内存，图集页按需读取。
++//
++//==========================================================================
++
++class FGlyphAtlas
++{
++public:
++	FGlyphAtlas ()
++	: Cell (0), PageW (0), PageH (0), PageCount (0),
++	  Recs (NULL), RecCount (0), Pages (NULL)
++	{
++	}
++
++	~FGlyphAtlas ()
++	{
++		delete[] Recs;
++		if (Pages != NULL)
++		{
++			for (int i = 0; i < PageCount; ++i)
++			{
++				delete[] Pages[i];
++			}
++			delete[] Pages;
++		}
++	}
++
++	bool Load (int cell);
++	const FGlyphRec *Find (unsigned int cp) const;
++	const BYTE *GetPage (int page) const;
++
++	int Cell;
++	int PageW, PageH, PageCount;
++
++private:
++	FGlyphRec *Recs;
++	int RecCount;
++	mutable BYTE **Pages;		// 页按需载入，逻辑上仍算只读视图
++};
++
++//==========================================================================
++//
++// FGlyphAtlas :: Load
++//
++//==========================================================================
++
++bool FGlyphAtlas::Load (int cell)
++{
++	char name[16];
++	mysnprintf (name, countof (name), "CNF%dIDX", cell);
++
++	int lump = Wads.CheckNumForName (name, ns_global);
++	if (lump < 0)
++	{
++		return false;
++	}
++
++	FMemLump mem = Wads.ReadLump (lump);
++	const BYTE *data = (const BYTE *)mem.GetMem ();
++	const size_t size = mem.GetSize ();
++
++	// 头部：magic(4) version(2) cell(2) pageW(2) pageH(2) pageCount(2) reserved(2) count(4)
++	if (data == NULL || size < 20 || memcmp (data, "CNF1", 4) != 0)
++	{
++		return false;
++	}
++	if (ReadU16 (data + 4) != 1)
++	{
++		return false;
++	}
++
++	Cell = ReadU16 (data + 6);
++	PageW = ReadU16 (data + 8);
++	PageH = ReadU16 (data + 10);
++	PageCount = ReadU16 (data + 12);
++	const unsigned int count = ReadU32 (data + 16);
++
++	if (Cell != cell || Cell <= 0 || PageW <= 0 || PageH <= 0 || PageCount <= 0)
++	{
++		return false;
++	}
++	if (size < 20 + (size_t)count * 12)
++	{
++		return false;
++	}
++
++	Recs = new FGlyphRec[count == 0 ? 1 : count];
++	RecCount = (int)count;
++	for (unsigned int i = 0; i < count; ++i)
++	{
++		const BYTE *p = data + 20 + i * 12;
++		Recs[i].Code = ReadU32 (p);
++		Recs[i].Page = ReadU16 (p + 4);
++		Recs[i].X = ReadU16 (p + 6);
++		Recs[i].Y = ReadU16 (p + 8);
++		Recs[i].Flags = ReadU16 (p + 10);
++	}
++
++	Pages = new BYTE *[PageCount];
++	memset (Pages, 0, sizeof (BYTE *) * PageCount);
++	return true;
++}
++
++//==========================================================================
++//
++// FGlyphAtlas :: Find
++//
++// 记录按码点升序排列，二分查找。
++//
++//==========================================================================
++
++const FGlyphRec *FGlyphAtlas::Find (unsigned int cp) const
++{
++	int lo = 0;
++	int hi = RecCount - 1;
++
++	while (lo <= hi)
++	{
++		const int mid = (lo + hi) / 2;
++		if (Recs[mid].Code == cp)
++		{
++			return &Recs[mid];
++		}
++		else if (Recs[mid].Code < cp)
++		{
++			lo = mid + 1;
++		}
++		else
++		{
++			hi = mid - 1;
++		}
++	}
++	return NULL;
++}
++
++//==========================================================================
++//
++// FGlyphAtlas :: GetPage
++//
++//==========================================================================
++
++const BYTE *FGlyphAtlas::GetPage (int page) const
++{
++	if (page < 0 || page >= PageCount)
++	{
++		return NULL;
++	}
++	if (Pages[page] != NULL)
++	{
++		return Pages[page];
++	}
++
++	char name[16];
++	mysnprintf (name, countof (name), "CNF%dP%d", Cell, page);
++
++	const int lump = Wads.CheckNumForName (name, ns_global);
++	if (lump < 0)
++	{
++		return NULL;
++	}
++	FMemLump mem = Wads.ReadLump (lump);
++	const size_t need = (size_t)PageW * (size_t)PageH;
++	if (mem.GetMem () == NULL || mem.GetSize () < need)
++	{
++		return NULL;
++	}
++
++	BYTE *buf = new BYTE[need];
++	memcpy (buf, mem.GetMem (), need);
++	Pages[page] = buf;
++	return buf;
++}
++
++//==========================================================================
++//
++// FGlyphTexture
++//
++// 图集中某个字形格子的只读视图。GetPixels 按需生成，
++// 像素值映射到 1..ShadeMax，0 保持透明。
++//
++//==========================================================================
++
++class FGlyphTexture : public FTexture
++{
++public:
++	FGlyphTexture (const FGlyphAtlas *atlas, int page, int x, int y,
++		int cell, int shadeMax, int destHeight, int scale, const BYTE *shades);
++	~FGlyphTexture ();
++
++	const BYTE *GetColumn (unsigned int column, const Span **spans_out);
++	const BYTE *GetPixels ();
++	void Unload ();
++
++protected:
++	void MakeTexture ();
++
++	const FGlyphAtlas *Atlas;
++	int PageIndex, CellX, CellY;
++	int ShadeMax;
++	const BYTE *Shades;
++	BYTE *Pixels;
++	Span **Spans;
++};
++
++//==========================================================================
++//
++// FGlyphTexture :: FGlyphTexture
++//
++//==========================================================================
++
++FGlyphTexture::FGlyphTexture (const FGlyphAtlas *atlas, int page, int x, int y,
++	int cell, int shadeMax, int destHeight, int scale, const BYTE *shades)
++: Atlas (atlas), PageIndex (page), CellX (x), CellY (y),
++  ShadeMax (shadeMax), Shades (shades), Pixels (NULL), Spans (NULL)
++{
++	UseType = FTexture::TEX_FontChar;
++	Width = (WORD)cell;
++	Height = (WORD)cell;
++	CalcBitSize ();
++	LeftOffset = TopOffset = 0;
++	bMasked = true;
++	bNoDecals = true;
++	// Point sampling keeps bitmap glyphs sharp. It is only correct when the
++	// cell maps 1:1 onto the screen, which is why the caller picks the atlas
++	// for the scale the text is actually drawn at.
++	gl_info.bNoFilter = (destHeight * scale == cell);
++
++	// 把格子缩放到目标字体的行高，保持正方形
++	SetScaledSize (destHeight, destHeight);
++}
++
++FGlyphTexture::~FGlyphTexture ()
++{
++	Unload ();
++}
++
++//==========================================================================
++//
++// FGlyphTexture :: Unload
++//
++//==========================================================================
++
++void FGlyphTexture::Unload ()
++{
++	if (Spans != NULL)
++	{
++		FreeSpans (Spans);
++		Spans = NULL;
++	}
++	if (Pixels != NULL)
++	{
++		delete[] Pixels;
++		Pixels = NULL;
++	}
++}
++
++//==========================================================================
++//
++// FGlyphTexture :: MakeTexture
++//
++// 从图集页抠出格子并映射明暗级数：
++//   cov == 0     -> 0（透明）
++//   cov == 255   -> ShadeMax（最亮）
++//   ActiveColors 为 0 的字体没有重映射表，直接用调色板白色。
++//
++//==========================================================================
++
++void FGlyphTexture::MakeTexture ()
++{
++	if (Pixels != NULL)
++	{
++		return;
++	}
++
++	const int w = Width;
++	const int h = Height;
++	Pixels = new BYTE[w * h];
++	memset (Pixels, 0, w * h);
++
++	const BYTE *page = Atlas->GetPage (PageIndex);
++	if (page == NULL)
++	{
++		Spans = CreateSpans (Pixels);
++		return;
++	}
++
++	const int pageW = Atlas->PageW;
++	const bool remap = (ShadeMax > 0);
++	const BYTE direct = GPalette.WhiteIndex;
++
++	for (int x = 0; x < w; ++x)
++	{
++		const BYTE *src = page + (size_t)CellY * pageW + CellX + x;
++		BYTE *dst = Pixels + x * h;
++		for (int y = 0; y < h; ++y)
++		{
++			const BYTE cov = src[(size_t)y * pageW];
++			if (cov != 0)
++			{
++				if (remap)
++				{
++					const int rank = 1 + ((int)cov * (ShadeMax - 1) + 127) / 255;
++					dst[y] = Shades[rank];
++				}
++				else
++				{
++					dst[y] = direct;
++				}
++			}
++		}
++	}
++
++	Spans = CreateSpans (Pixels);
++}
++
++//==========================================================================
++//
++// FGlyphTexture :: GetPixels
++//
++//==========================================================================
++
++const BYTE *FGlyphTexture::GetPixels ()
++{
++	if (Pixels == NULL)
++	{
++		MakeTexture ();
++	}
++	return Pixels;
++}
++
++//==========================================================================
++//
++// FGlyphTexture :: GetColumn
++//
++//==========================================================================
++
++const BYTE *FGlyphTexture::GetColumn (unsigned int column, const Span **spans_out)
++{
++	if (Pixels == NULL)
++	{
++		MakeTexture ();
++	}
++	if (column >= Width)
++	{
++		column = Width - 1;
++	}
++	if (spans_out != NULL)
++	{
++		*spans_out = Spans[column];
++	}
++	return Pixels + column * Height;
++}
++
++//==========================================================================
++//
++// FGlyphSet
++//
++//==========================================================================
++
++TArray<FGlyphSet *> FGlyphSet::Sets;
++TArray<FGlyphAtlas *> FGlyphSet::Atlases;
++
++// 生成时产出的字号；运行时选与行高最接近的一份
++// Pick the atlas whose cell matches fontHeight * drawScale exactly, so the
++// 2D draw is a 1:1 texel->pixel mapping instead of a filtered upscale.
++// Sizes are the atlas cell sizes that are shipped in cnfont.pk3:
++//   console 8/16/24/32, SmallFont (9) -> 9/18/27/36/54,
++//   BigFont (15) -> 30/45/60/90.
++static const int GlyphSizes[] = { 8, 9, 16, 18, 24, 27, 30, 32, 36, 45, 48, 54, 60, 90 };
++static const int NumGlyphSizes = (int)countof (GlyphSizes);
++
++// 未收录码点的替换字形
++static const unsigned int ReplacementChar = 0xFFFD;
++
++//==========================================================================
++//
++// FGlyphSet :: FGlyphSet
++//
++//==========================================================================
++
++FGlyphSet::FGlyphSet (const FGlyphAtlas *atlas, int shadeMax, int fontHeight, int scale, const BYTE *shades)
++: Atlas (atlas), ShadeMax (shadeMax), FontHeight (fontHeight), Scale (scale), Advance (fontHeight)
++{
++	if (shades != NULL)
++	{
++		memcpy (Shades, shades, sizeof (Shades));
++	}
++	else
++	{
++		for (int i = 0; i < 256; ++i)
++		{
++			Shades[i] = (BYTE)i;
++		}
++	}
++}
++
++FGlyphSet::~FGlyphSet ()
++{
++	for (unsigned int i = 0; i < Created.Size (); ++i)
++	{
++		delete Created[i];
++	}
++}
++
++//==========================================================================
++//
++// FGlyphSet :: FindAtlas
++//
++// 选字号：优先不小于行高的最小一份，没有再退回最大一份。
++//
++//==========================================================================
++
++FGlyphAtlas *FGlyphSet::FindAtlas (int fontHeight, int scale)
++{
++	// scale is the draw-time pixel scale (CleanXfac, CleanXfac_1, or 1 for
++	// the console). Pick an atlas of exactly fontHeight * scale so the 2D
++	// draw is a 1:1 texel/pixel mapping.
++	const int wanted = fontHeight * scale;
++	int first = NumGlyphSizes - 1;
++	for (int i = 0; i < NumGlyphSizes; ++i)
++	{
++		if (GlyphSizes[i] >= wanted)
++		{
++			first = i;
++			break;
++		}
++	}
++
++	// 从 first 开始向上找，再向下找，跳过没打包进 pk3 的字号
++	for (int pass = 0; pass < 2; ++pass)
++	{
++		for (int i = (pass == 0 ? first : first - 1); 
++			 (pass == 0 ? i < NumGlyphSizes : i >= 0); 
++			 i += (pass == 0 ? 1 : -1))
++		{
++			const int cell = GlyphSizes[i];
++
++			// 已加载？
++			for (unsigned int j = 0; j < Atlases.Size (); ++j)
++			{
++				if (Atlases[j]->Cell == cell)
++				{
++					return Atlases[j];
++				}
++			}
++
++			FGlyphAtlas *atlas = new FGlyphAtlas;
++			if (atlas->Load (cell))
++			{
++
++				Atlases.Push (atlas);
++				return atlas;
++			}
++			delete atlas;
++		}
++	}
++	return NULL;
++}
++
++//==========================================================================
++//
++// FGlyphSet :: ForFont
++//
++//==========================================================================
++
++FGlyphSet *FGlyphSet::ForFont (int fontHeight, int shadeMax, int scale, const BYTE *shades)
++{
++	if (fontHeight <= 0)
++	{
++		return NULL;
++	}
++
++	// The caller (DrawText) knows how many screen pixels a design pixel maps to:
++	// ConsoleXfac=1 for the console, CleanXfac / CleanXfac_1 for everything else,
++	// both relative to a 320x200 design (3 at 1280x720, 4 at 1920x1080).
++	if (scale < 1)
++	{
++		scale = 1;
++	}
++	else if (scale > 8)
++	{
++		scale = 8;
++	}
++
++	for (unsigned int i = 0; i < Sets.Size (); ++i)
++	{
++		FGlyphSet *set = Sets[i];
++		if (set->FontHeight == fontHeight && set->ShadeMax == shadeMax && set->Scale == scale
++			&& memcmp (set->Shades, shades, 256) == 0)
++		{
++			return set;
++		}
++	}
++
++	FGlyphAtlas *atlas = FindAtlas (fontHeight, scale);
++	if (atlas == NULL)
++	{
++		return NULL;
++	}
++
++	FGlyphSet *set = new FGlyphSet (atlas, shadeMax, fontHeight, scale, shades);
++	Sets.Push (set);
++	return set;
++}
++
++//==========================================================================
++//
++// FGlyphSet :: ClearAll
++//
++//==========================================================================
++
++void FGlyphSet::ClearAll ()
++{
++	for (unsigned int i = 0; i < Sets.Size (); ++i)
++	{
++		delete Sets[i];
++	}
++	Sets.Clear ();
++
++	for (unsigned int i = 0; i < Atlases.Size (); ++i)
++	{
++		delete Atlases[i];
++	}
++	Atlases.Clear ();
++}
++
++//==========================================================================
++//
++// FGlyphSet :: GetChar
++//
++//==========================================================================
++
++FTexture *FGlyphSet::GetChar (unsigned int cp, int *width)
++{
++	if (width != NULL)
++	{
++		*width = Advance;
++	}
++
++	FTexture **cached = Glyphs.CheckKey (cp);
++	if (cached != NULL && *cached != NULL)
++	{
++		return *cached;
++	}
++
++	const FGlyphRec *rec = Atlas->Find (cp);
++	if (rec == NULL)
++	{
++		// 图集没收录：画替换字符，至少让人看出“这里有个字”
++		rec = Atlas->Find (ReplacementChar);
++		if (rec == NULL)
++		{
++			return NULL;
++		}
++	}
++
++	FGlyphTexture *tex = new FGlyphTexture (Atlas, rec->Page, rec->X, rec->Y,
++		Atlas->Cell, ShadeMax, FontHeight, Scale, Shades);
++	Glyphs[cp] = tex;
++	Created.Push (tex);
++	return tex;
++}
++
++//==========================================================================
++//
++// FGlyphSet :: GetCharWidth
++//
++// 图集里所有字形都是满宽方格，前进宽度就是缩放后的行高。
++//
++//==========================================================================
++
++int FGlyphSet::GetCharWidth (unsigned int cp) const
++{
++	(void)cp;
++	return Advance;
++}
++
+diff --git a/src/v_glyphfont.h b/src/v_glyphfont.h
+new file mode 100644
+index 0000000..65b181f
+--- /dev/null
++++ b/src/v_glyphfont.h
+@@ -0,0 +1,82 @@
++﻿/*
++** v_glyphfont.h
++**
++** 中文点阵字形回退（CJK glyph fallback）。
++**
++** 引擎原有的 FFont 只能处理单字节字符：每个字形是 Chars[] 里的一个
++** FTexture。中文码点远超 256，因此这里另立一套“稀疏字形表”：
++**
++**   - 字形数据来自 pk3 中的 CNF<size>IDX（索引）与 CNF<size>P<n>（图集页）
++**   - 每个字号一份图集，运行时选与字体行高最接近的一份，再按比例缩放
++**   - 字形纹理按需生成，像素值直接落在 FFont 的重映射表下标区间内，
++**     所以文字颜色、CR_UNTRANSLATED、控制台配色都照常生效
++**
++** 图集格式见 tools/fontgen/gen-cnfont.ps1 的注释。
++**
++**---------------------------------------------------------------------------
++**
++** This file is distributed under the same license as Zandronum.
++**
++*/
++
++#ifndef V_GLYPHFONT_H
++#define V_GLYPHFONT_H
++
++#include "doomtype.h"
++#include "tarray.h"
++
++class FTexture;
++class FGlyphAtlas;
++class FGlyphTexture;
++
++//==========================================================================
++//
++// 一组字形：同一字号 + 同一明暗级数（对应某个 FFont 的 ActiveColors）。
++//
++// 由 FFont 按需创建并缓存，不同字体可以共享同一组（只要行高和色阶一致）。
++//
++//==========================================================================
++
++class FGlyphSet
++{
++public:
++	// fontHeight：目标字体的行高（FFont::GetHeight()）
++	// shadeMax：满覆盖像素映射到的重映射下标，通常是 ActiveColors - 1
++	// scale：绘制时的像素倍率（CleanXfac / CleanXfac_1，控制台为 1），
++	//        用来挑一份格子大小正好等于 fontHeight * scale 的图集，实现 1:1 采样。
++	// 没有可用的字形图集时返回 NULL。
++	static FGlyphSet *ForFont (int fontHeight, int shadeMax, int scale, const BYTE *shades);
++
++	// 释放全部字形缓存（换 WAD、关闭视频时调用）
++	static void ClearAll ();
++
++	// 取字形纹理。*width 返回前进宽度（已按目标行高缩放）。
++	// 图集里没有的码点会回退到替换字形；连替换字形都没有时返回 NULL。
++	FTexture *GetChar (unsigned int cp, int *width);
++
++	// 只查前进宽度，不生成纹理（自动换行时用得很多）
++	int GetCharWidth (unsigned int cp) const;
++
++private:
++	FGlyphSet (const FGlyphAtlas *atlas, int shadeMax, int fontHeight, int scale, const BYTE *shades);
++	~FGlyphSet ();
++
++	const FGlyphAtlas *Atlas;
++	const int ShadeMax;
++	const int FontHeight;
++	const int Scale;					// 取图集时使用的 CleanXfac（控制台固定 1）
++	BYTE Shades[256];					// 亮度排序后的调色板下标（1=最暗）
++	int Advance;						// 缩放后的单字前进宽度
++
++	TMap<unsigned int, FTexture *> Glyphs;
++	TArray<FTexture *> Created;
++
++	static TArray<FGlyphSet *> Sets;
++	static TArray<FGlyphAtlas *> Atlases;
++
++	static FGlyphAtlas *FindAtlas (int fontHeight, int scale);
++
++	friend class FGlyphTexture;
++};
++
++#endif // V_GLYPHFONT_H
+diff --git a/src/v_text.cpp b/src/v_text.cpp
+index 041ca14..40dd432 100644
+--- a/src/v_text.cpp
++++ b/src/v_text.cpp
+@@ -46,6 +46,14 @@
+ 
+ #include "doomstat.h"
+ #include "templates.h"
++#include "c_cvars.h"
++
++// [CN] Black drop shadow for menu-sized text; the engine parses DTA_Shadow
++// but never renders it, so DrawTextV draws the glyph twice instead.
++CVAR(Bool, cl_cnfontshadow, false, CVAR_ARCHIVE)
++
++// [CN] UTF-8 decoding
++#include "utf8_util.h"
+ 
+ // [BB] New #includes.
+ #include "sv_main.h"
+@@ -84,6 +92,7 @@ void STACK_ARGS DCanvas::DrawChar (FFont *font, int normalcolor, int x, int y, B
+ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *string, va_list taglist)
+ {
+ 	INTBOOL boolval;
++	int intval;
+ 	va_list tags;
+ 	uint32 tag;
+ 
+@@ -98,6 +107,12 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 	int			height;
+ 	int			forcedwidth = 0;
+ 	int			scalex, scaley;
++	// [CN] Pixel scale the glyph is drawn at. Text with no scaling tags is
++	// drawn 1:1; DTA_Clean* tags scale the glyph texture by CleanXfac(_1).
++	int			drawfac;
++	// [CN] Screen pixels per unit of the position space; used to keep the CJK
++	// outline exactly one pixel wide.
++	int			posfac;
+ 	int			kerning;
+ 	FTexture *pic;
+ 
+@@ -112,6 +127,18 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 	height = font->GetHeight () + 1;
+ 	kerning = font->GetDefaultKerning ();
+ 
++	// [CN] The Doom fonts already carry their own baked outline, so only the
++	// CJK fallback glyphs get a synthetic one. Text below 9px is too small to
++	// carry an outline without the strokes turning into a blob.
++	const bool shadowAllowed = cl_cnfontshadow && font->GetHeight() >= 9;
++	// [CN] CJK ink is drawn centered in its cell, which sits a little lower
++	// than the Latin baseline. Lift CJK glyphs by ~1/8 em so mixed lines line
++	// up on the bottom. scaley converts design units to the position space of
++	// the current draw call (1 for DTA_Clean, CleanYfac for DTA_CleanNoMove).
++	// The 8px console font already puts its baseline at 7/8 of the cell, so its
++	// CJK glyphs only need the cell alignment (no extra lift).
++	const int cjkLift = font->GetHeight() >= 9 ? (font->GetHeight() * 2 + 7) / 15 : 0;
++
+ 	ch = (const BYTE *)string;
+ 	cx = x;
+ 	cy = y;
+@@ -119,6 +146,8 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 	// Parse the tag list to see if we need to adjust for scaling.
+  	maxwidth = Width;
+ 	scalex = scaley = 1;
++	drawfac = 1;
++	posfac = 1;
+ 
+ #ifndef NO_VA_COPY
+ 	va_copy(tags, taglist);
+@@ -162,6 +191,7 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 			{
+ 				scalex = CleanXfac_1;
+ 				scaley = CleanYfac_1;
++				drawfac = CleanXfac_1;
+ 				maxwidth = Width - (Width % scalex);
+ 			}
+ 			break;
+@@ -172,6 +202,7 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 			{
+ 				scalex = CleanXfac;
+ 				scaley = CleanYfac;
++				drawfac = CleanXfac;
+ 				maxwidth = Width - (Width % scalex);
+ 			}
+ 			break;
+@@ -182,10 +213,22 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 			if (boolval)
+ 			{
+ 				scalex = scaley = 1;
++				// DrawTexture scales the glyph by CleanXfac for these tags.
++				drawfac = CleanXfac;
++				posfac = CleanYfac;
+ 				maxwidth = 320;
+ 			}
+ 			break;
+ 
++		// [CN] Integer glyph scale for small text (see c_console.cpp).
++		case DTA_FontScale:
++			intval = va_arg (tags, int);
++			if (intval > 0)
++			{
++				scalex = scaley = drawfac = intval;
++			}
++			break;
++
+ 		case DTA_VirtualWidth:
+ 			maxwidth = va_arg (tags, int);
+ 			scalex = scaley = 1;
+@@ -211,12 +254,12 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 		
+ 	while ((const char *)ch - string < maxstrlen)
+ 	{
+-		c = *ch++;
+-		if (!c)
++		if (*ch == 0)
+ 			break;
+ 
+-		if (c == TEXTCOLOR_ESCAPE)
++		if (*ch == TEXTCOLOR_ESCAPE)
+ 		{
++			++ch;
+ 			EColorRange newcolor = V_ParseFontColor (ch, normalcolor, boldcolor);
+ 			if (newcolor != CR_UNDEFINED)
+ 			{
+@@ -225,15 +268,68 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 			continue;
+ 		}
+ 		
+-		if (c == '\n')
++		if (*ch == '\n')
+ 		{
++			++ch;
+ 			cx = x;
+ 			cy += height;
+ 			continue;
+ 		}
+ 
+-		if (NULL != (pic = font->GetChar (c, &w)))
++		// [CN] Strict UTF-8 decode. Text that is not valid UTF-8 falls back to
++		// Latin-1 byte-by-byte, so old CP-1252 content renders unchanged.
++		unsigned int cp;
++		int used = UTF8_Decode ((const char *)ch, &cp);
++		ch += used;
++		c = (int)cp;
++
++		if (NULL != (pic = font->GetCharForScale (c, &w, drawfac)))
+ 		{
++			const bool isCJK = (c >= 0x100);
++			const int gy = isCJK ? cy - cjkLift * scaley : cy;
++
++			if (isCJK && shadowAllowed)
++			{
++				// [CN] Full 1px outline: draw the glyph four times in solid
++				// black before the glyph itself. The offset is converted to
++				// exactly one screen pixel, so the outline does not grow with
++				// DTA_Clean (where positions are in design units).
++				static const int shadowOfs[4][2] =
++				{
++					{ -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }
++				};
++				const double step = 1.0 / (double)(posfac > 0 ? posfac : 1);
++
++				for (int s = 0; s < 4; ++s)
++				{
++					const double sx = cx + shadowOfs[s][0] * step;
++					const double sy = gy + shadowOfs[s][1] * step;
++					va_list stags;
++#ifndef NO_VA_COPY
++					va_copy(stags, taglist);
++#else
++					stags = taglist;
++#endif
++					if (forcedwidth)
++					{
++						DrawTexture (pic, sx, sy,
++							DTA_ColorOverlay, 0xFF000000,
++							DTA_Translation, range,
++							DTA_DestWidth, forcedwidth,
++							DTA_DestHeight, height,
++							TAG_MORE, &stags);
++					}
++					else
++					{
++						DrawTexture (pic, sx, sy,
++							DTA_ColorOverlay, 0xFF000000,
++							DTA_Translation, range,
++							TAG_MORE, &stags);
++					}
++					va_end (stags);
++				}
++			}
++
+ #ifndef NO_VA_COPY
+ 			va_copy(tags, taglist);
+ #else
+@@ -242,7 +338,7 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 			if (forcedwidth)
+ 			{
+ 				w = forcedwidth;
+-				DrawTexture (pic, cx, cy,
++				DrawTexture (pic, cx, gy,
+ 					DTA_Translation, range,
+ 					DTA_DestWidth, forcedwidth,
+ 					DTA_DestHeight, height,
+@@ -250,7 +346,7 @@ void DCanvas::DrawTextV(FFont *font, int normalcolor, int x, int y, const char *
+ 			}
+ 			else
+ 			{
+-				DrawTexture (pic, cx, cy,
++				DrawTexture (pic, cx, gy,
+ 					DTA_Translation, range,
+ 					TAG_MORE, &tags);
+ 			}
+@@ -311,7 +407,10 @@ int FFont::StringWidth (const BYTE *string) const
+ 		}
+ 		else
+ 		{
+-			w += GetCharWidth (*string++) + GlobalKerning;
++			// [CN] Measure per code point so one CJK character counts once
++			unsigned int cp;
++			string += UTF8_Decode ((const char *)string, &cp);
++			w += GetCharWidth ((int)cp) + GlobalKerning;
+ 		}
+ 	}
+ 				
+@@ -473,6 +572,11 @@ void V_StripColors( char *pszString )
+ // [RC] Returns whether this character is allowed in names.
+ bool v_IsCharAcceptableInNames ( char c )
+ {
++	// [CN] Allow UTF-8 multi-byte sequences so CJK names can be typed.
++	// (char is signed, so test the unsigned value.)
++	if ( static_cast<unsigned char>( c ) >= 0x80 )
++		return true;
++
+ 	// Allow color codes.
+ 	if ( c == 28 )
+ 		return true;
+@@ -507,6 +611,10 @@ bool v_IsCharAcceptableInNames ( char c )
+ // [RC] Returns whether this character is invisible.
+ bool v_IsCharacterWhitespace ( char c )
+ {
++	// [CN] A byte >= 0x80 is part of a visible UTF-8 character, never whitespace.
++	if ( static_cast<unsigned char>( c ) >= 0x80 )
++		return false;
++
+ 	// System ascii < 32 is invisible.
+ 	if ( c <= 31 )
+ 		return true;
+@@ -530,6 +638,18 @@ bool v_IsCharacterWhitespace ( char c )
+ 	return false;
+ }
+ 
++// [CN] Truncate a string without splitting a UTF-8 sequence.
++static void V_TruncateUTF8 ( FString &String, size_t length )
++{
++	if ( String.Len() <= length )
++		return;
++
++	while ( length > 0 && ( static_cast<unsigned char>( String[length] ) & 0xC0 ) == 0x80 )
++		--length;
++
++	String.Truncate( length );
++}
++
+ // [RC] Conforms names to meet standards.
+ void V_CleanPlayerName( FString &String, bool bPrintWarning )
+ {
+@@ -549,7 +669,7 @@ void V_CleanPlayerName( FString &String, bool bPrintWarning )
+ 		if ( bPrintWarning )
+ 			Printf( PRINT_MEDIUM, "Your name is too long and can't be used! The maximum length is %d characters.\n", MAXPLAYERNAMEBUFFER );
+ 
+-		String.Truncate( MAXPLAYERNAMEBUFFER - 2 );
++		V_TruncateUTF8( String, MAXPLAYERNAMEBUFFER - 2 );
+ 	}
+ 	// [AK] We also need to leave enough room to put the "\\c-" at the end of the name.
+ 	else if (( String.Len() == MAXPLAYERNAMEBUFFER ) && ( String[MAXPLAYERNAMEBUFFER - 2] != TEXTCOLOR_ESCAPE ))
+@@ -557,7 +677,7 @@ void V_CleanPlayerName( FString &String, bool bPrintWarning )
+ 		if ( bPrintWarning )
+ 			Printf( PRINT_MEDIUM, "You didn't leave enough room for the terminating (\\c-) color code.\n" );
+ 
+-		String.Truncate( MAXPLAYERNAMEBUFFER - 2 );	
++		V_TruncateUTF8( String, MAXPLAYERNAMEBUFFER - 2 );	
+ 	}
+ 
+ 	// Go through and remove the illegal characters.
+@@ -633,7 +753,7 @@ void V_CleanPlayerName( FString &String, bool bPrintWarning )
+ 	// doesn't exceed the maximum allowed characters in a player's name.
+ 	else if ( tempString.Len( ) > MAXPLAYERNAME )
+ 	{
+-		tempString.Truncate( MAXPLAYERNAME );
++		V_TruncateUTF8( tempString, MAXPLAYERNAME );
+ 	}
+ 
+ 	V_ColorizeString ( tempString );
+@@ -826,10 +946,13 @@ FBrokenLines *V_BreakLines (FFont *font, int maxwidth, const BYTE *string)
+ 
+ 	i = w = 0;
+ 
+-	while ( (c = *string++) && i < countof(lines) )
++	while (*string != 0 && i < countof(lines))
+ 	{
+-		if (c == TEXTCOLOR_ESCAPE)
++		const BYTE *charstart = string;
++
++		if (*string == TEXTCOLOR_ESCAPE)
+ 		{
++			string++;
+ 			if (*string)
+ 			{
+ 				if (*string == '[')
+@@ -853,11 +976,16 @@ FBrokenLines *V_BreakLines (FFont *font, int maxwidth, const BYTE *string)
+ 			continue;
+ 		}
+ 
+-		if (isspace(c)) 
++		// [CN] Measure per code point. CJK has no spaces, so wrap before the current character.
++		unsigned int cp;
++		string += UTF8_Decode ((const char *)string, &cp);
++		c = (int)cp;
++
++		if (cp < 0x80 && isspace(c)) 
+ 		{
+ 			if (!lastWasSpace)
+ 			{
+-				space = string - 1;
++				space = charstart;
+ 				lastWasSpace = true;
+ 			}
+ 		}
+@@ -871,7 +999,7 @@ FBrokenLines *V_BreakLines (FFont *font, int maxwidth, const BYTE *string)
+ 		if ((w > 0 && w + nw > maxwidth) || c == '\n')
+ 		{ // Time to break the line
+ 			if (!space)
+-				space = string - 1;
++				space = charstart;
+ 
+ 			breakit (&lines[i], font, start, space, linecolor);
+ 			if (c == '\n')
+@@ -901,8 +1029,8 @@ FBrokenLines *V_BreakLines (FFont *font, int maxwidth, const BYTE *string)
+ 		}
+ 	}
+ 
+-	// String here is pointing one character after the '\0'
+-	if (i < countof(lines) && --string - start >= 1)
++	// [CN] On exit string already points at the terminating NUL
++	if (i < countof(lines) && string - start >= 1)
+ 	{
+ 		const BYTE *s = start;
+ 
+diff --git a/src/v_video.cpp b/src/v_video.cpp
+index 5159fbe..bc06a34 100644
+--- a/src/v_video.cpp
++++ b/src/v_video.cpp
+@@ -1321,40 +1321,93 @@ CCMD(clean)
+ 	Printf ("CleanXfac: %d\nCleanYfac: %d\n", CleanXfac, CleanYfac);
+ }
+ 
++//==========================================================================
+ //
+-// V_SetResolution
++// [CN] V_UpdateCleanFacs
+ //
+-bool V_DoModeSetup (int width, int height, int bits)
++// Recomputes the 2D UI scale factors for the given screen size. Split out of
++// V_DoModeSetup so the cl_cnuiscale cvar can apply without recreating the
++// framebuffer.
++//
++//==========================================================================
++
++
++static void V_UpdateCleanFacs (int width, int height);
++
++
++// [CN] Console text scale, selectable in the video options: 0 keeps the
++// engine's original 1:1 console, 1..4 map to 8/16/24/32px. It does not depend
++// on the screen height.
++CUSTOM_CVAR (Int, cl_cnconscale, 0, CVAR_ARCHIVE)
+ {
+-	DFrameBuffer *buff = I_SetMode (width, height, screen);
+-	int cx1, cx2;
++	if (self < 0)
++	{
++		self = 0;
++	}
++	else if (self > 4)
++	{
++		self = 4;
++	}
+ 
+-	if (buff == NULL)
++	if (screen != NULL && gamestate != GS_STARTUP)
+ 	{
+-		return false;
++		C_InitConsole (screen->GetWidth(), screen->GetHeight(), true);
++	}
++}
++// [CN] Legacy integer scaling for the chat prompt and notification text.
++// 0 = use the engine's own scaling (default), 1 = the old readable scale
++// (720p 1x, 1080p 2x, 1440p 3x, ...).
++CUSTOM_CVAR (Int, cl_cnchatscale, 0, CVAR_ARCHIVE)
++{
++	if (self < 0)
++	{
++		self = 0;
++	}
++	else if (self > 1)
++	{
++		self = 1;
++	}
++}
++// [CN] Menu scale: 0 keeps the engine's own scale, 1..6 cap it (labels
++// 2x..7x). Applied only while the menus are drawn/handled, so it does not
++// affect the console, messages or HUD.
++CUSTOM_CVAR (Int, cl_cnuiscale, 0, CVAR_ARCHIVE)
++{
++	if (self < 0)
++	{
++		self = 0;
++	}
++	else if (self > 6)
++	{
++		self = 6;
+ 	}
+ 
+-	screen = buff;
+-	GC::WriteBarrier(screen);
+-	screen->SetGamma (Gamma);
++	// The config may be loaded after the mode is set up, so update the menu
++	// scale whenever the screen already exists (the old gamestate check left
++	// MenuXfac at the pre-config value during the title screen).
++	if (screen != NULL)
++	{
++		V_UpdateCleanFacs (screen->GetWidth(), screen->GetHeight());
++	}
++}
++
+ 
+-	// Load fonts now so they can be packed into textures straight away,
+-	// if D3DFB is being used for the display.
+-	FFont::StaticPreloadFonts();
++
++static void V_UpdateCleanFacs (int width, int height)
++{
++	int cx1, cx2;
+ 
+ 	V_CalcCleanFacs(320, 200, width, height, &CleanXfac, &CleanYfac, &cx1, &cx2);
+ 
+ 	CleanWidth = width / CleanXfac;
+ 	CleanHeight = height / CleanYfac;
+-	assert(CleanWidth >= 320);
+-	assert(CleanHeight >= 200);
+ 
+ 	if (width < 800 || width >= 960)
+ 	{
+ 		if (cx1 < cx2)
+ 		{
+ 			// Special case in which we don't need to scale down.
+-			CleanXfac_1 = 
++			CleanXfac_1 =
+ 			CleanYfac_1 = cx1;
+ 		}
+ 		else
+@@ -1362,7 +1415,7 @@ bool V_DoModeSetup (int width, int height, int bits)
+ 			CleanXfac_1 = MAX(CleanXfac - 1, 1);
+ 			CleanYfac_1 = MAX(CleanYfac - 1, 1);
+ 			// On larger screens this is not enough so make sure it's at most 3/4 of the screen's width
+-			while (CleanXfac_1 * 320 > screen->GetWidth()*3/4 && CleanXfac_1 > 2)
++			while (CleanXfac_1 * 320 > width*3/4 && CleanXfac_1 > 2)
+ 			{
+ 				CleanXfac_1--;
+ 				CleanYfac_1--;
+@@ -1379,6 +1432,46 @@ bool V_DoModeSetup (int width, int height, int bits)
+ 		CleanHeight_1 = CleanHeight;
+ 	}
+ 
++	// [CN] cl_cnuiscale caps the menu scale only. It is applied by the menu
++	// system (M_Drawer / DMenu::Responder) through MenuXfac/MenuYfac, so the
++	// HUD, console and messages keep the engine's own scale.
++	MenuXfac = CleanXfac;
++	MenuYfac = CleanYfac;
++	MenuXfac_1 = CleanXfac_1;
++	MenuYfac_1 = CleanYfac_1;
++	if (cl_cnuiscale > 0)
++	{
++		// The option values are labeled one below the effective scale (1 -> 2x).
++		const int cap = clamp<int>(cl_cnuiscale + 1, 1, 8);
++		MenuXfac = MIN(MenuXfac, cap);
++		MenuYfac = MIN(MenuYfac, cap);
++		MenuXfac_1 = MIN(MenuXfac_1, cap);
++		MenuYfac_1 = MIN(MenuYfac_1, cap);
++	}
++}
++
++//
++// V_SetResolution
++//
++bool V_DoModeSetup (int width, int height, int bits)
++{
++	DFrameBuffer *buff = I_SetMode (width, height, screen);
++
++	if (buff == NULL)
++	{
++		return false;
++	}
++
++	screen = buff;
++	GC::WriteBarrier(screen);
++	screen->SetGamma (Gamma);
++
++	// Load fonts now so they can be packed into textures straight away,
++	// if D3DFB is being used for the display.
++	FFont::StaticPreloadFonts();
++
++	V_UpdateCleanFacs (width, height);
++
+ 
+ 	DisplayWidth = width;
+ 	DisplayHeight = height;
+diff --git a/src/v_video.h b/src/v_video.h
+index 4d8a5ad..e0c78e0 100644
+--- a/src/v_video.h
++++ b/src/v_video.h
+@@ -46,6 +46,9 @@
+ 
+ extern int CleanWidth, CleanHeight, CleanXfac, CleanYfac;
+ extern int CleanWidth_1, CleanHeight_1, CleanXfac_1, CleanYfac_1;
++// [CN] Menu-only scale (see v_draw.cpp)
++extern int MenuXfac, MenuYfac;
++extern int MenuXfac_1, MenuYfac_1;
+ extern int DisplayWidth, DisplayHeight, DisplayBits;
+ 
+ bool V_DoModeSetup (int width, int height, int bits);
+@@ -128,6 +131,10 @@ enum
+ 
+ 	// [BB] bool: Set DTA_VirtualWidth and DTA_VirtualHeight to con_virtualwidth and con_virtualheight respectively (not limited to text).
+ 	DTA_UseVirtualScreen,
++
++	// [CN] int: draw a font glyph at N times its normal size (positions are not
++	// scaled). Used for the console/chat text so CJK glyphs have enough pixels.
++	DTA_FontScale,
+ };
+ 
+ enum
+diff --git a/src/win32/i_input.cpp b/src/win32/i_input.cpp
+index 6bddb04..0dec59c 100644
+--- a/src/win32/i_input.cpp
++++ b/src/win32/i_input.cpp
+@@ -284,10 +284,47 @@ bool GUIWndProcHook(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam, LRESU
+ 	case WM_SYSCHAR:
+ 		if (wParam >= ' ')		// only send displayable characters
+ 		{
+-			ev.subtype = EV_GUI_Char;
+-			ev.data1 = wParam;
+-			ev.data2 = (message == WM_SYSCHAR);
+-			D_PostEvent(&ev);
++			// [CN] The window is ANSI, so WM_CHAR delivers bytes in the system codepage.
++			// On a Chinese Windows, DBCS characters arrive as two WM_CHAR messages.
++			// Reassemble the character, convert it to UTF-8 and post it byte by byte
++			// so the engine keeps its byte-string model.
++			static BYTE pendingLead = 0;
++			BYTE bytes[2];
++			int count;
++
++			BYTE b = (BYTE)wParam;
++			if (pendingLead != 0)
++			{
++				bytes[0] = pendingLead;
++				bytes[1] = b;
++				pendingLead = 0;
++				count = 2;
++			}
++			else if (IsDBCSLeadByteEx (CP_ACP, b))
++			{
++				pendingLead = b;
++				return true;
++			}
++			else
++			{
++				bytes[0] = b;
++				count = 1;
++			}
++
++			WCHAR wbuf[4];
++			int wlen = MultiByteToWideChar (CP_ACP, 0, (LPCSTR)bytes, count, wbuf, countof (wbuf));
++			if (wlen > 0)
++			{
++				char utf8[16];
++				int len = WideCharToMultiByte (CP_UTF8, 0, wbuf, wlen, utf8, sizeof (utf8), NULL, NULL);
++				for (int i = 0; i < len; ++i)
++				{
++					ev.subtype = EV_GUI_Char;
++					ev.data1 = (BYTE)utf8[i];
++					ev.data2 = (message == WM_SYSCHAR);
++					D_PostEvent(&ev);
++				}
++			}
+ 			return true;
+ 		}
+ 		break;
+@@ -903,43 +940,122 @@ void I_PutInClipboard (const char *str)
+ 		return;
+ 	EmptyClipboard ();
+ 
+-	HGLOBAL cliphandle = GlobalAlloc (GMEM_DDESHARE, strlen (str) + 1);
+-	if (cliphandle != NULL)
++	// [CN] Text is UTF-8 internally. Write CF_UNICODETEXT first so other
++	// applications see CJK correctly, plus an ANSI copy for legacy apps.
++	int wlen = MultiByteToWideChar (CP_UTF8, 0, str, -1, NULL, 0);
++	if (wlen > 0)
+ 	{
+-		char *ptr = (char *)GlobalLock (cliphandle);
+-		strcpy (ptr, str);
+-		GlobalUnlock (cliphandle);
+-		SetClipboardData (CF_TEXT, cliphandle);
++		HGLOBAL wclip = GlobalAlloc (GMEM_DDESHARE, wlen * sizeof (WCHAR));
++		if (wclip != NULL)
++		{
++			WCHAR *wptr = (WCHAR *)GlobalLock (wclip);
++			if (wptr != NULL)
++			{
++				MultiByteToWideChar (CP_UTF8, 0, str, -1, wptr, wlen);
++				GlobalUnlock (wclip);
++				SetClipboardData (CF_UNICODETEXT, wclip);
++			}
++			else
++			{
++				GlobalFree (wclip);
++			}
++		}
++
++		WCHAR *wide = new WCHAR[wlen];
++		MultiByteToWideChar (CP_UTF8, 0, str, -1, wide, wlen);
++		int alen = WideCharToMultiByte (CP_ACP, 0, wide, -1, NULL, 0, NULL, NULL);
++		if (alen > 0)
++		{
++			HGLOBAL cliphandle = GlobalAlloc (GMEM_DDESHARE, alen);
++			if (cliphandle != NULL)
++			{
++				char *ptr = (char *)GlobalLock (cliphandle);
++				if (ptr != NULL)
++				{
++					WideCharToMultiByte (CP_ACP, 0, wide, -1, ptr, alen, NULL, NULL);
++					GlobalUnlock (cliphandle);
++					SetClipboardData (CF_TEXT, cliphandle);
++				}
++				else
++				{
++					GlobalFree (cliphandle);
++				}
++			}
++		}
++		delete[] wide;
+ 	}
++
+ 	CloseClipboard ();
+ }
+ 
+ FString I_GetFromClipboard (bool return_nothing)
+ {
+ 	FString retstr;
+-	HGLOBAL cliphandle;
+-	char *clipstr;
+-	char *nlstr;
+ 
+-	if (return_nothing || !IsClipboardFormatAvailable (CF_TEXT) || !OpenClipboard (Window))
++	if (return_nothing || !OpenClipboard (Window))
+ 		return retstr;
+ 
+-	cliphandle = GetClipboardData (CF_TEXT);
+-	if (cliphandle != NULL)
++	// [CN] Prefer CF_UNICODETEXT and convert back to UTF-8, otherwise CJK
++	// characters depend on the system codepage and get lost.
++	if (IsClipboardFormatAvailable (CF_UNICODETEXT))
+ 	{
+-		clipstr = (char *)GlobalLock (cliphandle);
+-		if (clipstr != NULL)
++		HGLOBAL cliphandle = GetClipboardData (CF_UNICODETEXT);
++		if (cliphandle != NULL)
+ 		{
+-			// Convert CR-LF pairs to just LF while copying to the FString
+-			for (nlstr = clipstr; *nlstr != '\0'; ++nlstr)
++			const WCHAR *wclip = (const WCHAR *)GlobalLock (cliphandle);
++			if (wclip != NULL)
+ 			{
+-				if (nlstr[0] == '\r' && nlstr[1] == '\n')
++				int len = WideCharToMultiByte (CP_UTF8, 0, wclip, -1, NULL, 0, NULL, NULL);
++				if (len > 0)
+ 				{
+-					nlstr++;
++					char *utf8 = new char[len];
++					WideCharToMultiByte (CP_UTF8, 0, wclip, -1, utf8, len, NULL, NULL);
++					for (const char *p = utf8; *p != '\0'; ++p)
++					{
++						if (p[0] == '\r' && p[1] == '\n')
++						{
++							++p;
++						}
++						retstr += *p;
++					}
++					delete[] utf8;
++				}
++				GlobalUnlock (cliphandle);
++			}
++		}
++	}
++	else if (IsClipboardFormatAvailable (CF_TEXT))
++	{
++		HGLOBAL cliphandle = GetClipboardData (CF_TEXT);
++		if (cliphandle != NULL)
++		{
++			const char *clipstr = (const char *)GlobalLock (cliphandle);
++			if (clipstr != NULL)
++			{
++				int wlen = MultiByteToWideChar (CP_ACP, 0, clipstr, -1, NULL, 0);
++				if (wlen > 0)
++				{
++					WCHAR *wide = new WCHAR[wlen];
++					MultiByteToWideChar (CP_ACP, 0, clipstr, -1, wide, wlen);
++					int len = WideCharToMultiByte (CP_UTF8, 0, wide, -1, NULL, 0, NULL, NULL);
++					if (len > 0)
++					{
++						char *utf8 = new char[len];
++						WideCharToMultiByte (CP_UTF8, 0, wide, -1, utf8, len, NULL, NULL);
++						for (const char *p = utf8; *p != '\0'; ++p)
++						{
++							if (p[0] == '\r' && p[1] == '\n')
++							{
++								++p;
++							}
++							retstr += *p;
++						}
++						delete[] utf8;
++					}
++					delete[] wide;
+ 				}
+-				retstr += *nlstr;
++				GlobalUnlock (cliphandle);
+ 			}
+-			GlobalUnlock (clipstr);
+ 		}
+ 	}
+ 
+diff --git a/wadsrc/static/language.enu b/wadsrc/static/language.enu
+index e52b289..444532e 100644
+--- a/wadsrc/static/language.enu
++++ b/wadsrc/static/language.enu
+@@ -9,6 +9,8 @@ PRESSYN = "press y or n.";
+ 
+ QUITMSG = "are you sure you want to\nquit this great game?";
+ TXT_YES = "Yes";
++TXT_SAY = "Say: ";
++TXT_SAY_TO = "Say <to %s>: ";
+ TXT_NO = "No";
+ 
+ // Quit Doom 1 messages

@@ -1,0 +1,283 @@
+OptionValue "SpriteclipModes"
+{
+	0, "从不"
+	1, "智能"
+	2, "总是"
+	3, "更智能"
+}
+
+OptionValue "EnhancedStealth"
+{
+	0, "从不"
+	1, "仅红外"
+	2, "红外和照明"
+	3, "任意固定色图"
+}
+
+OptionValue "VBOModes"
+{
+	0, "关"
+	1, "静态"
+	2, "动态"
+}
+
+OptionValue "FilterModes"
+{
+	0, "无"
+	1, "无（最近 mipmap）"
+	5, "无（线性 mipmap）"
+	2, "线性"
+	3, "双线性"
+	4, "三线性"
+}
+
+OptionValue "TextureFormats"
+{
+	0, "RGBA8"
+	1, "RGB5_A1"
+	2, "RGBA4"
+	3, "RGBA2"
+	// [BB] Added modes for texture compression.
+	4, "COMPR_RGBA"
+	5, "S3TC_DXT1"
+	6, "S3TC_DXT3"
+	7, "S3TC_DXT5"
+}
+
+OptionValue "Anisotropy"
+{
+	1, "关"
+	2, "2x"
+	4, "4x"
+	8, "8x"
+	16, "16x"
+}
+
+OptionValue "Colormaps"
+{
+	0, "用作调色板"
+	1, "混合"
+}
+
+OptionValue "LightingModes"
+{
+	0, "标准"
+	1, "明亮"
+	2, "Doom"
+	3, "黑暗"
+	4, "旧版"
+	8, "软件"
+}
+
+OptionValue "Precision"
+{
+	0, "速度"
+	1, "质量"
+}
+
+
+OptionValue "Hz"
+{
+	0, "最佳"
+	60, "60"
+	70, "70"
+	72, "72"
+	75, "75"
+	85, "85"
+	100, "100"
+}
+
+OptionValue "BillboardModes"
+{
+	0, "Y 轴"
+	1, "X/Y 轴"
+}
+
+
+OptionValue "Particles"
+{
+	0, "方形"
+	1, "圆形"
+	2, "平滑"
+}
+
+OptionValue "HqResizeModes"
+{
+   0, "关"
+   1, "Scale2x"
+   2, "Scale3x"
+   3, "Scale4x"
+   4, "hq2x"
+   5, "hq3x"
+   6, "hq4x"
+}
+
+OptionValue "HqResizeTargets"
+{
+   0, "全部"
+   1, "精灵/字体"
+}
+ 
+OptionValue "FogMode"
+{
+	0, "关"
+	1, "标准"
+	2, "径向"
+}
+
+OptionValue "FuzzStyle"
+{
+	0, "阴影"
+	1, "像素毛糙"
+	2, "平滑毛糙"
+	3, "旋涡毛糙"
+	4, "半透明毛糙"
+	6, "噪点"
+	7, "平滑噪点"
+	//5, "Jagged fuzz" I can't see any difference between this and 4 so it's disabled for now.
+}
+
+OptionMenu "GLTextureGLOptions"
+{
+	Title "纹理选项"
+	Option "启用纹理",			gl_texture,						"YesNo"
+	Option "纹理过滤模式",		gl_texture_filter,				"FilterModes"
+	Option "各向异性过滤",		gl_texture_filter_anisotropic,	"Anisotropy"
+	Option "纹理格式",			gl_texture_format,				"TextureFormats"
+	Option "启用高清纹理",		gl_texture_usehires,			"YesNo"
+	Option "高质量缩放模式",	gl_texture_hqresize,			"HqResizeModes"
+	Option "缩放纹理",			gl_texture_hqresize_textures,	"OnOff"
+	Option "缩放精灵",			gl_texture_hqresize_sprites,	"OnOff"
+	Option "缩放字体",				gl_texture_hqresize_fonts,		"OnOff"
+	Option "预缓存 GL 纹理",		gl_precache,					"YesNo"
+	Option "摄像机纹理离屏",	gl_usefb,						"OnOff"
+	Option "裁剪精灵边缘",			gl_trimsprites,					"OnOff"
+}
+
+OptionMenu "GLLightOptions"
+{
+	Title "动态光源"
+	Option "启用动态光源",	gl_lights,						"YesNo"
+	Option "启用光源定义",	gl_attachedlights,				"YesNo"
+	Option "裁剪光源",				gl_lights_checkside,			"YesNo"
+	Option "光源影响精灵",		gl_light_sprites,				"YesNo"
+	Option "光源影响粒子",	gl_light_particles,				"YesNo"
+	Option "强制加色光照",	gl_lights_additive,				"YesNo"
+	Slider "光照强度",			gl_lights_intensity, 			0.0, 1.0, 0.1
+	Slider "光源大小",				gl_lights_size,					0.0, 2.0, 0.1
+	Option "光源使用着色器",	gl_dynlight_shader,				"YesNo"
+}
+
+OptionMenu "GLPrefOptions"
+{
+	Title "OpenGL 首选项"
+	Option "扇区光照模式",			gl_lightmode,					"LightingModes"
+	Option "雾效模式",					gl_fogmode,						"FogMode"
+	Option "雾效强制全亮",		gl_brightfog,					"YesNo"
+	Slider "武器光照强度",		gl_weaponlight,					0,32, 2
+	Option "镜面环境映射",gl_mirror_envmap,				"OnOff"
+	Option "增强夜视模式",gl_enhanced_nightvision,		"OnOff"
+	Option "夜视显示潜行怪物",gl_enhanced_nv_stealth,			"EnhancedStealth"
+	Option "雾中强制亮度",	gl_spritebrightfog,				"OnOff"
+	Option "调整精灵裁剪",	gl_spriteclip,					"SpriteclipModes"
+	Option "平滑精灵边缘",		gl_sprite_blend,				"OnOff"
+	Option "毛糙样式",				gl_fuzztype,					"FuzzStyle"
+	Option "精灵告示牌",			gl_billboard_mode,				"BillboardModes"
+	Option "粒子样式",			gl_particles_style,				"Particles"
+	Slider "环境光强度",		gl_light_ambient,				1.0, 255.0, 5.0
+	Option "渲染质量",			gl_render_precise,				"Precision"
+	Option "使用顶点缓冲",			gl_usevbo,						"VBOModes"
+	// [BB]
+	Option "使用模型",				gl_use_models,					"OnOff"
+}
+
+OptionMenu "GLShaderOptions"
+{
+	Title "着色器选项"
+	Option "启用增亮贴图",	gl_brightmap_shader,			"OnOff"
+	Option "纹理扭曲着色器",	gl_warp_shader,					"OnOff"
+	Option "雾效着色器",			gl_fog_shader,					"OnOff"
+	Option "色图着色器",		gl_colormap_shader,				"OnOff"
+	Option "发光纹理着色器",	gl_glow_shader,				"OnOff"
+}
+
+OptionMenu "OpenGLOptions"
+{
+	Title "OpenGL 选项"
+	Submenu "动态光源选项",	"GLLightOptions"
+	Submenu "纹理选项", 			"GLTextureGLOptions"
+	Submenu "着色器选项", 			"GLShaderOptions"
+	Submenu "首选项", 				"GLPrefOptions"
+}
+
+OptionValue "CN_UIScale"
+{
+	0, "自动"
+	1, "2 倍"
+	2, "3 倍"
+	3, "4 倍"
+	4, "5 倍"
+	5, "6 倍"
+	6, "7 倍"
+}
+OptionValue "CN_ConScale"
+{
+	0, "默认（原版）"
+	1, "1 级 (8px)"
+	2, "2 级 (16px)"
+	3, "3 级 (24px)"
+	4, "4 级 (32px)"
+}
+OptionValue "CN_ChatScale"
+{
+	0, "关（原版）"
+	1, "开（放大）"
+}
+OptionMenu "VideoOptions"
+{
+	Title "显示选项"
+	
+	Submenu "OpenGL 选项", 			"OpenGLOptions"
+	// [TP] Zandronum's scoreboard does not use these options
+	// Submenu "Scoreboard Options", 		"ScoreboardOptions"
+	StaticText " "
+	Slider "屏幕大小",				"screenblocks", 3.0, 12.0, 1.0, 0
+	Option "菜单缩放",			"cl_cnuiscale", "CN_UIScale"
+	Option "控制台字号",			"cl_cnconscale", "CN_ConScale"
+	Option "说话/信息缩放",		"cl_cnchatscale", "CN_ChatScale"
+
+	Slider "伽马校正",			"Gamma",						0.75, 3.0, 0.05, 2
+	Slider "亮度",				"vid_brightness",				-0.8,0.8, 0.05
+	Slider "对比度",					"vid_contrast",	   				0.1, 3.0, 0.1
+	// [AK] Out of order GZDoom backport that should go in "menudef.txt". Replaced "$DSPLYMNU_FOV" with "FOV".
+	StaticText " "
+	Slider "视野",						"fov",							75.0, 120.0, 0.1, 1
+	StaticText " "
+
+	Option "垂直同步",				"vid_vsync", "OnOff"
+	Option "血液按最大生命值",		"blood_fade_usemaxhealth", "OnOff" // [AK]
+	// [TP]
+	Slider "血液亮度",			"blood_fade_scalar",			0.0, 1.0, 0.05
+
+	StaticText " "
+	Option "屏幕擦除样式",			"wipetype", "Wipes"
+
+	IfOption(Windows)
+	{
+		Option	"显示 ENDOOM 画面",	"showendoom", "Endoom"
+	}
+	
+	Option "拉伸矮天空",		"r_stretchsky", "OnOff"
+	Option "使用毛糙效果",			"r_drawfuzz", "Fuzziness"
+	Option "重生无敌效果",		"cl_respawninvuleffect", "ZA_RespawnInvulEffects" // [TP]
+	Slider "迷失灵魂透明度",	"transsouls", 0.25, 1.0, 0.05, 2
+	Option "使用伪对比度",			"r_fakecontrast", "Contrast"
+	Option "火箭尾迹",				"cl_rockettrails", "RocketTrailTypes"
+	Option "血液类型",				"cl_bloodtype", "BloodTypes"
+	Option "弹着效果类型",			"cl_pufftype", "PuffTypes"
+	Slider "粒子数量",		"r_maxparticles", 100, 10000, 100, 0
+	Option "显示玩家精灵",		"r_drawplayersprites", "OnOff"
+	Option "死亡视角",				"r_deathcamera", "OnOff"
+	Option "传送器缩放",			"telezoom", "OnOff"
+	Option "怪物移动插值",	"nomonsterinterpolation", "NoYes"
+}
