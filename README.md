@@ -12,11 +12,6 @@
 > ⚠️ 这是**非官方**分支，与 Zandronum Development Team 无关，请勿以他们的名义宣传。
 > 引擎版权与授权条款见 [LICENSE.txt](LICENSE.txt)。
 
-## 注意：当前发布版没有声音
-
-本包使用 `NO_SOUND=1` 构建（构建环境没有 FMOD Ex 4.44 SDK），**没有音乐和音效**。
-源码中的声音代码保持完整，按上游方式准备 FMOD SDK 后重新构建即可恢复。
-
 ## 快速开始
 
 1. 准备一个合法来源的 IWAD，例如 `doom2.wad`、`freedoom2.wad`。**本仓库不附带游戏数据。**
@@ -110,12 +105,12 @@ zandronum.exe -iwad freedoom2.wad -file megagame.wad MM8BDM-v6a.pk3 cnfont-full.
 
 本发布版的实际配置：
 
-- `-DNO_SOUND=1`（无音频）
+- 音频使用 FMOD Ex 4.44（随包提供 `fmodex.dll`）
 - zstd 来自 vcpkg；OpenSSL 3.5.4 x86 动态库（随包提供 `zstd.dll`、`libcrypto-3.dll`）
 - 编译选项与上游一致，`/source-charset:windows-1252`（中文字符串不直接写进 C++ 源码）
 
-需要声音时，按上游 `.github/workflows/ci-windows.yml` 准备 FMOD Ex 4.44 SDK，
-配置 `FMOD_INCLUDE_DIR` / `FMOD_LIBRARY` 并去掉 `NO_SOUND` 重新编译。
+构建时需要 FMOD Ex 4.44 SDK：按上游 `.github/workflows/ci-windows.yml` 准备依赖，
+配置 `FMOD_INCLUDE_DIR` / `FMOD_LIBRARY`；SDK 本身不随源码仓库分发。
 
 ### 重新生成汉化资源
 
@@ -140,7 +135,6 @@ powershell -ExecutionPolicy Bypass -File localization\tools\release\make-merged-
 
 ## 已知限制
 
-- **本构建无声音**（见上）。
 - 默认是 720p 合并版，1080p 以上字缘会略糊；需要全清晰度请换成 `optional\zandronum-full.pk3`。
 - 自带 `MENUDEF.txt` 的独立游戏（如 MM8BDM）会覆盖基础包的菜单，需要额外用 `-file` 加载汉化补丁（见上）。
 - 仅提供 Windows x86 二进制。
@@ -155,6 +149,8 @@ powershell -ExecutionPolicy Bypass -File localization\tools\release\make-merged-
   完整源码随本仓库 `source/` 提供，满足“必须附带完整源码获取方式”的要求。
 - **OpenSSL 3.5.4**：Apache License 2.0，见 `licenses/OpenSSL.txt`。
 - **zstd**：BSD 3-Clause，见 `licenses/zstd.txt`。
+- **FMOD Ex 4.44**：音频引擎，Firelight Technologies 专有许可（非商业项目免费），
+  运行时为 `game/fmodex.dll`，许可全文见 `licenses/FMOD.txt`。
 - **Noto Sans SC**：用于渲染中文位图图集，SIL OFL 1.1，见 `licenses/OFL-NotoSansSC.txt`。
 - 部分源自 Doom / ZDoom 的代码另受其原始许可约束，详见各源文件头部声明。
 - 不使用 Zandronum 开发团队的名义背书。
