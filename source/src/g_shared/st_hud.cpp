@@ -52,6 +52,7 @@
 #include "chat.h"
 #include "v_video.h"
 #include "v_text.h"
+#include "gstrings.h"
 #include "gamemode.h"
 #include "g_level.h"
 #include "doomstat.h"
@@ -894,24 +895,24 @@ static void HUD_DrawBottomString( ULONG ulDisplayPlayer )
 		bottomString += "\n" TEXTCOLOR_GREEN;
 
 		if ( players[consoleplayer].bDeadSpectator )
-			bottomString += "Spectating - Waiting to respawn";
+			bottomString += GStrings( "TXT_SPEC_WAIT_RESPAWN" );
 		else if ( lPosition != -1 )
-			bottomString.AppendFormat( "Waiting to play - %s in line", HUD_SpellOrdinal( lPosition ).GetChars() );
+			bottomString.AppendFormat( GStrings( "TXT_SCORE_WAITING" ), lPosition );
 		else
 		{
 			int key1 = 0, key2 = 0;
 
 			Bindings.GetKeysForCommand( "menu_join", &key1, &key2 );
-			bottomString += "Spectating - press '";
+			bottomString += GStrings( "TXT_SPEC_PRESS" );
 
 			if ( key2 )
-				bottomString.AppendFormat( "%s' or '%s'", KeyNames[key1], KeyNames[key2] );
+				bottomString.AppendFormat( GStrings( "TXT_SPEC_OR" ), KeyNames[key1], KeyNames[key2] );
 			else if ( key1 )
 				bottomString += KeyNames[key1];
 			else
 				bottomString += G_DescribeJoinMenuKey( );
 
-			bottomString += "' to join";
+			bottomString += GStrings( "TXT_SPEC_TO_JOIN" );
 		}
 	}
 
@@ -1171,7 +1172,7 @@ static void HUD_RenderCountdown( ULONG ulTimeLeft )
 			return;
 
 		// [AK] Draw the versus message that appears between the two names.
-		HUD_DrawTextCleanCentered( BigFont, ulTitleColor, ulYPos, "vs." );
+		HUD_DrawTextCleanCentered( BigFont, ulTitleColor, ulYPos, GStrings( "TXT_COUNTDOWN_VS" ));
 
 		// [AK] Next, draw the names of the two duelers.
 		HUD_DrawTextCleanCentered( BigFont, ulTitleColor, ulYPos - 16, g_pDuelers[0]->userinfo.GetName( ));
@@ -1192,12 +1193,12 @@ static void HUD_RenderCountdown( ULONG ulTimeLeft )
 		}
 		else
 		{
-			text = GAMEMODE_GetCurrentName( );
+			text = GAMEMODE_GetLocalizedName( );
 		}
 
 		// [AK] Append "co-op" to the end of "survival".
-		if (( survival ) && ( text.CompareNoCase( "Survival" ) == 0 ))
-			text += " Co-op";
+		if (( survival ) && ( GAMEMODE_GetCurrentMode( ) == GAMEMODE_SURVIVAL ))
+			text = GStrings( "TXT_GAMEMODE_SURVIVAL_COOP" );
 
 		HUD_DrawTextCleanCentered( BigFont, ulTitleColor, ulYPos, text );
 		ulYPos += 24;
@@ -1205,11 +1206,11 @@ static void HUD_RenderCountdown( ULONG ulTimeLeft )
 
 	// [AK] Draw the actual countdown message in grey.
 	if ( invasion )
-		text = INVASION_GetState( ) == IS_FIRSTCOUNTDOWN ? "First wave begins" : "Begins";
+		text = GStrings( INVASION_GetState( ) == IS_FIRSTCOUNTDOWN ? "TXT_COUNTDOWN_FIRSTWAVE" : "TXT_COUNTDOWN_BEGINS" );
 	else
-		text = "Match begins";
+		text = GStrings( "TXT_COUNTDOWN_MATCH" );
 
-	text.AppendFormat( " in: %u", static_cast<unsigned int>( ulTimeLeft / TICRATE ));
+	text.AppendFormat( GStrings( "TXT_COUNTDOWN_IN" ), static_cast<unsigned int>( ulTimeLeft / TICRATE ));
 	HUD_DrawTextCleanCentered( SmallFont, CR_GREY, ulYPos, text );
 }
 
@@ -1544,32 +1545,7 @@ FString HUD_SpellOrdinal( int ranknum, bool bColored )
 		}
 	}
 
-	result.AppendFormat( "%d", ranknum + 1 );
-
-	//[ES] This way all ordinals are correctly written.
-	if ( ranknum % 100 / 10 != 1 )
-	{
-		switch ( ranknum % 10 )
-		{
-			case 0:
-				result += "st";
-				break;
-
-			case 1:
-				result += "nd";
-				break;
-
-			case 2:
-				result += "rd";
-				break;
-
-			default:
-				result += "th";
-				break;
-		}
-	}
-	else
-		result += "th";
+	result.AppendFormat( GStrings( "TXT_SCORE_RANK" ), ranknum + 1 );
 
 	return result;
 }
@@ -1591,17 +1567,17 @@ FString HUD_BuildPointString( void )
 	// [AK] Determine what kind of score we are interested in (wins, points, frags).
 	if ( ulFlags & GMF_PLAYERSEARNWINS )
 	{
-		scoreName = "win";
+		scoreName = GStrings( "TXT_SCORE_NAME_WIN" );
 		scoreFunction = &TEAM_GetWinCount;
 	}
 	else if ( ulFlags & GMF_PLAYERSEARNPOINTS )
 	{
-		scoreName = "point";
+		scoreName = GStrings( "TXT_SCORE_NAME_POINT" );
 		scoreFunction = &TEAM_GetPointCount;
 	}
 	else if ( ulFlags & GMF_PLAYERSEARNFRAGS )
 	{
-		scoreName = "frag";
+		scoreName = GStrings( "TXT_SCORE_NAME_FRAG" );
 		scoreFunction = &TEAM_GetFragCount;
 	}
 	else
@@ -1651,13 +1627,11 @@ FString HUD_BuildPointString( void )
 
 	FString text;
 
-	if ((( ulNumAvailableTeams == 2 ) && ( ulNumAvailableTeams != ulNumTeamsWithHighestScore )) || ( lHighestScore != 1 ))
-		scoreName += 's';
 
 	// Build the score message.
 	if ( ulNumAvailableTeams == ulNumTeamsWithHighestScore )
 	{
-		text.Format( "Teams %s tied at %d %s", gamestate == GS_LEVEL ? "are" : "have", static_cast<int>( lHighestScore ), scoreName.GetChars( ));
+		text.Format( GStrings( "TXT_SCORE_TEAMS_ALL_TIED" ), static_cast<int>( lHighestScore ), scoreName.GetChars( ));
 	}
 	else
 	{
@@ -1666,25 +1640,21 @@ FString HUD_BuildPointString( void )
 			if ( ulNumTeamsWithHighestScore == 1 )
 			{
 				// [AK] Show the team with the highest score and how much they have.
-				text.Format( "%s" TEXTCOLOR_NORMAL " %s with ", teamName.GetChars( ), gamestate == GS_LEVEL ? "leads" : "has won" );
-				text.AppendFormat( "%d %s", static_cast<int>( lHighestScore ), scoreName.GetChars( ));
+				text.Format( GStrings( gamestate == GS_LEVEL ? "TXT_SCORE_TEAM_LEADS" : "TXT_SCORE_TEAM_WON" ), teamName.GetChars( ), static_cast<int>( lHighestScore ), scoreName.GetChars( ));
 			}
 			else
 			{
 				// [AK] Add the word "and" before the name of the last team on the list.
 				if ( lastTeamName.IsNotEmpty( ))
-					teamName.AppendFormat( TEXTCOLOR_NORMAL "%s and %s", ulNumTeamsWithHighestScore > 2 ? "," : "", lastTeamName.GetChars( ));
+					teamName.AppendFormat( TEXTCOLOR_NORMAL "%s%s", ulNumTeamsWithHighestScore > 2 ? "," : GStrings( "TXT_SCORE_AND" ), lastTeamName.GetChars( ));
 
-				// [AK] Show a list of all teams who currently have the highest score and how much they have.
-				text.Format( "Teams %stied at ", gamestate != GS_LEVEL ? "that " : "" );
-				text.AppendFormat( "%d %s: %s", static_cast<int>( lHighestScore ), scoreName.GetChars( ), teamName.GetChars( ));
+				text.Format( GStrings( "TXT_SCORE_TEAMS_TIED_MULTI" ), static_cast<int>( lHighestScore ), scoreName.GetChars( ), teamName.GetChars( ));
 			}
 		}
 		else
 		{
 			// [AK] Also indicate the type of score we're comparing in this string (frags, points, wins).
-			text.Format( "%s" TEXTCOLOR_NORMAL " %s ", teamName.GetChars( ), gamestate == GS_LEVEL ? "leads" : "has won" );
-			text.AppendFormat( "%d to %d in %s", static_cast<int>( lHighestScore ), static_cast<int>( lLowestScore ), scoreName.GetChars( ));
+			text.Format( GStrings( gamestate == GS_LEVEL ? "TXT_SCORE_TWO_LEADS" : "TXT_SCORE_TWO_WON" ), teamName.GetChars( ), static_cast<int>( lHighestScore ), static_cast<int>( lLowestScore ), scoreName.GetChars( ));
 		}
 	}
 
@@ -1707,19 +1677,29 @@ FString HUD_BuildPlaceString( unsigned int player, unsigned int rank, bool isTie
 		}
 		else
 		{
-			// If the player is tied with someone else, add a "tied for" to their string.
-			if ( isTied )
-				text = "Tied for ";
+			const char *placeKey;
+			int placeCount;
 
-			text.AppendFormat( "%s" TEXTCOLOR_NORMAL " place with ", HUD_SpellOrdinal( rank, true ).GetChars( ));
-
-			// Tack on the rest of the string.
 			if ( GAMEMODE_GetCurrentFlags( ) & GMF_PLAYERSEARNWINS )
-				text.AppendFormat( "%d win%s", static_cast<unsigned int>( players[player].ulWins ), players[player].ulWins != 1 ? "s" : "" );
+			{
+				placeKey = "TXT_SCORE_PLACE_WIN";
+				placeCount = players[player].ulWins;
+			}
 			else if ( GAMEMODE_GetCurrentFlags( ) & GMF_PLAYERSEARNPOINTS )
-				text.AppendFormat( "%d point%s", static_cast<int>( players[player].lPointCount ), players[player].lPointCount != 1 ? "s" : "" );
+			{
+				placeKey = "TXT_SCORE_PLACE_POINT";
+				placeCount = players[player].lPointCount;
+			}
 			else
-				text.AppendFormat( "%d frag%s", players[player].fragcount, players[player].fragcount != 1 ? "s" : "" );
+			{
+				placeKey = "TXT_SCORE_PLACE_FRAG";
+				placeCount = players[player].fragcount;
+			}
+
+			if ( isTied )
+				text = GStrings( "TXT_SCORE_TIED" );
+
+			text.AppendFormat( GStrings( placeKey ), rank + 1, placeCount );
 		}
 	}
 

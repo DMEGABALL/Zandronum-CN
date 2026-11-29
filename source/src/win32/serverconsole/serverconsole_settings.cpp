@@ -311,28 +311,28 @@ void settings_Dialog_SaveSettings( )
 	// Save game mode.
 	if ( (LONG) GAMEMODE_GetCurrentMode( ) != SendDlgItemMessage( hDlg, IDC_GAMEPLAYMODE, CB_GETCURSEL, 0, 0 ))
 	{
-		fsRestartMessage += "Game mode\n";
+		fsRestartMessage += SERVERCONSOLE_LoadString( SCS_RESTART_GAMEMODE );
 		GAMEMODE_SetCurrentMode( (GAMEMODE_e) SendDlgItemMessage( hDlg, IDC_GAMEPLAYMODE, CB_GETCURSEL, 0, 0 ) );		
 	}
 
 	// Save modifier.
 	if ( (LONG) GAMEMODE_GetModifier( ) != SendDlgItemMessage( hDlg, IDC_MODIFIER, CB_GETCURSEL, 0, 0 ))
 	{
-		fsRestartMessage += "Modifier\n";
+		fsRestartMessage += SERVERCONSOLE_LoadString( SCS_RESTART_MODIFIER );
 		GAMEMODE_SetModifier( (MODIFIER_e) SendDlgItemMessage( hDlg, IDC_MODIFIER, CB_GETCURSEL, 0, 0 ) );
 	}
 
 	// Save skill.
 	if ( SendDlgItemMessage( hDlg, IDC_SKILL, CB_GETCURSEL, 0, 0 ) != gameskill )
 	{
-		fsRestartMessage += "Skill\n";
+		fsRestartMessage += SERVERCONSOLE_LoadString( SCS_RESTART_SKILL );
 		gameskill = SendDlgItemMessage( hDlg, IDC_SKILL, CB_GETCURSEL, 0, 0 );
 	}
 
 	// Save botskill.
 	if ( SendDlgItemMessage( hDlg, IDC_BOTSKILL, CB_GETCURSEL, 0, 0 ) != botskill )
 	{
-		fsRestartMessage += "Bots' skill\n";
+		fsRestartMessage += SERVERCONSOLE_LoadString( SCS_RESTART_BOTSKILL );
 		botskill = SendDlgItemMessage( hDlg, IDC_BOTSKILL, CB_GETCURSEL, 0, 0 );
 	}
 
@@ -399,7 +399,7 @@ void settings_Dialog_SaveSettings( )
 	// Is a map change needed?
 	if ( fsRestartMessage.Len( ))
 	{
-		fsRestartMessage = "The following settings require a map change to take effect:\n\n" + fsRestartMessage + "\nRestart the map?";
+		fsRestartMessage = SERVERCONSOLE_LoadString( SCS_RESTART_HEADER ) + fsRestartMessage + SERVERCONSOLE_LoadString( SCS_RESTART_CONFIRM );
 		if ( MessageBox( g_hDlg_Dialog, fsRestartMessage.GetChars( ), SERVERCONSOLE_TITLESTRING, MB_YESNO|MB_ICONQUESTION ) == IDYES )
 		{
 			FString String;
@@ -424,6 +424,7 @@ BOOL CALLBACK settings_Dialog_Callback( HWND hDlg, UINT Message, WPARAM wParam, 
 {
 	HWND		edit;
 	TCITEM		tcitem;
+	FString		tabText;
 	RECT		tabrect, tcrect;
 	LPNMHDR		nmhdr;
 	HMODULE		uxtheme;
@@ -437,7 +438,7 @@ BOOL CALLBACK settings_Dialog_Callback( HWND hDlg, UINT Message, WPARAM wParam, 
 		if ( uxtheme != NULL )
 			pEnableThemeDialogTexture = (HRESULT (__stdcall *)(HWND,DWORD))GetProcAddress (uxtheme, "EnableThemeDialogTexture");
 
-		SendMessage( GetDlgItem( hDlg, IDC_TITLE ), WM_SETFONT, (WPARAM) CreateFont( 24, 0, 0, 0, 900, 0, 0, 0, 0, 0, 0, 0, 0, "Tahoma" ), (LPARAM) 1);
+		SendMessage( GetDlgItem( hDlg, IDC_TITLE ), WM_SETFONT, (WPARAM) CreateFont( 24, 0, 0, 0, 900, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei" ), (LPARAM) 1);
 
 		// Set up the tab control.
 		tcitem.mask = TCIF_TEXT | TCIF_PARAM;
@@ -450,25 +451,29 @@ BOOL CALLBACK settings_Dialog_Callback( HWND hDlg, UINT Message, WPARAM wParam, 
 		TabCtrl_GetItemRect( edit, 0, &tabrect );
 
 		// Create the tabs.
-		tcitem.pszText = "Server information";
+		tabText = SERVERCONSOLE_LoadString( SCS_TAB_SERVERINFO );
+		tcitem.pszText = const_cast<char *>( tabText.GetChars( ));
 		tcitem.lParam = (LPARAM) CreateDialogParam( g_hInst, MAKEINTRESOURCE( IDD_SERVERSETTINGS_SERVERTAB ), hDlg, (DLGPROC)settings_ServerTab_Callback, (LPARAM) edit );
 		TabCtrl_InsertItem( edit, 0, &tcitem );
 		SetWindowPos( (HWND) tcitem.lParam, HWND_TOP, tcrect.left + 3, tcrect.top + tabrect.bottom + 3,
 			tcrect.right - tcrect.left - 8, tcrect.bottom - tcrect.top - tabrect.bottom - 8, 0 );
 
-		tcitem.pszText = "Gameplay";
+		tabText = SERVERCONSOLE_LoadString( SCS_TAB_GAMEPLAY );
+		tcitem.pszText = const_cast<char *>( tabText.GetChars( ));
 		tcitem.lParam = (LPARAM) CreateDialogParam( g_hInst, MAKEINTRESOURCE( IDD_SERVERSETTINGS_GAMEPLAYTAB ), hDlg, (DLGPROC)settings_GameplayTab_Callback, (LPARAM) edit );
 		TabCtrl_InsertItem( edit, 1, &tcitem );		
 		SetWindowPos( (HWND) tcitem.lParam, HWND_TOP, tcrect.left + 3, tcrect.top + tabrect.bottom + 3,
 			tcrect.right - tcrect.left - 8, tcrect.bottom - tcrect.top - tabrect.bottom - 8, 0 );
 
-		tcitem.pszText = "Access";
+		tabText = SERVERCONSOLE_LoadString( SCS_TAB_ACCESS );
+		tcitem.pszText = const_cast<char *>( tabText.GetChars( ));
 		tcitem.lParam = (LPARAM) CreateDialogParam( g_hInst, MAKEINTRESOURCE( IDD_SERVERSETTINGS_ACCESSTAB ), hDlg, (DLGPROC)settings_AccessTab_Callback, (LPARAM) edit );
 		TabCtrl_InsertItem( edit, 3, &tcitem );		
 		SetWindowPos( (HWND) tcitem.lParam, HWND_TOP, tcrect.left + 3, tcrect.top + tabrect.bottom + 3,
 			tcrect.right - tcrect.left - 8, tcrect.bottom - tcrect.top - tabrect.bottom - 8, 0 );
 
-		tcitem.pszText = "Administration";
+		tabText = SERVERCONSOLE_LoadString( SCS_TAB_ADMIN );
+		tcitem.pszText = const_cast<char *>( tabText.GetChars( ));
 		tcitem.lParam = (LPARAM) CreateDialogParam( g_hInst, MAKEINTRESOURCE( IDD_SERVERSETTINGS_ADMINTAB ), hDlg, (DLGPROC)settings_AdminTab_Callback, (LPARAM) edit );
 		TabCtrl_InsertItem( edit, 4, &tcitem );		
 		SetWindowPos( (HWND) tcitem.lParam, HWND_TOP, tcrect.left + 3, tcrect.top + tabrect.bottom + 3,
@@ -619,12 +624,12 @@ BOOL CALLBACK settings_ServerTab_Callback( HWND hDlg, UINT Message, WPARAM wPara
 		g_fsMOTD = sv_motd.GetGenericRep( CVAR_String ).String;
 
 		// PWADs.		
-		SendMessage( GetDlgItem( hDlg, IDC_PWADS ), WM_SETFONT, (WPARAM) CreateFont( 12, 0, 0, 0, 0, TRUE, 0, 0, 0, 0, 0, 0, 0, "Tahoma" ), (LPARAM) 1 );
+		SendMessage( GetDlgItem( hDlg, IDC_PWADS ), WM_SETFONT, (WPARAM) CreateFont( 12, 0, 0, 0, 0, TRUE, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei" ), (LPARAM) 1 );
 		{
 			char		szString[256];
 			
 			int iNumChars = 0;
-			sprintf( szString, "PWADs:" );
+			sprintf( szString, SERVERCONSOLE_LoadString( SCS_PWADS ).GetChars( ));
 			for ( unsigned int i = 0; i < NETWORK_GetPWADList().Size(); ++i )
 			{
 				const NetworkPWAD& pwad = NETWORK_GetPWADList()[i];
@@ -748,22 +753,22 @@ BOOL CALLBACK settings_GameplayTab_Callback( HWND hDlg, UINT Message, WPARAM wPa
 
 		// Fill the list with game modes, and select the current one.
 		for ( int i = 0; i < NUM_GAMEMODES; i++ )
-			SendDlgItemMessage( hDlg, IDC_GAMEPLAYMODE, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) GameModeVals[i].name );
+			SendDlgItemMessage( hDlg, IDC_GAMEPLAYMODE, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_GM_0 + i ).GetChars( ));
 		SendDlgItemMessage( hDlg, IDC_GAMEPLAYMODE, CB_SETCURSEL, (LONG) GAMEMODE_GetCurrentMode( ), 0 );
 
 		// Fill and select modifiers.
 		for ( int i = 0; i < NUM_MODIFIERS; i++ )
-			SendDlgItemMessage( hDlg, IDC_MODIFIER, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) ModifierVals[i].name );
+			SendDlgItemMessage( hDlg, IDC_MODIFIER, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_MOD_0 + i ).GetChars( ));
 		SendDlgItemMessage( hDlg, IDC_MODIFIER, CB_SETCURSEL, (LONG) GAMEMODE_GetModifier( ), 0 );
 
 		// Fill and select skills.
 		for ( int i = 0; i < NUM_SKILLS; i++ )
-			SendDlgItemMessage( hDlg, IDC_SKILL, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) GameskillVals[i].name );
+			SendDlgItemMessage( hDlg, IDC_SKILL, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_SKILL_0 + i ).GetChars( ));
 		SendDlgItemMessage( hDlg, IDC_SKILL, CB_SETCURSEL, gameskill.GetGenericRep( CVAR_Int ).Int, 0 );
 
 		// Fill and select botskills.
 		for ( int i = 0; i < NUM_BOTSKILLS; i++ )
-			SendDlgItemMessage( hDlg, IDC_BOTSKILL, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) BotskillVals[i].name );
+			SendDlgItemMessage( hDlg, IDC_BOTSKILL, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_BOTSKILL_0 + i ).GetChars( ));
 		SendDlgItemMessage( hDlg, IDC_BOTSKILL, CB_SETCURSEL, botskill.GetGenericRep( CVAR_Int ).Int, 0 );
 
 		settings_GameplayTab_ShowOrHideItems( hDlg );

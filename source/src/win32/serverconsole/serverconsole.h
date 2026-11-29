@@ -53,6 +53,7 @@
 
 #include "network.h"
 #include "serverconsole_dmflags.h"
+#include "cmdlib.h"
 
 //*****************************************************************************
 //	DEFINES
@@ -79,6 +80,10 @@ enum SERVERCONSOLE_COLUMNS
 
 //*****************************************************************************
 //	PROTOTYPES
+
+// [CN] Helpers shared by the GUI server console source files.
+FString			SERVERCONSOLE_ToLocal( const char *utf8 );
+FString			SERVERCONSOLE_LoadString( UINT uID );
 
 BOOL CALLBACK	SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );
 BOOL CALLBACK	SERVERCONSOLE_MapRotationCallback( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );

@@ -76,11 +76,102 @@
 #include "sv_main.h"
 #include "team.h"
 #include "v_text.h"
+#include "gstrings.h"
 #include "version.h"
 #include "network.h"
 #include "survival.h"
 #include "gamemode.h"
 #include "g_level.h"
+
+extern HINSTANCE g_hInst;
+
+// [CN] Convert UTF-8 text to the local ANSI code page so the ANSI Win32
+// controls can display it (e.g. GBK on a Chinese Windows).
+FString SERVERCONSOLE_ToLocal( const char *utf8 )
+{
+	if ( utf8 == NULL || *utf8 == 0 )
+		return "";
+
+	int wlen = MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, NULL, 0 );
+	if ( wlen <= 0 )
+		return utf8;	// Not valid UTF-8; assume it is already local text.
+
+	wchar_t *wbuf = new wchar_t[wlen];
+	MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, wbuf, wlen );
+
+	FString result;
+	int alen = WideCharToMultiByte( CP_ACP, 0, wbuf, -1, NULL, 0, NULL, NULL );
+	if ( alen > 0 )
+	{
+		char *abuf = new char[alen];
+		WideCharToMultiByte( CP_ACP, 0, wbuf, -1, abuf, alen, NULL, NULL );
+		result = abuf;
+		delete[] abuf;
+	}
+	else
+	{
+		result = utf8;
+	}
+
+	delete[] wbuf;
+	return result;
+}
+
+// [CN] Load a localized UI string from the resource string table. Unlike
+// GStrings, these are available before the LANGUAGE lump has been initialized.
+FString SERVERCONSOLE_LoadString( UINT uID )
+{
+	char szBuffer[1024];
+	szBuffer[0] = '\0';
+	LoadStringA( g_hInst, uID, szBuffer, sizeof( szBuffer ));
+	return szBuffer;
+}
+
+// [CN] Map a ban length command argument to its localized display string.
+static FString serverconsole_GetBanLengthDisplay( const char *length )
+{
+	static const char *args[] = { "10 minutes", "30 minutes", "4 hours", "1 week", "1 month", "1 year", "perm" };
+	static const UINT ids[] = { SCS_BANLEN_10MIN, SCS_BANLEN_30MIN, SCS_BANLEN_4HRS, SCS_BANLEN_1WEEK, SCS_BANLEN_1MONTH, SCS_BANLEN_1YEAR, SCS_BANLEN_PERM };
+
+	for ( int i = 0; i < 7; i++ )
+		if ( !stricmp( length, args[i] ))
+			return SERVERCONSOLE_LoadString( ids[i] );
+
+	return length;
+}
+
+// [CN] Convert a localized ban length back to the argument that "ban" expects.
+static FString serverconsole_ParseBanLengthDisplay( const char *length )
+{
+	static const char *args[] = { "10 minutes", "30 minutes", "4 hours", "1 week", "1 month", "1 year", "perm" };
+	static const UINT ids[] = { SCS_BANLEN_10MIN, SCS_BANLEN_30MIN, SCS_BANLEN_4HRS, SCS_BANLEN_1WEEK, SCS_BANLEN_1MONTH, SCS_BANLEN_1YEAR, SCS_BANLEN_PERM };
+
+	for ( int i = 0; i < 7; i++ )
+		if ( !stricmp( length, SERVERCONSOLE_LoadString( ids[i] ).GetChars( )))
+			return args[i];
+
+	return length;
+}
+
+// [CN] Localized name of the current game mode. Custom game modes defined by
+// a mod keep their original name.
+static FString SERVERCONSOLE_LocalGameModeName( void )
+{
+	static const char *names[] = {
+		"Cooperative", "Survival Cooperative", "Invasion", "Deathmatch",
+		"Team Deathmatch", "Duel", "Terminator", "Last Man Standing",
+		"Team Last Man Standing", "Possession", "Team Possession",
+		"Teamgame (ACS)", "Capture the Flag", "One flag CTF", "Skulltag",
+		"Domination"
+	};
+
+	const char *current = GAMEMODE_GetCurrentName( );
+	for ( int i = 0; i < 16; i++ )
+		if ( !stricmp( current, names[i] ))
+			return SERVERCONSOLE_LoadString( SCS_GM_0 + i );
+
+	return current;
+}
 
 #ifdef	GUI_SERVER_CONSOLE
 
@@ -157,7 +248,7 @@ void serverconsole_UpdateSendButton( HWND hDlg )
 	else
 		EnableWindow( GetDlgItem( hDlg, IDC_SEND ), strlen( szBuffer ) > 0 && g_bServerLoaded );
 
-	SetDlgItemText( hDlg, IDC_SEND, ( szBuffer[0] == ':' ) ? "Chat" : "Send" );		
+	SetDlgItemText( hDlg, IDC_SEND, ( szBuffer[0] == ':' ) ? SERVERCONSOLE_LoadString( SCS_CHAT ).GetChars( ) : SERVERCONSOLE_LoadString( SCS_SEND ).GetChars( ));		
 }
 
 //*****************************************************************************
@@ -202,16 +293,19 @@ BOOL CALLBACK SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT Message, WP
 			SendMessage( g_hDlgStatusBar, SB_SETPARTS, (WPARAM) 5, (LPARAM)divideWidths );
 
 			// Create and set our fonts for the titlescreen and console.
-			HFONT hTitleFont = CreateFont(14, 0, 0, 0, 600, 0, 0, 0, 0, 0, 0, 0, 0, "Tahoma"); 
+			HFONT hTitleFont = CreateFont(14, 0, 0, 0, 600, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei"); 
 			SendMessage(GetDlgItem( g_hDlg, IDC_TITLEBOX), WM_SETFONT, (WPARAM) hTitleFont, (LPARAM) 1);
 
-			HFONT hConsoleFont = CreateFont(12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "Tahoma"); 
+			HFONT hConsoleFont = CreateFont(12, 0, 0, 0, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei"); 
 			SendMessage(GetDlgItem( g_hDlg, IDC_CONSOLEBOX), WM_SETFONT, (WPARAM) hConsoleFont, (LPARAM) 1);
+			// [CN] Use a CJK-capable font for the player list as well.
+			HFONT hListFont = CreateFont(14, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei");
+			SendMessage(GetDlgItem( g_hDlg, IDC_PLAYERLIST), WM_SETFONT, (WPARAM) hListFont, TRUE);
 
-			SendMessage( GetDlgItem( hDlg, IDC_MAPMODE ), WM_SETFONT, (WPARAM) CreateFont( 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "Tahoma" ), (LPARAM) 1 );
+			SendMessage( GetDlgItem( hDlg, IDC_MAPMODE ), WM_SETFONT, (WPARAM) CreateFont( 12, 0, 0, 0, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei" ), (LPARAM) 1 );
 
 			// Initialize the server console text.
-			SetDlgItemText( hDlg, IDC_CONSOLEBOX, "=== " GAMENAME " server ===" );
+			SetDlgItemText( hDlg, IDC_CONSOLEBOX, SERVERCONSOLE_LoadString( SCS_BANNER ).GetChars( ));
 			Printf( "\nRunning version: %s\n", GetVersionStringRev() );
 
 			// Append the time.
@@ -223,7 +317,7 @@ BOOL CALLBACK SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT Message, WP
 
 			// Initialize the title string.
 			SendMessage( g_hDlgStatusBar, SB_SETTEXT, (WPARAM)4, (LPARAM)GetVersionStringRev( ));
-			SetDlgItemText( hDlg, IDC_MAPMODE, "Please wait..." );
+			SetDlgItemText( hDlg, IDC_MAPMODE, SERVERCONSOLE_LoadString( SCS_WAIT ).GetChars( ));
 
 			// Set the text limits for the console and input boxes.
 			SendDlgItemMessage( hDlg, IDC_CONSOLEBOX, EM_SETLIMITTEXT, 4096, 0 );
@@ -233,7 +327,7 @@ BOOL CALLBACK SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT Message, WP
 			SendDlgItemMessage( hDlg, IDC_PLAYERLIST, LVM_SETEXTENDEDLISTVIEWSTYLE, LVS_EX_FULLROWSELECT, LVS_EX_FULLROWSELECT );
 
 			// Insert the name column.
-			sprintf( szColumnTitle, "Name" );
+			strcpy( szColumnTitle, SERVERCONSOLE_LoadString( SCS_COL_NAME ).GetChars( ));
 			ColumnData.mask = LVCF_FMT|LVCF_TEXT|LVCF_WIDTH;
 			ColumnData.fmt = LVCFMT_LEFT;
 			ColumnData.cx = 192;
@@ -243,7 +337,7 @@ BOOL CALLBACK SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT Message, WP
 			lIndex = SendDlgItemMessage( hDlg, IDC_PLAYERLIST, LVM_INSERTCOLUMN, SERVERCONSOLE_COLUMN_NAME, (LPARAM)&ColumnData );
 
 			// Insert the frags column.
-			sprintf( szColumnTitle, "Frags" );
+			strcpy( szColumnTitle, SERVERCONSOLE_LoadString( SCS_COL_FRAGS ).GetChars( ));
 			ColumnData.mask = LVCF_FMT|LVCF_TEXT|LVCF_WIDTH;
 			ColumnData.fmt = LVCFMT_LEFT;
 			ColumnData.cx = 64;
@@ -253,7 +347,7 @@ BOOL CALLBACK SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT Message, WP
 			lIndex = SendDlgItemMessage( hDlg, IDC_PLAYERLIST, LVM_INSERTCOLUMN, SERVERCONSOLE_COLUMN_FRAGS, (LPARAM)&ColumnData );
 
 			// Insert the ping column.
-			sprintf( szColumnTitle, "Ping" );
+			strcpy( szColumnTitle, SERVERCONSOLE_LoadString( SCS_COL_PING ).GetChars( ));
 			ColumnData.mask = LVCF_FMT|LVCF_TEXT|LVCF_WIDTH;
 			ColumnData.fmt = LVCFMT_LEFT;
 			ColumnData.cx = 64;
@@ -263,7 +357,7 @@ BOOL CALLBACK SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT Message, WP
 			lIndex = SendDlgItemMessage( hDlg, IDC_PLAYERLIST, LVM_INSERTCOLUMN, SERVERCONSOLE_COLUMN_PING, (LPARAM)&ColumnData );
 
 			// Insert the time column.
-			sprintf( szColumnTitle, "Time" );
+			strcpy( szColumnTitle, SERVERCONSOLE_LoadString( SCS_COL_TIME ).GetChars( ));
 			ColumnData.mask = LVCF_FMT|LVCF_TEXT|LVCF_WIDTH;
 			ColumnData.fmt = LVCFMT_LEFT;
 			ColumnData.cx = 60;
@@ -372,7 +466,7 @@ BOOL CALLBACK SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT Message, WP
 						POINT	pt;
 						int		iIndex = IDC_HISTORY_MENU;
 						
-						AppendMenu( hMenu, MF_STRING | MF_DISABLED, 0, "Recent entries..." );
+						AppendMenu( hMenu, MF_STRING | MF_DISABLED, 0, SERVERCONSOLE_LoadString( SCS_RECENT ).GetChars( ));
 						AppendMenu( hMenu, MF_SEPARATOR, 0, 0 );
 
 						for( std::vector<FString>::reverse_iterator i = g_RecentConsoleMessages.rbegin(); i != g_RecentConsoleMessages.rend(); ++i )
@@ -432,11 +526,11 @@ BOOL CALLBACK SERVERCONSOLE_ServerDialogBoxCallback( HWND hDlg, UINT Message, WP
 				break;
 			case ID_ADMIN_ADDREMOVEBOT:
 
-				MessageBox( hDlg, "To add or remove a bot, right click on the scoreboard.\nYou can add a specific bot by typing \"addbot [name]\" into the console.", "Help", MB_ICONINFORMATION );
+				MessageBox( hDlg, SERVERCONSOLE_LoadString( SCS_HELP_BOT ).GetChars( ), SERVERCONSOLE_LoadString( SCS_HELP_TITLE ).GetChars( ), MB_ICONINFORMATION );
 				break;
 			case ID_ADMIN_KICKBAN:
 
-				MessageBox( hDlg, "To kick or ban a player, right click him on the scoreboard.", "Help", MB_ICONINFORMATION );
+				MessageBox( hDlg, SERVERCONSOLE_LoadString( SCS_HELP_KICK ).GetChars( ), SERVERCONSOLE_LoadString( SCS_HELP_TITLE ).GetChars( ), MB_ICONINFORMATION );
 				break;
 			case IDC_MAPMODE:
 			case ID_ADMIN_CHANGEMAP:
@@ -660,7 +754,7 @@ void serverconsole_ScoreboardRightClicked( void )
 	bNothingSelected = !ListView_GetItem( hList, &pItem );
 
 	// If the ping is "Bot", it's a bot.
-	bBotSelected = ( strcmp( pItem.pszText, "Bot" ) == 0 );
+	bBotSelected = ( strcmp( pItem.pszText, SERVERCONSOLE_LoadString( SCS_BOT ).GetChars( )) == 0 );
 
 	// Player or bot selected? Get its name.
 	if ( !bNothingSelected )
@@ -686,31 +780,31 @@ void serverconsole_ScoreboardRightClicked( void )
 
 		// Nothing selected. Offer to add a bot.
 		if ( bNothingSelected )
-			AppendMenu( hMenu, MF_STRING, IDR_BOT_ADD, "Add bot" );
+			AppendMenu( hMenu, MF_STRING, IDR_BOT_ADD, SERVERCONSOLE_LoadString( SCS_BOT_ADD ).GetChars( ));
 
 		// Bot selected. Offer to add/remove him.
 		else if ( bBotSelected )
 		{
-			AppendMenu( hMenu, MF_STRING, IDR_BOT_CLONE, "Clone" );
-			AppendMenu( hMenu, MF_STRING, IDR_BOT_REMOVE, "Remove" );
-			AppendMenu( hMenu, MF_STRING, IDR_BOT_REMOVEALL, "Remove all bots" );
+			AppendMenu( hMenu, MF_STRING, IDR_BOT_CLONE, SERVERCONSOLE_LoadString( SCS_BOT_CLONE ).GetChars( ));
+			AppendMenu( hMenu, MF_STRING, IDR_BOT_REMOVE, SERVERCONSOLE_LoadString( SCS_BOT_REMOVE ).GetChars( ));
+			AppendMenu( hMenu, MF_STRING, IDR_BOT_REMOVEALL, SERVERCONSOLE_LoadString( SCS_BOT_REMOVEALL ).GetChars( ));
 		}
 
 		// Player selected. Offer to ban him.
 		else
 		{
-			AppendMenu( hMenu, MF_STRING, IDR_PLAYER_KICK, "Kick" );
+			AppendMenu( hMenu, MF_STRING, IDR_PLAYER_KICK, SERVERCONSOLE_LoadString( SCS_KICK ).GetChars( ));
 			HMENU	hBanMenu = CreatePopupMenu();
-			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_10MINS, "For 10 minutes" );
-			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_30MINS, "For 30 minutes" );
-			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_4HRS, "For 4 hours" );
-			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_1WEEK, "For 1 week" );
-			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_1MONTH, "For 1 month" );
-			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_1YEAR, "For 1 year" );
-			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_DIALOG, "For..." );
-			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_PERM, "Permanently" );
-			AppendMenu( hMenu, MF_STRING, IDR_PLAYER_GETIP, "Copy IP" );
-			AppendMenu( hMenu, MF_POPUP, (UINT_PTR) hBanMenu, "Ban" );
+			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_10MINS, SERVERCONSOLE_LoadString( SCS_BAN_10MIN ).GetChars( ));
+			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_30MINS, SERVERCONSOLE_LoadString( SCS_BAN_30MIN ).GetChars( ));
+			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_4HRS, SERVERCONSOLE_LoadString( SCS_BAN_4HRS ).GetChars( ));
+			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_1WEEK, SERVERCONSOLE_LoadString( SCS_BAN_1WEEK ).GetChars( ));
+			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_1MONTH, SERVERCONSOLE_LoadString( SCS_BAN_1MONTH ).GetChars( ));
+			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_1YEAR, SERVERCONSOLE_LoadString( SCS_BAN_1YEAR ).GetChars( ));
+			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_DIALOG, SERVERCONSOLE_LoadString( SCS_BAN_DIALOG ).GetChars( ));
+			AppendMenu( hBanMenu, MF_STRING, IDR_PLAYER_BAN_PERM, SERVERCONSOLE_LoadString( SCS_BAN_PERM ).GetChars( ));
+			AppendMenu( hMenu, MF_STRING, IDR_PLAYER_GETIP, SERVERCONSOLE_LoadString( SCS_COPYIP ).GetChars( ));
+			AppendMenu( hMenu, MF_POPUP, (UINT_PTR) hBanMenu, SERVERCONSOLE_LoadString( SCS_BAN ).GetChars( ));
 		}
 
 		// Show it, and get the selected item.
@@ -1154,17 +1248,19 @@ BOOL CALLBACK serverconsole_BanPlayerSimpleCallback( HWND hDlg, UINT Message, WP
 		EndDialog( hDlg, -1 );
 		break;
 	case WM_INITDIALOG:
+		{
+			// Update the label.
+			FString banLengthDisplay = serverconsole_GetBanLengthDisplay( g_szBanLength );
+			if ( stricmp( g_szBanLength, "perm" ))
+				sprintf( szString, SERVERCONSOLE_LoadString( SCS_BAN_FOR ).GetChars( ), g_szScoreboard_SelectedUser, banLengthDisplay.GetChars( ));
+			else
+				sprintf( szString, SERVERCONSOLE_LoadString( SCS_BAN_FOREVER ).GetChars( ), g_szScoreboard_SelectedUser );
+			SetDlgItemText( hDlg, IDC_BANDESCRIPTION, szString );
 
-		// Update the label.
-		if ( stricmp( g_szBanLength, "perm" ))
-			sprintf( szString, "%s will be banned for %s.", g_szScoreboard_SelectedUser, g_szBanLength );
-		else
-			sprintf( szString, "%s will be banned permanently.", g_szScoreboard_SelectedUser );
-		SetDlgItemText( hDlg, IDC_BANDESCRIPTION, szString );
-
-		// Set the length limit for the text box.
-		SendDlgItemMessage( hDlg, IDC_REASON, EM_SETLIMITTEXT, 511, 0 );
-		break;
+			// Set the length limit for the text box.
+			SendDlgItemMessage( hDlg, IDC_REASON, EM_SETLIMITTEXT, 511, 0 );
+			break;
+		}
 	case WM_COMMAND:
 		{
 			switch ( LOWORD( wParam ))
@@ -1173,7 +1269,7 @@ BOOL CALLBACK serverconsole_BanPlayerSimpleCallback( HWND hDlg, UINT Message, WP
 
 				GetDlgItemText( hDlg, IDC_REASON, g_szScoreboard_Reason, 512 );
 				if ( !strlen( g_szScoreboard_Reason ))
-					strcpy( g_szScoreboard_Reason, "None given." );
+					strcpy( g_szScoreboard_Reason, SERVERCONSOLE_LoadString( SCS_NONE_GIVEN ).GetChars( ));
 				sprintf( szString, "ban \"%s\" \"%s\" \"%s\"", g_szScoreboard_SelectedUser, g_szBanLength, g_szScoreboard_Reason );				
 				SERVER_AddCommand( szString );
 				EndDialog( hDlg, -1 );
@@ -1204,6 +1300,7 @@ BOOL CALLBACK serverconsole_BanPlayerSimpleCallback( HWND hDlg, UINT Message, WP
 BOOL CALLBACK serverconsole_BanPlayerAdvancedCallback( HWND hDlg, UINT Message, WPARAM wParam, LPARAM lParam )
 {
 	char	szString[1024];
+	char	szBanLength[64];
 
 	switch ( Message )
 	{
@@ -1214,22 +1311,22 @@ BOOL CALLBACK serverconsole_BanPlayerAdvancedCallback( HWND hDlg, UINT Message, 
 	case WM_INITDIALOG:
 
 		// Insert preset ban lengths.
-		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) "10 minutes" );
-		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) "30 minutes" );
-		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) "4 hours" );
-		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) "1 week" );
-		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) "1 month" );
-		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) "1 year" );
-		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) "perm" );		
+		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_BANLEN_10MIN ).GetChars( ));
+		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_BANLEN_30MIN ).GetChars( ));
+		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_BANLEN_4HRS ).GetChars( ));
+		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_BANLEN_1WEEK ).GetChars( ));
+		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_BANLEN_1MONTH ).GetChars( ));
+		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_BANLEN_1YEAR ).GetChars( ));
+		SendDlgItemMessage( hDlg, IDC_BANLENGTH, CB_INSERTSTRING, -1, (WPARAM)(LPSTR) SERVERCONSOLE_LoadString( SCS_BANLEN_PERM ).GetChars( ));		
 
 		// Update the labels and text boxes.
-		sprintf( szString, "%s will be banned...", g_szScoreboard_SelectedUser );		
+		sprintf( szString, SERVERCONSOLE_LoadString( SCS_BAN_INPROGRESS ).GetChars( ), g_szScoreboard_SelectedUser );		
 		SetDlgItemText( hDlg, IDC_BANDESCRIPTION, szString );
 		SetDlgItemText( hDlg, IDC_REASON, g_szScoreboard_Reason );
 		if ( strlen( g_szBanLength ))
-			SetDlgItemText( hDlg, IDC_BANLENGTH, g_szBanLength );
+			SetDlgItemText( hDlg, IDC_BANLENGTH, serverconsole_GetBanLengthDisplay( g_szBanLength ).GetChars( ));
 		else
-			SetDlgItemText( hDlg, IDC_BANLENGTH, "1 week" );
+			SetDlgItemText( hDlg, IDC_BANLENGTH, serverconsole_GetBanLengthDisplay( "1 week" ).GetChars( ));
 
 		// Set the length limit for the text boxes.
 		SendDlgItemMessage( hDlg, IDC_REASON, EM_SETLIMITTEXT, 511, 0 );
@@ -1242,9 +1339,10 @@ BOOL CALLBACK serverconsole_BanPlayerAdvancedCallback( HWND hDlg, UINT Message, 
 			case IDOK:
 
 				GetDlgItemText( hDlg, IDC_REASON, g_szScoreboard_Reason, 512 );
-				GetDlgItemText( hDlg, IDC_BANLENGTH, g_szBanLength, 64 );
+				GetDlgItemText( hDlg, IDC_BANLENGTH, szBanLength, sizeof( szBanLength ));
+				strcpy( g_szBanLength, serverconsole_ParseBanLengthDisplay( szBanLength ).GetChars( ));
 				if ( !strlen( g_szScoreboard_Reason ))
-					strcpy( g_szScoreboard_Reason, "None given." );
+					strcpy( g_szScoreboard_Reason, SERVERCONSOLE_LoadString( SCS_NONE_GIVEN ).GetChars( ));
 				sprintf( szString, "ban \"%s\" \"%s\" \"%s\"", g_szScoreboard_SelectedUser, g_szBanLength, g_szScoreboard_Reason );				
 				SERVER_AddCommand( szString );
 				EndDialog( hDlg, -1 );
@@ -1253,7 +1351,8 @@ BOOL CALLBACK serverconsole_BanPlayerAdvancedCallback( HWND hDlg, UINT Message, 
 
 				if (( HIWORD( wParam ) == CBN_EDITUPDATE ) || ( HIWORD( wParam ) == CBN_SELCHANGE ) || ( HIWORD( wParam ) == CBN_SELENDOK ))
 				{
-					GetDlgItemText( hDlg, IDC_BANLENGTH, g_szBanLength, 64 );
+					GetDlgItemText( hDlg, IDC_BANLENGTH, szBanLength, sizeof( szBanLength ));
+					strcpy( g_szBanLength, serverconsole_ParseBanLengthDisplay( szBanLength ).GetChars( ));
 					EnableWindow( GetDlgItem( hDlg, IDOK ), strlen( g_szBanLength ));
 				}
 				break;
@@ -1456,17 +1555,20 @@ BOOL CALLBACK SERVERCONSOLE_BanListCallback( HWND hDlg, UINT Message, WPARAM wPa
 			columnData.iSubItem = 0;
 
 			// [AK] Insert the IP address column.
-			columnData.pszText = "IP Address";
+			FString colIPAddress = SERVERCONSOLE_LoadString( SCS_BANCOL_IP );
+			columnData.pszText = const_cast<char *>( colIPAddress.GetChars( ));
 			columnData.cx = 92;
 			SendDlgItemMessage( hDlg, IDC_BANLIST, LVM_INSERTCOLUMN, SERVERCONSOLE_COLUMN_IPADDRESS, (LPARAM)&columnData );
 
 			// [AK] Insert the expiration date column.
-			columnData.pszText = "Expiration Date";
+			FString colExpiration = SERVERCONSOLE_LoadString( SCS_BANCOL_EXP );
+			columnData.pszText = const_cast<char *>( colExpiration.GetChars( ));
 			columnData.cx = 106;
 			SendDlgItemMessage( hDlg, IDC_BANLIST, LVM_INSERTCOLUMN, SERVERCONSOLE_COLUMN_EXPIRATION, (LPARAM)&columnData );
 
 			// [AK] Insert the reason column.
-			columnData.pszText = "Reason";
+			FString colReason = SERVERCONSOLE_LoadString( SCS_BANCOL_REASON );
+			columnData.pszText = const_cast<char *>( colReason.GetChars( ));
 			columnData.cx = 215;
 			SendDlgItemMessage( hDlg, IDC_BANLIST, LVM_INSERTCOLUMN, SERVERCONSOLE_COLUMN_REASON, (LPARAM)&columnData );
 
@@ -1496,7 +1598,7 @@ BOOL CALLBACK SERVERCONSOLE_BanListCallback( HWND hDlg, UINT Message, WPARAM wPa
 			}
 			else
 			{
-				MessageBox( hDlg, "There are no banlists loaded", SERVERCONSOLE_TITLESTRING, MB_OK );
+				MessageBox( hDlg, SERVERCONSOLE_LoadString( SCS_NO_BANLISTS ).GetChars( ), SERVERCONSOLE_TITLESTRING, MB_OK );
 				EndDialog( hDlg, -1 );
 			}
 		}
@@ -1546,7 +1648,7 @@ BOOL CALLBACK SERVERCONSOLE_BanListCallback( HWND hDlg, UINT Message, WPARAM wPa
 							// [AK] Only one item should be selected for editing.
 							if ( SendDlgItemMessage( hDlg, IDC_BANLIST, LVM_GETSELECTEDCOUNT, 0, 0 ) > 1 )
 							{
-								MessageBox( hDlg, "Please select only one ban to edit.", SERVERCONSOLE_TITLESTRING, MB_OK );
+								MessageBox( hDlg, SERVERCONSOLE_LoadString( SCS_SELECT_ONE_BAN ).GetChars( ), SERVERCONSOLE_TITLESTRING, MB_OK );
 								break;
 							}
 
@@ -1572,7 +1674,7 @@ BOOL CALLBACK SERVERCONSOLE_BanListCallback( HWND hDlg, UINT Message, WPARAM wPa
 						}
 						else
 						{
-							MessageBox( hDlg, "Please select a ban to edit first.", SERVERCONSOLE_TITLESTRING, MB_OK );
+							MessageBox( hDlg, SERVERCONSOLE_LoadString( SCS_SELECT_BAN_EDIT ).GetChars( ), SERVERCONSOLE_TITLESTRING, MB_OK );
 							break;
 						}
 					}
@@ -1629,14 +1731,14 @@ BOOL CALLBACK SERVERCONSOLE_BanListCallback( HWND hDlg, UINT Message, WPARAM wPa
 					}
 					else
 					{
-						MessageBox( hDlg, "Please select a ban to remove first.", SERVERCONSOLE_TITLESTRING, MB_OK );
+						MessageBox( hDlg, SERVERCONSOLE_LoadString( SCS_SELECT_BAN_REMOVE ).GetChars( ), SERVERCONSOLE_TITLESTRING, MB_OK );
 					}
 				}
 				break;
 			case IDC_CLEAR:
 
 				// Clear out the ban list box.
-				if ( MessageBox( hDlg, "Are you sure you want to clear the ban list?", SERVERCONSOLE_TITLESTRING, MB_YESNO|MB_ICONQUESTION ) == IDYES )
+				if ( MessageBox( hDlg, SERVERCONSOLE_LoadString( SCS_CLEAR_BAN_CONFIRM ).GetChars( ), SERVERCONSOLE_TITLESTRING, MB_YESNO|MB_ICONQUESTION ) == IDYES )
 					SendDlgItemMessage( hDlg, IDC_BANLIST, LVM_DELETEALLITEMS, 0, 0 );
 				break;
 			case IDOK:
@@ -1820,8 +1922,8 @@ BOOL CALLBACK SERVERCONSOLE_ServerStatisticsCallback( HWND hDlg, UINT Message, W
 			g_hStatisticDlg = hDlg;
 
 			// Bold some labels.			
-			SendMessage( GetDlgItem( hDlg, IDC_TRAFFICIN ), WM_SETFONT, (WPARAM) CreateFont( 13, 0, 0, 0, 600, 0, 0, 0, 0, 0, 0, 0, 0, "Tahoma" ), (LPARAM) 1 );
-			SendMessage( GetDlgItem( hDlg, IDC_TRAFFICOUT ), WM_SETFONT, (WPARAM) CreateFont( 13, 0, 0, 0, 600, 0, 0, 0, 0, 0, 0, 0, 0, "Tahoma" ), (LPARAM) 1 );		
+			SendMessage( GetDlgItem( hDlg, IDC_TRAFFICIN ), WM_SETFONT, (WPARAM) CreateFont( 13, 0, 0, 0, 600, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei" ), (LPARAM) 1 );
+			SendMessage( GetDlgItem( hDlg, IDC_TRAFFICOUT ), WM_SETFONT, (WPARAM) CreateFont( 13, 0, 0, 0, 600, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei" ), (LPARAM) 1 );		
 
 			SERVERCONSOLE_UpdateStatistics( );			
 		}
@@ -1859,8 +1961,9 @@ void SERVERCONSOLE_UpdateTitleString( const char *pszString )
 	V_ColorizeString( titleString );
 	V_RemoveColorCodes( titleString );
 
-	SetDlgItemText( g_hDlg, IDC_TITLEBOX, titleString );
-	SetWindowText( g_hDlg, titleString );
+	FString titleLocal = SERVERCONSOLE_ToLocal( titleString.GetChars( ));
+	SetDlgItemText( g_hDlg, IDC_TITLEBOX, titleLocal.GetChars( ));
+	SetWindowText( g_hDlg, titleLocal.GetChars( ));
 }
 
 //*****************************************************************************
@@ -1876,8 +1979,8 @@ void SERVERCONSOLE_UpdateIP( NETADDRESS_s LocalAddress )
 //
 void SERVERCONSOLE_UpdateBroadcasting( void )
 {
-	SendMessage( g_hDlgStatusBar, SB_SETTEXT, (WPARAM)0, (LPARAM) (sv_updatemaster ? "Public" : "Private" ));
-	SendMessage( g_hDlgStatusBar, SB_SETTEXT, (WPARAM)1, (LPARAM) (sv_broadcast ? "LAN" : "" ));
+	SendMessage( g_hDlgStatusBar, SB_SETTEXT, (WPARAM)0, (LPARAM) (sv_updatemaster ? SERVERCONSOLE_LoadString( SCS_PUBLIC ).GetChars( ) : SERVERCONSOLE_LoadString( SCS_PRIVATE ).GetChars( )));
+	SendMessage( g_hDlgStatusBar, SB_SETTEXT, (WPARAM)1, (LPARAM) (sv_broadcast ? SERVERCONSOLE_LoadString( SCS_LAN ).GetChars( ) : "" ));
 }
 
 //*****************************************************************************
@@ -1907,7 +2010,7 @@ void SERVERCONSOLE_UpdateScoreboard( void )
 		else if (( GAMEMODE_GetCurrentFlags( ) & GMF_COOPERATIVE ) && ( sv_coop_damagefactor != 1.0f ))
 		{
 			FString damageFactorString;
-			damageFactorString.Format( "Damage factor is %.2f", static_cast<float>( sv_coop_damagefactor ));
+			damageFactorString.Format( SERVERCONSOLE_LoadString( SCS_DAMAGEFACTOR ).GetChars( ), static_cast<float>( sv_coop_damagefactor ));
 			ScoreboardNotices.push_back( damageFactorString );
 		}
 
@@ -1917,14 +2020,14 @@ void SERVERCONSOLE_UpdateScoreboard( void )
 		for ( std::list<FString>::iterator i = ScoreboardNotices.begin( ); i != ScoreboardNotices.end( ); ++i )
 		{
 			if ( index < 4 )
-				SetDlgItemText( g_hDlg, labels[index++], *i );
+				SetDlgItemText( g_hDlg, labels[index++], SERVERCONSOLE_ToLocal( i->GetChars( )).GetChars( ));
 		}
 
 		// If we just have one label, center it.
 		if ( index == 1 )
 		{
 			ShowWindow( GetDlgItem( g_hDlg, IDC_SCOREBOARDW ), SW_SHOW );
-			SetDlgItemText( g_hDlg, IDC_SCOREBOARDW, ScoreboardNotices.front( ).GetChars( ));
+			SetDlgItemText( g_hDlg, IDC_SCOREBOARDW, SERVERCONSOLE_ToLocal( ScoreboardNotices.front( ).GetChars( )).GetChars( ));
 		}
 		else
 		{
@@ -1941,8 +2044,8 @@ void SERVERCONSOLE_Quit( void )
 {
 	if ( SERVER_CalcNumConnectedClients( ) > 0 )
 	{	
-		FString fsQuitMessage = "Are you sure you want to shut down this server?";
-		fsQuitMessage.AppendFormat( "\nThere %s %d player%s connected.", ( SERVER_CalcNumConnectedClients( ) == 1 ? "is" : "are" ), SERVER_CalcNumConnectedClients( ), ( SERVER_CalcNumConnectedClients( ) == 1 ? "" : "s" ));
+		FString fsQuitMessage;
+		fsQuitMessage.Format( SERVERCONSOLE_LoadString( SCS_QUIT ).GetChars( ), SERVER_CalcNumConnectedClients( ));
 		if ( MessageBox( g_hDlg, fsQuitMessage.GetChars( ), SERVERCONSOLE_TITLESTRING, MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 ) != IDYES )
 			return;
 	}
@@ -1976,7 +2079,7 @@ void serverconsole_AppendFormattedDataAmount( FString &DataString, float fData )
 //
 void serverconsole_UpdateTraffic_Total( int label, QWORD qwData )
 {
-	FString string = "Total: ";
+	FString string = SERVERCONSOLE_LoadString( SCS_TOTAL );
 	serverconsole_AppendFormattedDataAmount( string, static_cast<float>( qwData ));
 	SetDlgItemText( g_hStatisticDlg, label, string.GetChars( ));
 }
@@ -1985,7 +2088,7 @@ void serverconsole_UpdateTraffic_Total( int label, QWORD qwData )
 //
 void serverconsole_UpdateTraffic_Average( int label, QWORD qwData )
 {
-	FString string = "Average: ";
+	FString string = SERVERCONSOLE_LoadString( SCS_AVERAGE );
 	if ( SERVER_STATISTIC_GetTotalSecondsElapsed( ) == 0 )
 		string += "0.0 KB";
 	else
@@ -2013,9 +2116,9 @@ void SERVERCONSOLE_UpdateStatistics( void )
 
 	// Update average players for the statusbar.
 	if ( SERVER_STATISTIC_GetTotalSecondsElapsed( ) == 0 )
-		sprintf( szString, "Avg. players: 0.0" );
+		sprintf( szString, SERVERCONSOLE_LoadString( SCS_AVGPLAYERS ).GetChars( ), 0.0 );
 	else
-		sprintf( szString, "Avg. players: %0.1f", (float)SERVER_STATISTIC_GetTotalPlayers( ) / (float)SERVER_STATISTIC_GetTotalSecondsElapsed( ));
+		sprintf( szString, SERVERCONSOLE_LoadString( SCS_AVGPLAYERS ).GetChars( ), (float)SERVER_STATISTIC_GetTotalPlayers( ) / (float)SERVER_STATISTIC_GetTotalSecondsElapsed( ));
 	SendMessage( g_hDlgStatusBar, SB_SETTEXT, (WPARAM)3, (LPARAM) szString );
 
 	if ( g_hStatisticDlg == NULL )
@@ -2026,38 +2129,38 @@ void SERVERCONSOLE_UpdateStatistics( void )
 	serverconsole_UpdateTraffic_Total( IDC_TOTALOUTBOUNDDATATRANSFER, SERVER_STATISTIC_GetTotalOutboundDataTransferred( ));	
 	serverconsole_UpdateTraffic_Average( IDC_AVERAGEINBOUNDDATATRANSFER, SERVER_STATISTIC_GetTotalInboundDataTransferred( ));
 	serverconsole_UpdateTraffic_Average( IDC_AVERAGEOUTBOUNDDATATRANSFER, SERVER_STATISTIC_GetTotalOutboundDataTransferred( ));
-	serverconsole_UpdateTraffic_Rate( IDC_PEAKINBOUNDDATATRANSFER, SERVER_STATISTIC_GetPeakInboundDataTransfer( ), "Peak: " );
-	serverconsole_UpdateTraffic_Rate( IDC_PEAKOUTBOUNDDATATRANSFER, SERVER_STATISTIC_GetPeakOutboundDataTransfer( ), "Peak: " );
-	serverconsole_UpdateTraffic_Rate( IDC_CURRENTINBOUNDDATATRANSFER, SERVER_STATISTIC_GetCurrentInboundDataTransfer( ), "Current: " );
-	serverconsole_UpdateTraffic_Rate( IDC_CURRENTOUTBOUNDDATATRANSFER, SERVER_STATISTIC_GetCurrentOutboundDataTransfer( ), "Current: " );
+	serverconsole_UpdateTraffic_Rate( IDC_PEAKINBOUNDDATATRANSFER, SERVER_STATISTIC_GetPeakInboundDataTransfer( ), SERVERCONSOLE_LoadString( SCS_PEAK_PREFIX ).GetChars( ));
+	serverconsole_UpdateTraffic_Rate( IDC_PEAKOUTBOUNDDATATRANSFER, SERVER_STATISTIC_GetPeakOutboundDataTransfer( ), SERVERCONSOLE_LoadString( SCS_PEAK_PREFIX ).GetChars( ));
+	serverconsole_UpdateTraffic_Rate( IDC_CURRENTINBOUNDDATATRANSFER, SERVER_STATISTIC_GetCurrentInboundDataTransfer( ), SERVERCONSOLE_LoadString( SCS_CURRENT ).GetChars( ));
+	serverconsole_UpdateTraffic_Rate( IDC_CURRENTOUTBOUNDDATATRANSFER, SERVER_STATISTIC_GetCurrentOutboundDataTransfer( ), SERVERCONSOLE_LoadString( SCS_CURRENT ).GetChars( ));
 	
 	// Update average players.
 	if ( SERVER_STATISTIC_GetTotalSecondsElapsed( ) == 0 )
-		sprintf( szString, "Average: 0.0" );
+		sprintf( szString, "%s0.0", SERVERCONSOLE_LoadString( SCS_AVERAGE ).GetChars( ));
 	else
-		sprintf( szString, "Average: %0.1f", (float)SERVER_STATISTIC_GetTotalPlayers( ) / (float)SERVER_STATISTIC_GetTotalSecondsElapsed( ));	
+		sprintf( szString, "%s%0.1f", SERVERCONSOLE_LoadString( SCS_AVERAGE ).GetChars( ), (float)SERVER_STATISTIC_GetTotalPlayers( ) / (float)SERVER_STATISTIC_GetTotalSecondsElapsed( ));	
 	SetDlgItemText( g_hStatisticDlg, IDC_AVGNUMPLAYERS, szString );
 
 	// Update peak players.
-	sprintf( szString, "Peak: %ld", SERVER_STATISTIC_GetMaxNumPlayers( ));
+	sprintf( szString, SERVERCONSOLE_LoadString( SCS_PEAK ).GetChars( ), SERVER_STATISTIC_GetMaxNumPlayers( ));
 	SetDlgItemText( g_hStatisticDlg, IDC_MAXPLAYERSATONETIME, szString );
 
 	// Update total frags.
-	sprintf( szString, "Total frags: %ld", SERVER_STATISTIC_GetTotalFrags( ));
+	sprintf( szString, SERVERCONSOLE_LoadString( SCS_TOTALFRAGS ).GetChars( ), SERVER_STATISTIC_GetTotalFrags( ));
 	SetDlgItemText( g_hStatisticDlg, IDC_TOTALFRAGS, szString );
 
 	// Update uptime.
 	long lData = SERVER_STATISTIC_GetTotalSecondsElapsed( );
 	if ( lData >= WEEK )
-		sprintf( szString, "Uptime: %ldw, %ldd, %ldh, %ldm, %lds", lData / WEEK, ( lData / DAY ) % 7, ( lData / HOUR ) % 24, ( lData / MINUTE ) % 60, lData % MINUTE );
+		sprintf( szString, SERVERCONSOLE_LoadString( SCS_UPTIME_W ).GetChars( ), lData / WEEK, ( lData / DAY ) % 7, ( lData / HOUR ) % 24, ( lData / MINUTE ) % 60, lData % MINUTE );
 	else if ( lData >= DAY )
-		sprintf( szString, "Uptime: %ldd, %ldh, %ldm, %lds", lData / DAY, ( lData / HOUR ) % 24, ( lData / MINUTE ) % 60, lData % MINUTE );
+		sprintf( szString, SERVERCONSOLE_LoadString( SCS_UPTIME_D ).GetChars( ), lData / DAY, ( lData / HOUR ) % 24, ( lData / MINUTE ) % 60, lData % MINUTE );
 	else if ( lData >= HOUR )
-		sprintf( szString, "Uptime: %ldh, %ldm, %lds", ( lData / HOUR ) % 24, ( lData / MINUTE ) % 60, lData % MINUTE );
+		sprintf( szString, SERVERCONSOLE_LoadString( SCS_UPTIME_H ).GetChars( ), ( lData / HOUR ) % 24, ( lData / MINUTE ) % 60, lData % MINUTE );
 	else if ( lData >= MINUTE )
-		sprintf( szString, "Uptime: %ldm, %lds", ( lData / MINUTE ) % 60, lData % MINUTE );
+		sprintf( szString, SERVERCONSOLE_LoadString( SCS_UPTIME_M ).GetChars( ), ( lData / MINUTE ) % 60, lData % MINUTE );
 	else
-		sprintf( szString, "Uptime: %lds", lData );
+		sprintf( szString, SERVERCONSOLE_LoadString( SCS_UPTIME_S ).GetChars( ), lData );
 
 	SetDlgItemText( g_hStatisticDlg, IDC_TOTALUPTIME, szString );
 }
@@ -2075,11 +2178,11 @@ void SERVERCONSOLE_SetCurrentMapname( const char *pszString )
 		SERVERCONSOLE_UpdateTitleString( sv_hostname.GetGenericRep( CVAR_String ).String );
 	}
 
-	FString fsMapMode = GAMEMODE_GetCurrentName( );
+	FString fsMapMode = SERVERCONSOLE_LocalGameModeName( );
 	fsMapMode.ToUpper( );
 	fsMapMode.AppendFormat( " | %s", pszString );
 
-	SetDlgItemText( g_hDlg, IDC_MAPMODE, fsMapMode.GetChars( ));
+	SetDlgItemText( g_hDlg, IDC_MAPMODE, SERVERCONSOLE_ToLocal( fsMapMode.GetChars( )).GetChars( ));
 }
 
 //*****************************************************************************
@@ -2091,16 +2194,17 @@ void SERVERCONSOLE_SetupColumns( void )
 	if ( SendDlgItemMessage( g_hDlg, IDC_PLAYERLIST, LVM_GETCOLUMN, SERVERCONSOLE_COLUMN_FRAGS, (LPARAM)&ColumnData ))
 	{
 		ColumnData.mask = LVCF_TEXT;
+		FString colText;
 
 		if ( GAMEMODE_GetCurrentFlags() & GMF_PLAYERSEARNWINS )
-			ColumnData.pszText = "Wins";
+			colText = SERVERCONSOLE_LoadString( SCS_COL_WINS );
 		else if (( GAMEMODE_GetCurrentFlags() & GMF_PLAYERSEARNFRAGS ) || ( domination ))
-			ColumnData.pszText = "Frags";
+			colText = SERVERCONSOLE_LoadString( SCS_COL_FRAGS2 );
 		else if (( GAMEMODE_GetCurrentFlags() & GMF_PLAYERSEARNPOINTS ) || (( GAMEMODE_GetCurrentFlags() & GMF_PLAYERSEARNKILLS ) && ( zadmflags & ZADF_AWARD_DAMAGE_INSTEAD_KILLS )))
-			ColumnData.pszText = "Points";
+			colText = SERVERCONSOLE_LoadString( SCS_COL_POINTS );
 		else
-			ColumnData.pszText = "Kills";
-
+			colText = SERVERCONSOLE_LoadString( SCS_COL_KILLS );
+		ColumnData.pszText = const_cast<char *>( colText.GetChars( ));
 		SendDlgItemMessage( g_hDlg, IDC_PLAYERLIST, LVM_SETCOLUMN, SERVERCONSOLE_COLUMN_FRAGS, (LPARAM)&ColumnData );
 	}
 	else
@@ -2135,7 +2239,7 @@ void SERVERCONSOLE_ReListPlayers( void )
 		if ( playeringame[lIdx] == false )
 			continue;
 
-		playerName = players[lIdx].userinfo.GetName();
+		playerName = SERVERCONSOLE_ToLocal( players[lIdx].userinfo.GetName( ));
 		V_RemoveColorCodes( playerName );
 		Item.pszText = const_cast<char *>( playerName.GetChars());
 
@@ -2177,7 +2281,7 @@ void SERVERCONSOLE_UpdatePlayerInfo( LONG lPlayer, ULONG ulUpdateFlags )
 	if ( ulUpdateFlags & UDF_NAME )
 	{
 		Item.iSubItem = SERVERCONSOLE_COLUMN_NAME;
-		message = players[lPlayer].userinfo.GetName();
+		message = SERVERCONSOLE_ToLocal( players[lPlayer].userinfo.GetName( ));
 		V_RemoveColorCodes( message );
 		Item.pszText = const_cast<char *>( message.GetChars());
 
@@ -2188,13 +2292,13 @@ void SERVERCONSOLE_UpdatePlayerInfo( LONG lPlayer, ULONG ulUpdateFlags )
 	{
 		Item.iSubItem = SERVERCONSOLE_COLUMN_FRAGS;
 		if ( PLAYER_IsTrueSpectator( &players[lPlayer] ))
-			message = "Spectating";
+			message = SERVERCONSOLE_LoadString( SCS_SPECTATING );
 		else if (( GAMEMODE_GetCurrentFlags( ) & GMF_PLAYERSONTEAMS ) && ( !players[lPlayer].bOnTeam ))
-			message = "No team";
+			message = SERVERCONSOLE_LoadString( SCS_NOTEAM );
 		else if ( lastmanstanding || teamlms )
 		{
 			if ( players[lPlayer].health <=0 )
-				message = "Dead";
+				message = SERVERCONSOLE_LoadString( SCS_DEAD );
 			else if ( lastmanstanding )
 				message.Format( "%ld", players[lPlayer].ulWins );
 			else
@@ -2214,7 +2318,7 @@ void SERVERCONSOLE_UpdatePlayerInfo( LONG lPlayer, ULONG ulUpdateFlags )
 	{
 		Item.iSubItem = SERVERCONSOLE_COLUMN_PING;
 		if ( players[lPlayer].bIsBot )
-			message = "Bot";
+			message = SERVERCONSOLE_LoadString( SCS_BOT );
 		else
 			message.Format( "%ld", players[lPlayer].ulPing );
 		Item.pszText = const_cast<char *>( message.GetChars());
@@ -2257,6 +2361,8 @@ void serverconsole_InsertTimestamp( char *pszBuffer )
 //
 void SERVERCONSOLE_Print( char *pszString )
 {
+	FString localString = SERVERCONSOLE_ToLocal( pszString );
+	pszString = const_cast<char *>( localString.GetChars( ));
 	V_StripColors( pszString );
 	bool bAppendChatMessage = ( strstr( pszString, "Unknown command" ) == pszString );
 
@@ -2287,7 +2393,7 @@ void SERVERCONSOLE_Print( char *pszString )
 	if ( bAppendChatMessage )
 	{
 		szInputString[ strlen( szInputString ) - 2] = 0;
-		strcat( szInputString, ". To chat, start your message with a :\r\n" );
+		strcat( szInputString, SERVERCONSOLE_LoadString( SCS_CHAT_HINT ).GetChars( ));
 	}
 
 	// Check where the scrollbars are, currently.

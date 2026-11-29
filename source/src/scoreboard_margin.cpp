@@ -64,6 +64,7 @@
 #include "g_game.h"
 #include "medal.h"
 #include "d_event.h"
+#include "gstrings.h"
 
 //*****************************************************************************
 //	DEFINITIONS
@@ -1256,7 +1257,7 @@ protected:
 					}
 
 					case DRAWSTRING_GAMEMODE:
-						specialValueText = GAMEMODE_GetCurrentName( );
+						specialValueText = GAMEMODE_GetLocalizedName( );
 						break;
 
 					case DRAWSTRING_PLAYERNAME:
@@ -3083,12 +3084,13 @@ void scoreboard_AddSingleLimit( std::list<FString> &lines, const bool condition,
 	if (( condition ) && ( value > 0 ))
 	{
 		FString limitString;
-		limitString.Format( "%d %s%s ", value, name, value == 1 ? "" : "s" );
-
-		if ( showLeft )
-			limitString += "left";
-		else
-			limitString += "to win";
+		const char *translatedName = name;
+		if ( !stricmp( name, "frag" )) translatedName = GStrings( "TXT_SCORE_NAME_FRAG" );
+		else if ( !stricmp( name, "point" )) translatedName = GStrings( "TXT_SCORE_NAME_POINT" );
+		else if ( !stricmp( name, "win" )) translatedName = GStrings( "TXT_SCORE_NAME_WIN" );
+		else if ( !stricmp( name, "duel" )) translatedName = GStrings( "TXT_SCORE_NAME_DUEL" );
+		else if ( !stricmp( name, "wave" )) translatedName = GStrings( "TXT_SCORE_NAME_WAVE" );
+		limitString.Format( GStrings( showLeft ? "TXT_SCORE_LIMIT_LEFT" : "TXT_SCORE_LIMIT_WIN" ), value, translatedName );
 
 		// [AK] Try to make this string appear on the same line as a previous string if we want to.
 		if ( prependLimit )
@@ -3112,8 +3114,9 @@ void scoreboard_AddTimeLimit( std::list<FString> &lines )
 	GAMEMODE_GetTimeLeftString( TimeLeftString );
 
 	// [AK] Also print "round" when there's more than one duel match to be played.
-	FString limitString = (( duel && duellimit > 1 ) || ( GAMEMODE_GetCurrentFlags( ) & GMF_PLAYERSEARNWINS )) ? "Round" : "Level";
-	limitString.AppendFormat( " ends in %s", TimeLeftString.GetChars( ));
+	const bool round = ( duel && duellimit > 1 ) || ( GAMEMODE_GetCurrentFlags( ) & GMF_PLAYERSEARNWINS );
+	FString limitString;
+	limitString.Format( GStrings( round ? "TXT_SCORE_TIME_ROUND" : "TXT_SCORE_TIME_LEVEL" ), TimeLeftString.GetChars( ));
 
 	// [AK] Try to put the time limit string on the same line as a previous string.
 	scoreboard_TryToPrependLimit( lines, limitString );
@@ -3183,15 +3186,15 @@ void SCOREBOARD_BuildLimitStrings( std::list<FString> &lines )
 		{
 			if (( invasion ) || (( dmflags2 & DF2_KILL_MONSTERS ) == false ))
 			{
-				text.Format( "%d monster%s left", static_cast<int>( lRemaining ), lRemaining == 1 ? "" : "s" );
+				text.Format( GStrings( "TXT_SCORE_MONSTERS" ), static_cast<int>( lRemaining ));
 			}
 			else
 			{
 				// [AK] Properly show when there's anywhere between 0 to 1% of monsters left to kill.
 				if (( lRemaining == 0 ) && ( level.total_monsters - level.killed_monsters > 0 ))
-					text = "Less than 1% monsters left";
+					text = GStrings( "TXT_SCORE_MONSTERS_LESS" );
 				else
-					text.Format( "%d%% monsters left", static_cast<int>( lRemaining ));
+					text.Format( GStrings( "TXT_SCORE_MONSTERS_PCT" ), static_cast<int>( lRemaining ));
 			}
 
 			// [AK] Render the number of monsters left on the same line as the number of waves left in invasion.
@@ -3215,7 +3218,7 @@ void SCOREBOARD_BuildLimitStrings( std::list<FString> &lines )
 		if ( level.total_secrets > 0 )
 		{
 			lRemaining = level.total_secrets - level.found_secrets;
-			text.Format( "%d secret%s left", static_cast<int>( lRemaining ), lRemaining == 1 ? "" : "s" );
+			text.Format( GStrings( "TXT_SCORE_SECRETS" ), static_cast<int>( lRemaining ));
 			scoreboard_TryToPrependLimit( lines, text );
 			lines.push_back( text );
 			ulNumLimits++;
@@ -3276,14 +3279,14 @@ FString SCOREBOARD_BuildChampionString( void )
 	if ( winner == MAXPLAYERS )
 	{
 		if ( GAME_CountActivePlayers( ) == 2 )
-			championString = "First match between the two";
+			championString = GStrings( "TXT_SCORE_FIRST_MATCH" );
 		else
-			championString = "No champion declared yet";
+			championString = GStrings( "TXT_SCORE_NO_CHAMPION" );
 	}
 	else
 	{
-		championString.Format( "Champion is %s", players[winner].userinfo.GetName( ));
-		championString.AppendFormat( " with %u win%s", static_cast<unsigned int>( players[winner].ulWins ), players[winner].ulWins == 1 ? "" : "s" );
+		championString.Format( GStrings( "TXT_SCORE_CHAMPION" ), players[winner].userinfo.GetName( ));
+		championString.AppendFormat( GStrings( "TXT_SCORE_CHAMPION_WINS" ), static_cast<unsigned int>( players[winner].ulWins ));
 	}
 
 	return championString;

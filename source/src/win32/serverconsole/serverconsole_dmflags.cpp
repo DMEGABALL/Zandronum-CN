@@ -246,6 +246,25 @@ value_t DF_LevelExit[3] = {
 };
 
 //*****************************************************************************
+// [CN] Localized names for the flag dropdowns, in g_MultiFlags order.
+static FString flags_GetPairingName( int combo, int setting )
+{
+	static const UINT fallingIds[] = { SCS_FLAG_NONE, SCS_FALL_OLDZD, SCS_FALL_HEXEN, SCS_FALL_STRIFE };
+	static const UINT crouchIds[] = { SCS_FLAG_DEFAULT, SCS_FLAG_OFF, SCS_FLAG_ON };
+	static const UINT exitIds[] = { SCS_EXIT_NEXTMAP, SCS_EXIT_RESTART, SCS_EXIT_KILL };
+
+	switch ( combo )
+	{
+	case 0: return SERVERCONSOLE_LoadString( fallingIds[setting] );
+	case 1:
+	case 2: return SERVERCONSOLE_LoadString( crouchIds[setting] );
+	case 3: return SERVERCONSOLE_LoadString( exitIds[setting] );
+	}
+
+	return "";
+}
+
+//*****************************************************************************
 //
 #define NUMBER_OF_DROPDOWNS 4
 static MULTIFLAG_t g_MultiFlags[NUMBER_OF_DROPDOWNS] = 
@@ -311,7 +330,7 @@ BOOL CALLBACK SERVERCONSOLE_DMFlagsCallback( HWND hDlg, UINT Message, WPARAM wPa
 			SendDlgItemMessage( hDlg, IDC_DMFLAGS2_VALUE, EM_SETLIMITTEXT, 12, 0 );
 			SendDlgItemMessage( hDlg, IDC_COMPATFLAGS_VALUE, EM_SETLIMITTEXT, 12, 0 );
 			SendDlgItemMessage( hDlg, IDC_COMPATFLAGS2_VALUE, EM_SETLIMITTEXT, 12, 0 );
-			SendMessage( GetDlgItem( hDlg, IDC_TITLE ), WM_SETFONT, (WPARAM) CreateFont( 24, 0, 0, 0, 900, 0, 0, 0, 0, 0, 0, 0, 0, "Tahoma" ), (LPARAM) 1);
+			SendMessage( GetDlgItem( hDlg, IDC_TITLE ), WM_SETFONT, (WPARAM) CreateFont( 24, 0, 0, 0, 900, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Microsoft YaHei" ), (LPARAM) 1);
 
 			// Set up the tab control.
 			TCITEM		tcitem;
@@ -325,12 +344,12 @@ BOOL CALLBACK SERVERCONSOLE_DMFlagsCallback( HWND hDlg, UINT Message, WPARAM wPa
 
 			// Create the tabs.		
 			int index = 0;
-			flags_InsertTab( "General", IDD_DMFLAGS_GENERAL, hDlg, tcitem, edit, tabrect, tcrect, index );
-			flags_InsertTab( "Players", IDD_DMFLAGS_PLAYERS, hDlg, tcitem, edit, tabrect, tcrect, index );
-			flags_InsertTab( "Cooperative", IDD_DMFLAGS_COOP, hDlg, tcitem, edit, tabrect, tcrect, index );
-			flags_InsertTab( "Deathmatch", IDD_DMFLAGS_DM, hDlg, tcitem, edit, tabrect, tcrect, index );
-			flags_InsertTab( "LMS", IDD_DMFLAGS_LMS, hDlg, tcitem, edit, tabrect, tcrect, index );
-			flags_InsertTab( "Compatibility", IDD_DMFLAGS_COMPAT, hDlg, tcitem, edit, tabrect, tcrect, index );
+			flags_InsertTab( const_cast<char *>( SERVERCONSOLE_LoadString( SCS_TAB_GENERAL ).GetChars( )), IDD_DMFLAGS_GENERAL, hDlg, tcitem, edit, tabrect, tcrect, index );
+			flags_InsertTab( const_cast<char *>( SERVERCONSOLE_LoadString( SCS_TAB_PLAYERS ).GetChars( )), IDD_DMFLAGS_PLAYERS, hDlg, tcitem, edit, tabrect, tcrect, index );
+			flags_InsertTab( const_cast<char *>( SERVERCONSOLE_LoadString( SCS_TAB_COOP ).GetChars( )), IDD_DMFLAGS_COOP, hDlg, tcitem, edit, tabrect, tcrect, index );
+			flags_InsertTab( const_cast<char *>( SERVERCONSOLE_LoadString( SCS_TAB_DM ).GetChars( )), IDD_DMFLAGS_DM, hDlg, tcitem, edit, tabrect, tcrect, index );
+			flags_InsertTab( const_cast<char *>( SERVERCONSOLE_LoadString( SCS_TAB_LMS ).GetChars( )), IDD_DMFLAGS_LMS, hDlg, tcitem, edit, tabrect, tcrect, index );
+			flags_InsertTab( const_cast<char *>( SERVERCONSOLE_LoadString( SCS_TAB_COMPAT ).GetChars( )), IDD_DMFLAGS_COMPAT, hDlg, tcitem, edit, tabrect, tcrect, index );
 			
 			// Check for any orphan flags that don't have checkboxes.
 			for ( unsigned int i = 0; i < NUMBER_OF_FLAGS; i++ )
@@ -626,7 +645,7 @@ BOOL CALLBACK flags_GenericTabCallback( HWND hDlg, UINT Message, WPARAM wParam, 
 			{
 				g_MultiFlags[i].hObject = GetDlgItem( hDlg, g_MultiFlags[i].iControlID );
 				for ( int setting = 0; setting < g_MultiFlags[i].numPairings; setting++ )
-					SendDlgItemMessage( hDlg, g_MultiFlags[i].iControlID, CB_INSERTSTRING, -1, (WPARAM)(LPSTR)g_MultiFlags[i].dataPairings[setting].name );
+					SendDlgItemMessage( hDlg, g_MultiFlags[i].iControlID, CB_INSERTSTRING, -1, (WPARAM)(LPSTR)flags_GetPairingName( i, setting ).GetChars( ));
 			}
 		}
 

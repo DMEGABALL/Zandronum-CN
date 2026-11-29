@@ -211,6 +211,7 @@ ULONG		GAMEMODE_GetCurrentFlags( void );
 const char	*GAMEMODE_GetShortName( GAMEMODE_e GameMode );
 const char	*GAMEMODE_GetName( GAMEMODE_e GameMode );
 const char	*GAMEMODE_GetCurrentName( void );
+const char	*GAMEMODE_GetLocalizedName( void );
 const char	*GAMEMODE_GetF1Texture( GAMEMODE_e GameMode );
 const char	*GAMEMODE_GetWelcomeSound( GAMEMODE_e GameMode );
 void		GAMEMODE_DetermineGameMode( void );

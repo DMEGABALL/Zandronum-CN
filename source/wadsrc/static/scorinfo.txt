@@ -19,6 +19,8 @@ Column "Index"
 
 Column "Time"
 {
+	ShortName = "时"
+	DisplayName = "时间"
 	AddFlag ALWAYSUSESHORTESTWIDTH
 
 	Alignment = Right
@@ -27,6 +29,8 @@ Column "Time"
 
 Column "Ping"
 {
+	ShortName = "延"
+	DisplayName = "延迟"
 	AddFlag ONLINEONLY
 	AddFlag ALWAYSUSESHORTESTWIDTH
 
@@ -36,17 +40,19 @@ Column "Ping"
 
 Column "Frags"
 {
+	DisplayName = "击杀"
 	AddFlag NOSPECTATORS
 	AddFlag ALWAYSUSESHORTESTWIDTH
 
 	Alignment = Right
 	GameType = Deathmatch, TeamGame
-	ShortName = "Frgs"
+	ShortName = "杀"
 	Size = 16
 }
 
 Column "Points"
 {
+	DisplayName = "得分"
 	AddFlag NOSPECTATORS
 	AddFlag ALWAYSUSESHORTESTWIDTH
 
@@ -54,12 +60,14 @@ Column "Points"
 	EarnType = Points
 	ForbiddenGameModes = Domination
 	GameType = Deathmatch, TeamGame
-	ShortName = "Pts"
+	ShortName = "分"
 	Size = 16
 }
 
 Column "Wins"
 {
+	ShortName = "胜"
+	DisplayName = "胜场"
 	AddFlag NOSPECTATORS
 	AddFlag ALWAYSUSESHORTESTWIDTH
 
@@ -73,6 +81,8 @@ Column "Wins"
 
 Column "Kills"
 {
+	ShortName = "敌"
+	DisplayName = "杀敌"
 	AddFlag NOSPECTATORS
 	AddFlag ALWAYSUSESHORTESTWIDTH
 
@@ -84,28 +94,32 @@ Column "Kills"
 
 Column "Deaths"
 {
+	DisplayName = "死亡"
 	AddFlag REVERSEORDER
 	AddFlag NOSPECTATORS
 	AddFlag ALWAYSUSESHORTESTWIDTH
 
 	Alignment = Right
-	ShortName = "Dths"
+	ShortName = "死"
 	Size = 16
 }
 
 Column "Secrets"
 {
+	DisplayName = "秘密"
 	AddFlag NOSPECTATORS
 	AddFlag ALWAYSUSESHORTESTWIDTH
 
 	Alignment = Right
 	GameType = Cooperative
-	ShortName = "Scrts"
+	ShortName = "秘"
 	Size = 16
 }
 
 Column "Lives"
 {
+	ShortName = "命"
+	DisplayName = "生命"
 	AddFlag NOSPECTATORS
 	AddFlag REQUIRESLIVES
 	AddFlag ALWAYSUSESHORTESTWIDTH
@@ -122,25 +136,28 @@ Column "Damage"
 
 	Alignment = Right
 	CVar = sv_awarddamageinsteadkills, 1
-	DisplayName = "Points"
+	DisplayName = "伤害"
 	EarnType = Kills
-	ShortName = "Pts"
+	ShortName = "伤"
 	Size = 16
 }
 
 Column "Handicap"
 {
+	DisplayName = "让分"
 	AddFlag NOSPECTATORS
 	AddFlag ALWAYSUSESHORTESTWIDTH
 	AddFlag DISABLEIFEMPTY
 
 	Alignment = Right
-	ShortName = "H'Cap"
+	ShortName = "让"
 	Size = 16
 }
 
 Column "JoinQueue"
 {
+	ShortName = "队"
+	DisplayName = "队列"
 	AddFlag DONTSHOWHEADER
 	AddFlag ALWAYSUSESHORTESTWIDTH
 	AddFlag DISABLEIFEMPTY
@@ -156,12 +173,14 @@ Column "Vote"
 	AddFlag DISABLEIFEMPTY
 
 	Alignment = Right
-	DisplayName = "Voted"
-	ShortName = "Vote"
+	DisplayName = "已投票"
+	ShortName = "票"
 }
 
 Column "PlayerColor"
 {
+	ShortName = "色"
+	DisplayName = "颜色"
 	AddFlag FORBIDTEAMS
 	AddFlag DONTSHOWHEADER
 	AddFlag ALWAYSUSESHORTESTWIDTH
@@ -253,6 +272,8 @@ CompositeColumn "ReadyToGoAndStatusIcons"
 
 CompositeColumn "Player"
 {
+	DisplayName = "玩家"
+	ShortName = "玩"
 	Columns = "PlayerColor", "JoinQueue", "Name"
 	GapBetweenColumns = 4
 	Size = 200
@@ -271,7 +292,7 @@ Scoreboard
 		MultiLineBlock( horizontalalign = center )
 		{
 			// [AK] Don't let the "Rankings" font be changed by the user's own preferences.
-			DrawString( value = "Rankings", font = "BigFont", overridefont = false, textcolor = "Red", bottompadding = 6 )
+			DrawString( value = "排行榜", font = "BigFont", overridefont = false, textcolor = "Red", bottompadding = 6 )
 
 			// [AK] Draw the name of the server if we're in an online game.
 			IfOnlineGame( true )
@@ -280,14 +301,14 @@ Scoreboard
 			}
 
 			// [AK] Draw the name of the current game mode and level.
-			DrawString( value = gamemode + " - " + levellump + ": " + levelname, textcolor = "Gold", bottompadding = 3, gapsize = 3 )
+			DrawString( value = gamemode + " - " + levellump + "：" + levelname, textcolor = "Gold", bottompadding = 3, gapsize = 3 )
 
 			// [JS] Intermission countdown display.
 			IfIntermission( true )
 			{
 				IfOnlineGame( true ) && IfCVar( cl_intermissiontimer == true )
 				{
-					DrawString( value = "Entering " + nextlevellump + ": " + nextlevelname + pluralize( " in # second{s}", intermissiontimeleft ), textcolor = "Green", bottompadding = 3, gapsize = 3 )
+					DrawString( value = "即将进入 " + nextlevellump + "：" + nextlevelname + pluralize( " # 秒后", intermissiontimeleft ), textcolor = "Green", bottompadding = 3, gapsize = 3 )
 				}
 			}
 			Else
@@ -298,7 +319,7 @@ Scoreboard
 				// [AK] Draw the damage factor in cooperative games when it isn't set to its default value.
 				IfGameType( Cooperative ) && IfCVar( sv_coop_damagefactor != 1.0 )
 				{
-					DrawString( value = "\nDamage factor is " + cvar( sv_coop_damagefactor, 2 ), textcolor = "Grey", bottompadding = 3, gapsize = 3 )
+					DrawString( value = "\n伤害倍率 " + cvar( sv_coop_damagefactor, 2 ), textcolor = "Grey", bottompadding = 3, gapsize = 3 )
 				}
 			}
 
@@ -353,11 +374,11 @@ Scoreboard
 
 					IfPlayersHaveLives( false ) || IfIntermission( true )
 					{
-						DrawString( value = "Total Players: " + teamplayercount, textcolor = teamtextcolor, bottompadding = 3 )
+						DrawString( value = "总玩家：" + teamplayercount, textcolor = teamtextcolor, bottompadding = 3 )
 					}
 					Else
 					{
-						DrawString( value = "Players Alive: " + teamliveplayercount + "/" + teamplayercount, textcolor = teamtextcolor, bottompadding = 3 )
+						DrawString( value = "存活玩家：" + teamliveplayercount + "/" + teamplayercount, textcolor = teamtextcolor, bottompadding = 3 )
 					}
 				}
 			}
@@ -375,20 +396,20 @@ Scoreboard
 			{
 				IfEarnType( Frags )
 				{
-					DrawString( value = "Frags: " + teamfragcount, font = "BigFont", textcolor = teamtextcolor )
+					DrawString( value = "击杀：" + teamfragcount, font = "BigFont", textcolor = teamtextcolor )
 				}
 				Else
 				{
 					IfEarnType( Points )
 					{
-						DrawString( value = "Points: " + teampointcount, font = "BigFont", textcolor = teamtextcolor, bottompadding = 1 )
+						DrawString( value = "得分：" + teampointcount, font = "BigFont", textcolor = teamtextcolor, bottompadding = 1 )
 					}
 					Else
 					{
-						DrawString( value = "Wins: " + teamwincount, font = "BigFont", textcolor = teamtextcolor, bottompadding = 1 )
+						DrawString( value = "胜场：" + teamwincount, font = "BigFont", textcolor = teamtextcolor, bottompadding = 1 )
 					}
 
-					DrawString( value = "Frags: " + teamfragcount, textcolor = teamtextcolor, bottompadding = 3 )
+					DrawString( value = "击杀：" + teamfragcount, textcolor = teamtextcolor, bottompadding = 3 )
 				}
 			}
 		}
@@ -398,7 +419,7 @@ Scoreboard
 	{
 		MultiLineBlock( verticalalign = center )
 		{
-			DrawString( value = "Spectators (" + spectatorcount + ")", textcolor = "Grey", bottompadding = 3 )
+			DrawString( value = "旁观者（" + spectatorcount + "）", textcolor = "Grey", bottompadding = 3 )
 
 			// [AK] Use a width of INT_MAX to ensure this color box stretches across the entire margin.
 			IfCVar( sb_customizeborders == false ) || IfCVar( sb_noborders == false )
@@ -420,11 +441,11 @@ Scoreboard
 					{
 						IfSpying( true )
 						{
-							DrawString( value = playername + " has earned the following medals:", textcolor = "Grey", bottompadding = 3 )
+							DrawString( value = playername + " 获得了以下奖章：", textcolor = "Grey", bottompadding = 3 )
 						}
 						Else
 						{
-							DrawString( value = "You have earned the following medals:", textcolor = "Grey", bottompadding = 3 )
+							DrawString( value = "你获得了以下奖章：", textcolor = "Grey", bottompadding = 3 )
 						}
 
 						// [AK] Use a width of INT_MAX to ensure the medals are drawn across the entire margin.
@@ -435,11 +456,11 @@ Scoreboard
 				{
 					IfSpying( true )
 					{
-						DrawString( value = playername + " has not yet earned any medals.", textcolor = "Grey", horizontalalign = center, y = 3 )
+						DrawString( value = playername + " 还没有获得任何奖章。", textcolor = "Grey", horizontalalign = center, y = 3 )
 					}
 					Else
 					{
-						DrawString( value = "You have not yet earned any medals.", textcolor = "Grey", horizontalalign = center, y = 3 )
+						DrawString( value = "你还没有获得任何奖章。", textcolor = "Grey", horizontalalign = center, y = 3 )
 					}
 				}
 			}

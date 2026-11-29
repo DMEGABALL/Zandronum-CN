@@ -68,6 +68,7 @@
 #include "p_lnspec.h"
 #include "p_acs.h"
 #include "gi.h"
+#include "gstrings.h"
 
 //*****************************************************************************
 //	CONSOLE VARIABLES
@@ -530,6 +531,41 @@ const char *GAMEMODE_GetName( GAMEMODE_e GameMode )
 const char *GAMEMODE_GetCurrentName( void )
 {
 	return ( g_GameModes[g_CurrentGameMode].Name.GetChars( ));
+}
+
+//*****************************************************************************
+// [CN] Localized display name of the current game mode. Unlike
+// GAMEMODE_GetCurrentName, this never affects game logic or comparisons.
+const char *GAMEMODE_GetLocalizedName( void )
+{
+	static const char *keys[NUM_GAMEMODES] = {
+		"TXT_GAMEMODE_COOPERATIVE",
+		"TXT_GAMEMODE_SURVIVAL",
+		"TXT_GAMEMODE_INVASION",
+		"TXT_GAMEMODE_DEATHMATCH",
+		"TXT_GAMEMODE_TEAMPLAY",
+		"TXT_GAMEMODE_DUEL",
+		"TXT_GAMEMODE_TERMINATOR",
+		"TXT_GAMEMODE_LMS",
+		"TXT_GAMEMODE_TEAMLMS",
+		"TXT_GAMEMODE_POSSESSION",
+		"TXT_GAMEMODE_TEAMPOSSESSION",
+		"TXT_GAMEMODE_TEAMGAME",
+		"TXT_GAMEMODE_CTF",
+		"TXT_GAMEMODE_ONEFLAGCTF",
+		"TXT_GAMEMODE_SKULLTAG",
+		"TXT_GAMEMODE_DOMINATION",
+	};
+
+	if (( g_CurrentGameMode >= 0 ) && ( g_CurrentGameMode < NUM_GAMEMODES ))
+	{
+		const char *localized = GStrings( keys[g_CurrentGameMode] );
+
+		if (( localized != NULL ) && ( stricmp( localized, keys[g_CurrentGameMode] ) != 0 ))
+			return localized;
+	}
+
+	return GAMEMODE_GetCurrentName( );
 }
 
 //*****************************************************************************
