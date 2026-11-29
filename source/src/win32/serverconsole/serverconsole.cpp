@@ -2361,10 +2361,13 @@ void serverconsole_InsertTimestamp( char *pszBuffer )
 //
 void SERVERCONSOLE_Print( char *pszString )
 {
-	FString localString = SERVERCONSOLE_ToLocal( pszString );
-	pszString = const_cast<char *>( localString.GetChars( ));
 	V_StripColors( pszString );
 	bool bAppendChatMessage = ( strstr( pszString, "Unknown command" ) == pszString );
+
+	// [CN] Convert after stripping colors: the escape bytes would otherwise make
+	// the whole line fail UTF-8 validation and stay unconverted.
+	FString localString = SERVERCONSOLE_ToLocal( pszString );
+	pszString = const_cast<char *>( localString.GetChars( ));
 
 	// Start with a timestamp.
 	char	szInputString[SERVERCONSOLE_TEXTLENGTH];	
