@@ -11,6 +11,9 @@
 
 > ⚠️ 这是**非官方**分支，与 Zandronum Development Team 无关，请勿以他们的名义宣传。
 > 引擎版权与授权条款见 [LICENSE.txt](LICENSE.txt)。
+>
+> 本分支的完整版本串为 `3.3-alpha-cn-r260925-2352`，联机握手标识为 `3.3-alpha-cn`。
+> 它和官方 `3.3-alpha` 是两套独立的联机版本：服务端和客户端都需要使用本分支版本。
 
 ## 快速开始
 
@@ -135,6 +138,7 @@ powershell -ExecutionPolicy Bypass -File localization\tools\release\make-merged-
 
 ## 已知限制
 
+- 联机版本与官方隔离：需要服务端和客户端都是本分支的 `3.3-alpha-cn` 版本。
 - 默认是 720p 合并版，1080p 以上字缘会略糊；需要全清晰度请换成 `optional\zandronum-full.pk3`。
 - 自带 `MENUDEF.txt` 的独立游戏（如 MM8BDM）会覆盖基础包的菜单，需要额外用 `-file` 加载汉化补丁（见上）。
 - 仅提供 Windows x86 二进制。
